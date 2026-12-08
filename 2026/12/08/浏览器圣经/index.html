@@ -34,7 +34,7 @@
 <meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/Pasted-image-20261029184526.png">
 <meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/fb3496a7e9843461d7a92bc6257db108_720.jpg">
 <meta property="article:published_time" content="2026-12-07T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-08T15:15:31.767Z">
+<meta property="article:modified_time" content="2026-12-08T15:40:44.952Z">
 <meta property="article:author" content="Tu Yuheng">
 <meta property="article:tag" content="前端">
 <meta property="article:tag" content="浏览器">
@@ -415,13 +415,13 @@ flowchart TD
 
         Tok --> Judge{"Token 类型判定"}
 
-        Judge -->|以 < 开始| TypeTag{"标签类型"}
+        Judge -->|以 LT 符号开始| TypeTag{"标签类型"}
 
         Judge -->|纯文本| TChar["Character Token"]
 
-        Judge -->|<!--| TCom["Comment Token"]
+        Judge -->|HTML 注释开头| TCom["Comment Token"]
 
-        Judge -->|<!DOCTYPE| TDoc["DOCTYPE Token"]
+        Judge -->|DOCTYPE 声明开头| TDoc["DOCTYPE Token"]
 
         TypeTag -->|普通标签| TStart["StartTag Token"]
 
@@ -630,9 +630,9 @@ flowchart TD
 
     Out --> Next["进入 Paint 绘制阶段<br/>生成 Display List 绘制记录"]
 
-    Change几何属性变化<br/>尺寸 / 位置 / 内容改变 -.->|"触发回流 Reflow"| Build
+    Change>"几何属性变化<br/>尺寸 / 位置 / 内容改变"] -.->|"触发回流 Reflow"| Build
 
-    Change2仅颜色 / 背景变化<br/>不改几何 -.->|"仅重绘 Repaint"| Next
+    Change2>"仅颜色 / 背景变化<br/>不改几何"] -.->|"仅重绘 Repaint"| Next
 
     classDef stage fill:#EEF4FF,stroke:#3B6FE0,stroke-width:1px,color:#1B2A4A;
 
@@ -668,8 +668,8 @@ flowchart TD
     DrawImage --> DL
     DrawClip --> DL
 
-    Dirty外观属性变化<br/>颜色 / 背景 / 阴影 -.->|"重绘 Repaint 局部 Tile"| Walk
-    Dirty2几何属性变化<br/>尺寸 / 位置 -.->|"先回流再重绘"| Start
+    Dirty>"外观属性变化<br/>颜色 / 背景 / 阴影"] -.->|"重绘 Repaint 局部 Tile"| Walk
+    Dirty2>"几何属性变化<br/>尺寸 / 位置"] -.->|"先回流再重绘"| Start
 
     classDef stage fill:#EEF4FF,stroke:#3B6FE0,stroke-width:1px,color:#1B2A4A;
     classDef warn fill:#FFF4E5,stroke:#E09B3B,color:#5A3A0B;
@@ -1065,7 +1065,7 @@ flowchart TD
         123.2k
         &nbsp;|&nbsp;
         <span class="icon-coffee"></span>
-        09:08
+        09:09
       </div>
       <div>
         <span class="icon-eye"></span>
@@ -1215,7 +1215,7 @@ flowchart TD
           description: "",
           stripContent: " 前言：在历经26年的27届秋招之后，我顿悟了，于是写下这篇浏览器圣经，又名：url+缓存+计算机网络+前端性能优化+浏览器事件循环机制+浏览器渲染机制全方位解析  一、第一章：URL全家桶 万变不离其宗好吧，在了解细节之前，一个全局视野是非常重要的。  URL解析我们常讲的URL通常会被划分为四个部分协议://域名:端口/资源路径，一般面试也只需要记这四部分也行，因为着四部分决定了渲染主要需要的信息，完整的如下： 这里常被忽略的是在解析之后，浏览器会去校验url是否合法，被判定为url如果有缺",
           date: "Tue Dec 08 2026 00:00:00 GMT+0800",
-          updated: "Tue Dec 08 2026 23:15:31 GMT+0800",
+          updated: "Tue Dec 08 2026 23:40:44 GMT+0800",
           cover: "/images/covers/browser-bible-v2.webp",
         };
       </script>
