@@ -1,0 +1,653 @@
+  <!DOCTYPE html>
+  <html lang="en"  data-theme-mode="auto">
+  <head>
+  <meta charset="utf-8">
+  
+  
+  
+  <script>window.REIMU_CONFIG = {};window.REIMU_CONFIG.icon_font = '4552607_ex15nbittbh';window.REIMU_CONFIG.clipboard_tips = {"success":{"en":"Copy successfully (*^▽^*)"},"fail":{"en":"Copy failed (ﾟ⊿ﾟ)ﾂ"},"copyright":{"enable":false,"count":50,"license_type":"by-nc-sa"}};window.REIMU_CONFIG.clipboard_tips.copyright.content = 'All articles on this blog are licensed under the BY-NC-SA license agreement unless otherwise stated. Please indicate the source when reprinting!';window.REIMU_CONFIG.code_block = {"expand":true};window.REIMU_CONFIG.base = 'https://fupingyezi.github.io';window.REIMU_CONFIG.relative = '/';window.REIMU_CONFIG.dark_mode = {"button":true,"mode":"auto"};</script>
+  <title>
+    算法修炼手册day7-位运算和排序 | Tu Yuheng&#39;s Blog
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" href="//at.alicdn.com/t/c/font_4552607_ex15nbittbh.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    
+<link rel="stylesheet" href="/css/loader.css">
+
+    <meta name="description" content="前言位运算位运算我们知道    符号 描述 运算规则 实例（以四位二进制数为例）    &amp; 与 两个位都为1时，结果才为1。 0001 &amp; 0001 &#x3D; 0001, 0001 &amp; 0000 &#x3D; 0000, 0000 &amp; 0000 &#x3D; 0000   | 或 两个位中只要有一个为1，结果就为1。 0001 | 0001 &#x3D; 000">
+<meta property="og:type" content="article">
+<meta property="og:title" content="算法修炼手册day7-位运算和排序">
+<meta property="og:url" content="https://fupingyezi.github.io/2025/07/26/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/index.html">
+<meta property="og:site_name" content="Tu Yuheng&#39;s Blog">
+<meta property="og:description" content="前言位运算位运算我们知道    符号 描述 运算规则 实例（以四位二进制数为例）    &amp; 与 两个位都为1时，结果才为1。 0001 &amp; 0001 &#x3D; 0001, 0001 &amp; 0000 &#x3D; 0000, 0000 &amp; 0000 &#x3D; 0000   | 或 两个位中只要有一个为1，结果就为1。 0001 | 0001 &#x3D; 000">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://fupingyezi.github.io/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726100716.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726101615.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726101633.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726115758.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726162718.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726164308.png">
+<meta property="article:published_time" content="2025-07-25T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-08T14:42:28.797Z">
+<meta property="article:author" content="Tu Yuheng">
+<meta property="article:tag" content="hot100">
+<meta property="article:tag" content="位运算">
+<meta property="article:tag" content="力扣">
+<meta property="article:tag" content="排序">
+<meta property="article:tag" content="计算机算法">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://fupingyezi.github.io/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726100716.png">
+    <link rel="alternate" href="/atom.xml" title="Tu Yuheng's Blog" type="application/atom+xml">
+    <link rel="shortcut icon" href="/images/favicon.ico">
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.css" integrity="sha384-IfxC36XL/toUyJ939C73PcgMuRzAZuIzZxE38drsmO5p6jD7ei+Zx/1oA/0l8ysE" crossorigin="anonymous">
+    
+<script src="https://npm.webcache.cn/pace-js@1.2.4/pace.min.js" integrity="sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8" crossorigin="anonymous"></script>
+
+    
+<link rel="stylesheet" href="https://npm.webcache.cn/@reimujs/aos@0.1.3/dist/aos.css" integrity="sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa" crossorigin="anonymous">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body>
+      <div id='loader'>
+    <div class="loading-left-bg loading-bg"></div>
+    <div class="loading-right-bg loading-bg"></div>
+    <div class="spinner-box">
+      <div class="loading-taichi rotate">
+          <svg width="150" height="150" viewBox="0 0 1024 1024" class="icon" version="1.1" xmlns="https://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+            <path d="M303.5 432A80 80 0 0 1 291.5 592A80 80 0 0 1 303.5 432z" fill="var(--red-1, #ff5252)" />
+            <path d="M512 65A447 447 0 0 1 512 959L512 929A417 417 0 0 0 512 95A417 417 0 0 0 512 929L512 959A447 447 0 0 1 512 65z 
+           M512 95A417 417 0 0 1 929 512A208.5 208.5 0 0 1 720.5 720.5L720.5 592A80 80 0 0 0 720.5 432A80 80 0 0 0 720.5 592L720.5 720.5A208.5 208.5 0 0 1 512 512A208.5 208.5 0 0 0 303.5 303.5A208.5 208.5 0 0 0 95 512A417 417 0 0 1 512 95z" fill="var(--red-1, #ff5252)" />
+          </svg>
+      </div>
+      <div class="loading-word">Loading...</div>
+    </div>
+  </div>
+  <script>
+    var time = null;
+    var loaderEl = document.getElementById('loader');
+    var startLoading = () => {
+      time = Date.now();
+      loaderEl.classList.remove("loading");
+    }
+    var hideLoader = () => {
+      document.body.style.overflow = 'auto';
+      loader.classList.add('loading');
+    };
+
+    var endLoading = () => {
+      if (!time) {
+        hideLoader();
+      } else {
+        if (Date.now() - time > 500) {
+          time = null;
+          hideLoader();
+        } else {
+          setTimeout(endLoading, 500 - (Date.now() - time));
+          time = null;
+        }
+      }
+    }
+    window.addEventListener('DOMContentLoaded', endLoading);
+    loaderEl.addEventListener('click', endLoading);
+  </script>
+<div id="copy-tooltip"></div>
+<div id="heatmap-tooltip"></div>
+
+
+    <div id="container">
+      <div id="wrap">
+        <div id="header-nav">
+  <nav id="main-nav" aria-label="Primary navigation">
+        <a class="main-nav-link-wrap" href="/">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Home</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/archives">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Archives</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/about">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">About</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/friend">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Friend</span>
+        </a>
+    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button"></a>
+  </nav>
+  <nav id="sub-nav" aria-label="Secondary navigation">
+      <a id="nav-rss-link" class="nav-icon" href="/atom.xml" title="RSS Feed" aria-label="RSS Feed" target="_blank"></a>
+  </nav>
+</div>
+<header id="header" aria-label="Site header">
+        <picture>
+                <source media="(max-width: 479px)" srcset="/images/banner-600w.webp">
+                <source media="(max-width: 799px)" srcset="/images/banner-800w.webp">
+                <source media="(min-width: 800px)" srcset="/images/banner.webp">
+            <img  fetchpriority="high" src="/images/banner.webp" alt="算法修炼手册day7-位运算和排序">
+        </picture>
+          <img alt="算法修炼手册day7-位运算和排序" style="visibility: hidden;">
+  <div id="header-outer">
+    <div id="header-title">
+          <span id="logo">
+            <h1 data-aos="slide-up">算法修炼手册day7-位运算和排序</h1>
+          </span>
+        <h2 id="subtitle-wrap" data-aos="slide-down">
+        </h2>
+    </div>
+  </div>
+</header>
+
+        <div id="content" aria-label="Page content"  class="sidebar-right" >
+          <aside id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-wrapper-container sticky">
+  <div class="sidebar-wrapper">
+    <div class="sidebar-wrap" data-aos="fade-up">
+          <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E8%A8%80"><span class="toc-number">1.</span> <span class="toc-text">前言</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%8D%E8%BF%90%E7%AE%97"><span class="toc-number">1.1.</span> <span class="toc-text">位运算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F"><span class="toc-number">1.2.</span> <span class="toc-text">排序</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E6%8E%92%E5%BA%8F"><span class="toc-number">1.2.1.</span> <span class="toc-text">快速排序</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E6%80%9D%E6%83%B3"><span class="toc-number">1.2.1.1.</span> <span class="toc-text">排序思想</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%AD%E4%BB%A3%E7%89%88%E6%9C%AC"><span class="toc-number">1.2.1.2.</span> <span class="toc-text">迭代版本</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%80%92%E5%BD%92%E7%89%88%E6%9C%AC"><span class="toc-number">1.2.1.3.</span> <span class="toc-text">递归版本</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BD%92%E5%B9%B6%E6%8E%92%E5%BA%8F"><span class="toc-number">1.2.2.</span> <span class="toc-text">归并排序</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E6%80%9D%E6%83%B3-1"><span class="toc-number">1.2.2.1.</span> <span class="toc-text">排序思想</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%AD%E4%BB%A3%E7%89%88%E6%9C%AC-1"><span class="toc-number">1.2.2.2.</span> <span class="toc-text">迭代版本</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%80%92%E5%BD%92%E7%89%88%E6%9C%AC-1"><span class="toc-number">1.2.2.3.</span> <span class="toc-text">递归版本</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%8D%E8%BF%90%E7%AE%97-1"><span class="toc-number">2.</span> <span class="toc-text">位运算</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%8F%AA%E5%87%BA%E7%8E%B0%E4%B8%80%E6%AC%A1%E7%9A%84%E6%95%B0%E5%AD%97"><span class="toc-number">2.1.</span> <span class="toc-text">一、只出现一次的数字</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%AF%BB%E6%89%BE%E9%87%8D%E5%A4%8D%E6%95%B0"><span class="toc-number">2.2.</span> <span class="toc-text">二、寻找重复数</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%EF%BC%9A%E4%BD%8D%E8%BF%90%E7%AE%97"><span class="toc-number">2.2.1.</span> <span class="toc-text">解法一：位运算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E5%8F%8C%E6%8C%87%E9%92%88-%E5%BF%AB%E6%85%A2%E6%8C%87%E9%92%88"><span class="toc-number">2.2.2.</span> <span class="toc-text">解法二：双指针-快慢指针</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F-1"><span class="toc-number">3.</span> <span class="toc-text">排序</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%90%88%E5%B9%B6%E5%8C%BA%E9%97%B4"><span class="toc-number">3.1.</span> <span class="toc-text">一、合并区间</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E9%A2%9C%E8%89%B2%E5%88%86%E7%B1%BB"><span class="toc-number">3.2.</span> <span class="toc-text">二、颜色分类</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%EF%BC%9A%E5%8F%8C%E6%8C%87%E9%92%88"><span class="toc-number">3.2.1.</span> <span class="toc-text">解法一：双指针</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E8%8D%B7%E5%85%B0%E5%9B%BD%E6%97%97%E7%AE%97%E6%B3%95"><span class="toc-number">3.2.2.</span> <span class="toc-text">解法二：荷兰国旗算法</span></a></li></ol></li></ol></li></ol>
+</div>
+</div>
+          <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">27</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+          <div class="sidebar-btn-wrapper" style="position:static">
+            <div class="sidebar-toc-btn current"></div>
+            <div class="sidebar-common-btn"></div>
+          </div>
+    </div>
+  </div>
+  <div class="sidebar-widget">
+  </div>
+  </div>
+</aside>
+
+          <section id="main" aria-label="Main content"><article id="post-7.位运算+排序专题" class="h-entry article" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-inner" data-aos="fade-up">
+    <div class="article-meta">
+      <div class="article-date">
+  <span class="article-date-link icon-calendar" data-aos="zoom-in">
+    <time datetime="2025-07-25T16:00:00.000Z" itemprop="datePublished">2025-07-26</time>
+    <time style="display: none;" id="post-update-time">2026-12-08</time>
+  </span>
+</div>
+
+    </div>
+    
+    <div class="hr-line"></div>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+        <h1 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h1><h2 id="位运算"><a href="#位运算" class="headerlink" title="位运算"></a>位运算</h2><p>位运算我们知道</p>
+<table>
+<thead>
+<tr>
+<th align="left">符号</th>
+<th align="left">描述</th>
+<th align="left">运算规则</th>
+<th align="left">实例（以四位二进制数为例）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">&amp;</td>
+<td align="left">与</td>
+<td align="left">两个位都为1时，结果才为1。</td>
+<td align="left">0001 &amp; 0001 &#x3D; 0001, 0001 &amp; 0000 &#x3D; 0000, 0000 &amp; 0000 &#x3D; 0000</td>
+</tr>
+<tr>
+<td align="left">|</td>
+<td align="left">或</td>
+<td align="left">两个位中只要有一个为1，结果就为1。</td>
+<td align="left">0001 | 0001 &#x3D; 0001, 0001 | 0000 &#x3D; 0001, 0000 | 0000 &#x3D; 0000</td>
+</tr>
+<tr>
+<td align="left">^</td>
+<td align="left">异或</td>
+<td align="left">两个位相同为0，相异为1。</td>
+<td align="left">0001 ^ 0001 &#x3D; 0000, 0001 ^ 0000 &#x3D; 0001, 0000 ^ 0000 &#x3D; 0000</td>
+</tr>
+<tr>
+<td align="left">~</td>
+<td align="left">取反</td>
+<td align="left">0变1，1变0。</td>
+<td align="left">~0000 &#x3D; 1111, ~0001 &#x3D; 1110</td>
+</tr>
+<tr>
+<td align="left">&lt;&lt;</td>
+<td align="left">左移</td>
+<td align="left">各二进制位全部左移若干位，高位丢弃，低位补0。</td>
+<td align="left">0001 &lt;&lt; 2 &#x3D; 0100</td>
+</tr>
+<tr>
+<td align="left">&gt;&gt;</td>
+<td align="left">右移</td>
+<td align="left">各二进制位全部右移若干位，对无符号数，高位补0；有符号数，右移补符号位。</td>
+<td align="left">0100 &gt;&gt; 2 &#x3D; 0001</td>
+</tr>
+<tr>
+<td align="left">很简单，但算法中的位运算难的不是这几个符号，而是其运用。</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left">常见已有成熟算法的位运算运用有快速幂，$lowbit$等，还有一些情况就是纯粹考你怎么运用位运算。</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+</tbody></table>
+<h2 id="排序"><a href="#排序" class="headerlink" title="排序"></a>排序</h2><p>说到排序，很多人一般想到的是那几个排序算法：冒泡排序、选择排序、快速排序、希尔排序、归并排序、堆排序等等。</p>
+<h3 id="快速排序"><a href="#快速排序" class="headerlink" title="快速排序"></a>快速排序</h3><p>时间复杂度：<code>o(nlog(n))</code>，最坏情况下退化为<code>o(n²)</code>，空间复杂度<code>o(n)</code>。</p>
+<h4 id="排序思想"><a href="#排序思想" class="headerlink" title="排序思想"></a>排序思想</h4><ul>
+<li>快速排序分为$partition$+合并</li>
+<li>$partition$采用三段切分，从数组选择一个$pivot$或$key$作为支点，将数组分为$left$、$pivot$、$right$三部分，其中$left&lt;pivot$，$right&gt;pivot$</li>
+<li>将三段合并起来，则此时$left&lt;pivot&lt;right$为有序的，只需再对$left$和$right$部分继续排序即可。</li>
+<li>$pivot$一般选左端点或中点，以下选择中点。</li>
+</ul>
+<h4 id="迭代版本"><a href="#迭代版本" class="headerlink" title="迭代版本"></a>迭代版本</h4><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">iterativeQuickSort</span>(<span class="params">arr</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> stack = [<span class="number">0</span>, arr.<span class="property">length</span> - <span class="number">1</span>](#<span class="number">0</span>-arrlength---<span class="number">1</span>);</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">while</span> (stack.<span class="property">length</span>) &#123;</span><br><span class="line">        <span class="keyword">const</span> [low, high] = stack.<span class="title function_">pop</span>();</span><br><span class="line">        <span class="keyword">if</span> (low &gt;= high) <span class="keyword">continue</span>;</span><br><span class="line">        </span><br><span class="line">        <span class="keyword">const</span> pivot = arr[<span class="title class_">Math</span>.<span class="title function_">floor</span>((low + high) / <span class="number">2</span>)];</span><br><span class="line">        <span class="keyword">let</span> i = low;</span><br><span class="line">        <span class="keyword">let</span> j = high;</span><br><span class="line">        </span><br><span class="line">        <span class="keyword">while</span> (i &lt;= j) &#123;</span><br><span class="line">            <span class="keyword">while</span> (arr[i] &lt; pivot) i++;</span><br><span class="line">            <span class="keyword">while</span> (arr[j] &gt; pivot) j--;</span><br><span class="line">            <span class="keyword">if</span> (i &lt;= j) &#123;</span><br><span class="line">                [arr[i], arr[j]] = [arr[j], arr[i]];</span><br><span class="line">                i++;</span><br><span class="line">                j--;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        </span><br><span class="line">        stack.<span class="title function_">push</span>([low, j]);</span><br><span class="line">        stack.<span class="title function_">push</span>([i, high]);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> arr;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h4 id="递归版本"><a href="#递归版本" class="headerlink" title="递归版本"></a>递归版本</h4><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">quickSort</span>(<span class="params">arr</span>) &#123;</span><br><span class="line">    <span class="keyword">if</span> (arr.<span class="property">length</span> &lt;= <span class="number">1</span>) <span class="keyword">return</span> arr;</span><br><span class="line">    <span class="keyword">const</span> pivotIndex = <span class="title class_">Math</span>.<span class="title function_">floor</span>(arr.<span class="property">length</span> / <span class="number">2</span>);</span><br><span class="line">    <span class="keyword">const</span> pivot = arr[pivotIndex];</span><br><span class="line">    <span class="keyword">const</span> left = [];</span><br><span class="line">    <span class="keyword">const</span> right = [];</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; arr.<span class="property">length</span>; i++) &#123;</span><br><span class="line">        <span class="keyword">if</span> (i === pivotIndex) <span class="keyword">continue</span>;</span><br><span class="line">        arr[i] &lt; pivot ? left.<span class="title function_">push</span>(arr[i]) : right.<span class="title function_">push</span>(arr[i]);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> [...<span class="title function_">quickSort</span>(left), pivot, ...<span class="title function_">quickSort</span>(right)];</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="归并排序"><a href="#归并排序" class="headerlink" title="归并排序"></a>归并排序</h3><p>时间复杂度：<code>o(nlog(n))</code>，空间复杂度<code>o(n)</code>。</p>
+<h4 id="排序思想-1"><a href="#排序思想-1" class="headerlink" title="排序思想"></a>排序思想</h4><ul>
+<li>归并排序采用分治的思想，常规的过程主要为二分+归并。</li>
+<li>二分就是不断把区间二分为子区间，在二分最后数组会被划分为一个一个只含一个元素的子数组。</li>
+<li>归并即二分的逆过程，将二分的子数组两两合并，最后合并成完整数组，并在合并的过程中排好序。</li>
+</ul>
+<h4 id="迭代版本-1"><a href="#迭代版本-1" class="headerlink" title="迭代版本"></a>迭代版本</h4><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">iterativeMergeSort</span>(<span class="params">arr</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> n = arr.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">let</span> step = <span class="number">1</span>;</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">while</span> (step &lt; n) &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">let</span> left = <span class="number">0</span>; left &lt; n; left += <span class="number">2</span> * step) &#123;</span><br><span class="line">            <span class="keyword">const</span> mid = <span class="title class_">Math</span>.<span class="title function_">min</span>(left + step, n);</span><br><span class="line">            <span class="keyword">const</span> right = <span class="title class_">Math</span>.<span class="title function_">min</span>(left + <span class="number">2</span> * step, n);</span><br><span class="line">            </span><br><span class="line">            <span class="comment">// 合并左右子数组</span></span><br><span class="line">            <span class="keyword">const</span> temp = [];</span><br><span class="line">            <span class="keyword">let</span> i = left, j = mid;</span><br><span class="line">            </span><br><span class="line">            <span class="keyword">while</span> (i &lt; mid &amp;&amp; j &lt; right) &#123;</span><br><span class="line">                arr[i] &lt; arr[j] ? temp.<span class="title function_">push</span>(arr[i++]) : temp.<span class="title function_">push</span>(arr[j++]);</span><br><span class="line">            &#125;</span><br><span class="line">            temp.<span class="title function_">push</span>(...arr.<span class="title function_">slice</span>(i, mid), ...arr.<span class="title function_">slice</span>(j, right));</span><br><span class="line">            </span><br><span class="line">            <span class="keyword">for</span> (<span class="keyword">let</span> k = <span class="number">0</span>; k &lt; temp.<span class="property">length</span>; k++) &#123;</span><br><span class="line">                arr[left + k] = temp[k];</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        step *= <span class="number">2</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> arr;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">//更好理解的版本</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">mergeSortIterative</span>(<span class="params">arr</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> n = arr.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">const</span> temp = <span class="keyword">new</span> <span class="title class_">Array</span>(n);</span><br><span class="line">    <span class="keyword">let</span> step = <span class="number">1</span>;</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">while</span> (step &lt; n) &#123;</span><br><span class="line">        <span class="keyword">let</span> left = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">while</span> (left &lt; n - step) &#123;</span><br><span class="line">            <span class="keyword">const</span> mid = left + step - <span class="number">1</span>;</span><br><span class="line">            <span class="keyword">const</span> right = <span class="title class_">Math</span>.<span class="title function_">min</span>(left + <span class="number">2</span> * step - <span class="number">1</span>, n - <span class="number">1</span>);</span><br><span class="line">            </span><br><span class="line">            <span class="comment">// 合并操作</span></span><br><span class="line">            <span class="keyword">let</span> i = left, j = mid + <span class="number">1</span>, k = left;</span><br><span class="line">            <span class="keyword">while</span> (i &lt;= mid &amp;&amp; j &lt;= right) &#123;</span><br><span class="line">                temp[k++] = arr[i] &lt;= arr[j] ? arr[i++] : arr[j++];</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">while</span> (i &lt;= mid) temp[k++] = arr[i++];</span><br><span class="line">            <span class="keyword">while</span> (j &lt;= right) temp[k++] = arr[j++];</span><br><span class="line">            <span class="keyword">for</span> (<span class="keyword">let</span> m = left; m &lt;= right; m++) &#123;</span><br><span class="line">                arr[m] = temp[m];</span><br><span class="line">            &#125;</span><br><span class="line">            </span><br><span class="line">            left += <span class="number">2</span> * step;</span><br><span class="line">        &#125;</span><br><span class="line">        step *= <span class="number">2</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> arr;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h4 id="递归版本-1"><a href="#递归版本-1" class="headerlink" title="递归版本"></a>递归版本</h4><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">mergeSort</span>(<span class="params">arr</span>) &#123;</span><br><span class="line">    <span class="keyword">if</span> (arr.<span class="property">length</span> &lt;= <span class="number">1</span>) <span class="keyword">return</span> arr;</span><br><span class="line">    <span class="keyword">const</span> mid = <span class="title class_">Math</span>.<span class="title function_">floor</span>(arr.<span class="property">length</span> / <span class="number">2</span>);</span><br><span class="line">    <span class="keyword">const</span> left = <span class="title function_">mergeSort</span>(arr.<span class="title function_">slice</span>(<span class="number">0</span>, mid));</span><br><span class="line">    <span class="keyword">const</span> right = <span class="title function_">mergeSort</span>(arr.<span class="title function_">slice</span>(mid));</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">return</span> <span class="title function_">merge</span>(left, right);</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">function</span> <span class="title function_">merge</span>(<span class="params">left, right</span>) &#123;</span><br><span class="line">        <span class="keyword">let</span> result = [];</span><br><span class="line">        <span class="keyword">while</span> (left.<span class="property">length</span> &amp;&amp; right.<span class="property">length</span>) &#123;</span><br><span class="line">            left[<span class="number">0</span>] &lt; right[<span class="number">0</span>] ? result.<span class="title function_">push</span>(left.<span class="title function_">shift</span>()) : result.<span class="title function_">push</span>(right.<span class="title function_">shift</span>());</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> result.<span class="title function_">concat</span>(left, right);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">//更好理解的版本</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">mergeSortRecursive</span>(<span class="params">arr</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> temp = <span class="keyword">new</span> <span class="title class_">Array</span>(arr.<span class="property">length</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">//归并过程</span></span><br><span class="line">    <span class="keyword">function</span> <span class="title function_">merge</span>(<span class="params">source, temp, start, mid, end</span>) &#123;</span><br><span class="line">        <span class="keyword">let</span> i = start, j = mid + <span class="number">1</span>, k = start;</span><br><span class="line">        <span class="keyword">while</span> (i &lt;= mid &amp;&amp; j &lt;= end) &#123;</span><br><span class="line">            temp[k++] = source[i] &lt;= source[j] ? source[i++] : source[j++];</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">while</span> (i &lt;= mid) temp[k++] = source[i++];</span><br><span class="line">        <span class="keyword">while</span> (j &lt;= end) temp[k++] = source[j++];</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">let</span> m = start; m &lt;= end; m++) &#123;</span><br><span class="line">            source[m] = temp[m];</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//二分过程</span></span><br><span class="line">    <span class="keyword">function</span> <span class="title function_">sort</span>(<span class="params">arr, temp, start, end</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (start &lt; end) &#123;</span><br><span class="line">            <span class="keyword">const</span> mid = <span class="title class_">Math</span>.<span class="title function_">floor</span>(start + (end - start) / <span class="number">2</span>);</span><br><span class="line">            <span class="title function_">sort</span>(arr, temp, start, mid);</span><br><span class="line">            <span class="title function_">sort</span>(arr, temp, mid + <span class="number">1</span>, end);</span><br><span class="line">            <span class="title function_">merge</span>(arr, temp, start, mid, end);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="title function_">sort</span>(arr, temp, <span class="number">0</span>, arr.<span class="property">length</span> - <span class="number">1</span>);</span><br><span class="line">    <span class="keyword">return</span> arr;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>上面这也就是一些成熟的算法，然后平时用的时候就直接使用内置库函数解决，但也有一些专考你怎么运用排序的题，这些题往往不能使用内置库函数或者不能直接排序，而是需要考虑如何排。</p>
+<h1 id="位运算-1"><a href="#位运算-1" class="headerlink" title="位运算"></a>位运算</h1><h2 id="一、只出现一次的数字"><a href="#一、只出现一次的数字" class="headerlink" title="一、只出现一次的数字"></a>一、只出现一次的数字</h2><blockquote>
+<p>主考知识点：位运算、数组，难度简单<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/single-number/description/?envType=study-plan-v2&envId=top-100-liked">136. 只出现一次的数字 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726100716.png"><br>一个直观的思维是运用哈希表存储数字的个数，找到只存在一个的就行，但这样额外空间是元素集的大小而不是常量空间，所以我们要思考其他方法。</p>
+<p>注意到除这只出现一次的元素以外，其余每个元素均只出现两次，而两个相同的数异或是为0的，且0和任何数异或都为这个数。<br>那我们直接对整个数组进行异或，出现两次的数都会被异或成0，出现一次的数最后会跟0异或，所以最后结果为我们想要的这个数。<br>只需遍历一次，且只定义了一个额外空间。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">number</span>&#125;</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> singleNumber = <span class="keyword">function</span> (<span class="params">nums</span>) &#123;</span><br><span class="line">    <span class="keyword">let</span> res = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; nums.<span class="property">length</span>; i++)</span><br><span class="line">        res ^= nums[i];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> res;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="二、寻找重复数"><a href="#二、寻找重复数" class="headerlink" title="二、寻找重复数"></a>二、寻找重复数</h2><blockquote>
+<p>主考知识点：数组、位运算、双指针、快慢指针、二分查找，难度中等<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/find-the-duplicate-number/?envType=study-plan-v2&envId=top-100-liked">287. 寻找重复数 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726101615.png"><br><img src="/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726101633.png"></p>
+<h3 id="解法一：位运算"><a href="#解法一：位运算" class="headerlink" title="解法一：位运算"></a>解法一：位运算</h3><p>首先我们能想到，我们求重复数，只需要知道重复数的第$i$位是$0$还是$1$即可，所以我们考虑这个第i位：</p>
+<ul>
+<li>首先我们把$nums$的$n+1$个数都展开为二进制，现在需要知道重复数$target$的每位。</li>
+<li>设重复数有$s(s\geqslant 2)$个，非重复数有$t$个，则$s+t&#x3D;n+1$。</li>
+<li>则对第$i$位，若对于重复数$target$为$1$，对$t$个非重复数有$q$个为1，则对这$n$个数$1$的个数为$s\leqslant sum1\leqslant s+q$，然后注意到$nums$的所有数字都在$[1,n]$，若没有重复的数，那这$n$个数就是$1-n$，此时$s&#x3D;1$，$1\leqslant sum2\leqslant m$，$m$必然是小于等于$s+q$的，因为将$s$个相同的数换为$s$个不相同的数，$target$不变，则对于$target$的这位不可能有同一位均为$1(s\geqslant 2)$，那我们对于这两种情况同时删除对于第一种情况里的$t$个非重复数，则有$sum1&#x3D;s$, $sum2\leqslant m-q ＜s&#x3D;sum1$</li>
+<li>即我们得到含重复数的$n$个数展开和不含重复数的$n$个数展开对比，对第$i$位$1$的个数分别设为$x$和$y$，若$x$&gt;$y$，则对于重复数这位为$1$。<br>力扣官方对这个也有证明，方法不一：<br><img src="/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726115758.png"><br>时间复杂度：<code>o(nlog(n))</code></li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">number</span>&#125;</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">var</span> findDuplicate = <span class="keyword">function</span> (<span class="params">nums</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> n = nums.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">let</span> max_bit = <span class="number">31</span>;</span><br><span class="line">    <span class="keyword">let</span> res = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">while</span> (!(n - <span class="number">1</span>) &lt;&lt; max_bit) &#123;</span><br><span class="line">        max_bit -= <span class="number">1</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">for</span> (bit = <span class="number">0</span>; bit &lt;= max_bit; bit++) &#123;</span><br><span class="line">        <span class="keyword">let</span> x = <span class="number">0</span>, y = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; n; i++) &#123;</span><br><span class="line">            <span class="keyword">if</span> (nums[i] &amp; (<span class="number">1</span> &lt;&lt; bit)) x++;</span><br><span class="line">            <span class="keyword">if</span> (i &gt;= <span class="number">1</span> &amp;&amp; (i &amp; (<span class="number">1</span> &lt;&lt; bit))) y++;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">if</span> (x &gt; y) res |= (<span class="number">1</span> &lt;&lt; bit);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> res;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="解法二：双指针-快慢指针"><a href="#解法二：双指针-快慢指针" class="headerlink" title="解法二：双指针-快慢指针"></a>解法二：双指针-快慢指针</h3><p>虽然是在位运算专题讲，但注意到位运算时间复杂度是满足不了进阶要求的，然后我们在双指针专题提过一次快慢指针，但是那个专题没讲，因为快慢指针主要是在链表中使用的，这题也是用到链表中使用快慢指针情况的思想（链表专题中看）。</p>
+<p>注意到，$nums$中$n+1$个数都是$[1,n]$内的，将数组映射为有向图，$nums[i]$-&gt;$nums[nums[i]]$，则：</p>
+<ul>
+<li>假如无重复情况，由于$nums[i]!&#x3D;nums[j]$，所以$nums[nums[i]]!&#x3D;nums[nums[j]]$，每个数都指向独立的一个数，所以不会存在环，当然本题是必然存在重复数的。</li>
+<li>首先有一个很明显的前提结论要记得，$n$个不同的数，若$s$不指向$s$，则必存在$t$指向$s$；若$s$指向$s$，则必不存在$t$指向$s$。</li>
+<li>依本题题意，必然至少有两个数是重复的，且重复数只存在一种，即必然存在$i、j，nums[i]&#x3D;nums[j]&#x3D;s,nums[nums[i]]&#x3D;nums[nums[j]]&#x3D;t,,,i!&#x3D;j!&#x3D;s,,,s、t\in [1,n]$，若$s&#x3D;t$，则$s$形成一个自环，且有且只有这个自环是会被观测到的自环，且这个被观测到的自环只存在一个，证明在后面；</li>
+<li>若$s!&#x3D;t$，$t$就在剩下$q$个不重复数中，要形成环，即证明存在一条路径最终指向$s$。</li>
+<li>我们采用反证法，假设剩下的数都不指向$s$，根据无重复情况，需$q$个数都指向一个独立的数，则必存在一个数指向$t$，然而我们已知$s$指向$t$，得出$s$在$q$个不重复数中，矛盾，所以必存在一个数指向$s$，即必存在一条路径指向$s$。</li>
+<li>所以我们证明了是必然存在环的，且此环是从$s$出发必然存在一条路径指回$s$，即$s$为入口，而且我们一定会进入这个环，因为$q$个不重复数中存在路径指向$s$，且根据上面的前提结论，我们的下标是从0开始的，但是$nums[0]≠0$，所以我们不会进入非$s$的自环中，且一定会走到环中。</li>
+<li>然后证明一下，有且只有$target$形成的自环是会被观测的自环且唯一。本题自环的形成条件只能是$nums[i]&#x3D;i$，然而$i\in [0,n]$，$nums[i]\in [1,n]$，所以假设自环存在，则必然存在一个$s$，$nums[s]&#x3D;s$。</li>
+<li>若$s$不是我们所求的$target$，上面证明一定会进入$target$的环中已经证明，我们不会进入非$target$的自环中。</li>
+<li>若$s$是我们所求的$target$，则存在$j\in [0,…s-1,s+1,…n]$，$nums[j]&#x3D;s$，由之前的证明我们一定会进入这个自环，只需证明唯一性，其实前面也证明了，因为自环的形成条件只能是$nums[i]&#x3D;i$，所以值为$s$的自环也只能说$nums[s]&#x3D;s$，$s$是唯一的，所以环也是唯一的。<br>所以我们用快慢指针先找到环，再找到环的入口，入口即为我们要找的元素，这一步在链表专题环形链表$II$中有具体过程。<br>时间复杂度:<code>o(n)</code></li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">number</span>&#125;</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> findDuplicate = <span class="keyword">function</span> (<span class="params">nums</span>) &#123;</span><br><span class="line">    <span class="keyword">let</span> slow = <span class="number">0</span>, fast = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">do</span> &#123;</span><br><span class="line">        slow = nums[slow];</span><br><span class="line">        fast = nums[nums[fast]];</span><br><span class="line">    &#125; <span class="keyword">while</span> (slow != fast);</span><br><span class="line"></span><br><span class="line">    slow = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">while</span> (slow != fast) &#123;</span><br><span class="line">        slow = nums[slow];</span><br><span class="line">        fast = nums[fast];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> slow;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h1 id="排序-1"><a href="#排序-1" class="headerlink" title="排序"></a>排序</h1><h2 id="一、合并区间"><a href="#一、合并区间" class="headerlink" title="一、合并区间"></a>一、合并区间</h2><blockquote>
+<p>主考知识点：数组、排序，难度中等<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/merge-intervals/description/?envType=study-plan-v2&envId=top-100-liked">56. 合并区间 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726162718.png"><br>这题其实挺简单，讨论一下任意两个区间$s,t,s[0]&lt;t[0]$合并情况就知道思路了：</p>
+<ul>
+<li>不合并：$s[1]&lt;t[0]$</li>
+<li>合并：$merge &#x3D; [s[0], Max(s[1],t[1])]$<br>所以我们对区间左端点排个序然后讨论一下合并和不合并就行了。<br>时间复杂度：<code>o(n + nlog(n)) = o(nlog(n))</code></li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[][]</span>&#125; <span class="variable">intervals</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">number[][]</span>&#125;</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> merge = <span class="keyword">function</span> (<span class="params">intervals</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> res = [];</span><br><span class="line">    intervals.<span class="title function_">sort</span>(<span class="function">(<span class="params">a, b</span>) =&gt;</span> a[<span class="number">0</span>] - b[<span class="number">0</span>]);</span><br><span class="line">    <span class="keyword">let</span> t = intervals[<span class="number">0</span>];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">1</span>; i &lt; intervals.<span class="property">length</span>; i++) &#123;</span><br><span class="line">        <span class="keyword">if</span> (t[<span class="number">1</span>] &lt; intervals[i][<span class="number">0</span>]) &#123;</span><br><span class="line">            res.<span class="title function_">push</span>(t);</span><br><span class="line">            t = intervals[i];</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> &#123;</span><br><span class="line">            t[<span class="number">1</span>] = <span class="title class_">Math</span>.<span class="title function_">max</span>(t[<span class="number">1</span>], intervals[i][<span class="number">1</span>])</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    res.<span class="title function_">push</span>(t);</span><br><span class="line">    <span class="keyword">return</span> res;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="二、颜色分类"><a href="#二、颜色分类" class="headerlink" title="二、颜色分类"></a>二、颜色分类</h2><blockquote>
+<p>主考知识点：数组、排序、双指针，难度中等<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/sort-colors/description/?envType=study-plan-v2&envId=top-100-liked">75. 颜色分类 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/Pasted-image-20250726164308.png"><br>直观就是手搓那几个排序算法，用快点的归并、快排等，不过快点的只有堆排序空间复杂度是<code>o(1)</code>的，这题肯定不是手搓堆排序。我们介绍两种方法，一种是类似快排的$partition$三向切分过程的荷兰国旗算法，一种就是双指针了。</p>
+<h3 id="解法一：双指针"><a href="#解法一：双指针" class="headerlink" title="解法一：双指针"></a>解法一：双指针</h3><p>虽然我们要排0,1,2三个元素，但其实排好其中两个，第三个自然也就排好了。例如我们用$p1、p2$分别维护$0$和$2$，$[0,p1)$为0，$[p2+1,n-1]$为2，则$i$从0开始遍历</p>
+<ul>
+<li>遇到2则与$p2$交换，$p2–$，注意这里要用$while$，因为若当前$p2$为2，换到$i$之后还要换一次，直到当前$p2$和$nums[i]$均不为2</li>
+<li>遇到0则与$p1$交换，$p1++$，这里为什么不用$while$？因为$p1$和$nums[i]$都为0时，$p1$一定等于$i$。<br>时间复杂度：<code>o(n)</code></li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">void</span>&#125; Do not return anything, modify nums in-place instead.</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> sortColors = <span class="keyword">function</span> (<span class="params">nums</span>) &#123;</span><br><span class="line">    <span class="keyword">let</span> p1 = <span class="number">0</span>, p2 = nums.<span class="property">length</span> - <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt;= p2; i++) &#123;</span><br><span class="line">        <span class="keyword">while</span> (i &lt;= p2 &amp;&amp; nums[i] === <span class="number">2</span>) &#123;</span><br><span class="line">            <span class="keyword">let</span> t = nums[i];</span><br><span class="line">            nums[i] = nums[p2];</span><br><span class="line">            nums[p2] = t;</span><br><span class="line">            p2--;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">if</span> (nums[i] === <span class="number">0</span>) &#123;</span><br><span class="line">            <span class="keyword">let</span> t = nums[i];</span><br><span class="line">            nums[i] = nums[p1];</span><br><span class="line">            nums[p1] = t;</span><br><span class="line">            p1++;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="解法二：荷兰国旗算法"><a href="#解法二：荷兰国旗算法" class="headerlink" title="解法二：荷兰国旗算法"></a>解法二：荷兰国旗算法</h3><p>我们知道快排有一个$partition$过程，以$cur$为基准，经过$partition$之后会将数组分为$[&lt;cur,&#x3D;cur,&gt;cur]$三部分，这个过程时间复杂度<code>o(n)</code>，空间复杂度<code>o(1)</code>。<strong>荷兰国旗问题</strong>就是这样一个过程，给定一个数组arr，和一个数num，请把小于num的数放在数组的左边，等于num的数放在数组的中间，大于num的数放在数组的右边。要求额外空间复杂度O(1)，时间复杂度O(n)。</p>
+<p>那知道这个我们还有什么好说的，这题翻译过来不就是$cur&#x3D;1$，我们直接进行一步快排$partition$就行了。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">void</span>&#125; Do not return anything, modify nums in-place instead.</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">var</span> sortColors = <span class="keyword">function</span>(<span class="params">nums</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> cur = <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">let</span> l=-<span class="number">1</span>, r=nums.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">let</span> i = <span class="number">0</span>;</span><br><span class="line">    <span class="comment">//cur = 1</span></span><br><span class="line">    <span class="keyword">while</span>(i &lt; r) &#123;</span><br><span class="line">        <span class="keyword">if</span>(nums[i] === <span class="number">1</span>) &#123;</span><br><span class="line">            i++;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span>(nums[i] &lt; <span class="number">1</span>) &#123;</span><br><span class="line">            <span class="keyword">let</span> t = nums[i];</span><br><span class="line">            nums[i] = nums[++l];</span><br><span class="line">            nums[l] = t;</span><br><span class="line">            i++;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> &#123;</span><br><span class="line">            <span class="keyword">let</span> t = nums[i];</span><br><span class="line">            nums[i] = nums[--r];</span><br><span class="line">            nums[r] = t;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>其实跟双指针算法差不太多。</p>
+
+    </div>
+    <footer class="article-footer">
+      
+        <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/hot100/" rel="tag" title="hot100">hot100</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E4%BD%8D%E8%BF%90%E7%AE%97/" rel="tag" title="位运算">位运算</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E5%8A%9B%E6%89%A3/" rel="tag" title="力扣">力扣</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E6%8E%92%E5%BA%8F/" rel="tag" title="排序">排序</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%AE%97%E6%B3%95/" rel="tag" title="计算机算法">计算机算法</a></li></ul>
+
+    </footer>
+  </div>
+    <nav id="article-nav" aria-label="Article navigation" data-aos="fade-up">
+      <div class="article-nav-link-wrap left">
+            <img data-src="/covers/六花1.jpg" data-sizes="auto" alt="算法修炼手册day8-栈" class="lazyload">
+        <a href="/2025/07/27/8.%E6%A0%88%E4%B8%93%E9%A2%98/" aria-label="Prev: 算法修炼手册day8-栈" title="Prev: 算法修炼手册day8-栈"></a>
+        <div class="article-nav-caption">Prev</div>
+        <h3 class="article-nav-title">
+            算法修炼手册day8-栈
+        </h3>
+      </div>
+    <div class="article-nav-link-wrap right">
+          <img data-src="/covers/cover3.jpg" data-sizes="auto" alt="算法修炼手册day6-二分查找" class="lazyload">
+      <a href="/2025/07/25/6.%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE%E4%B8%93%E9%A2%98/" aria-label="Next: 算法修炼手册day6-二分查找"  title="Next: 算法修炼手册day6-二分查找"></a>
+      <div class="article-nav-caption">Next</div>
+      <h3 class="article-nav-title">
+          算法修炼手册day6-二分查找
+      </h3>
+    </div>
+  </nav>
+
+</article>
+
+
+</section>
+        </div>
+        <footer id="footer" aria-label="Site footer">
+  <div style="width: 100%; overflow: hidden">
+    <div class="footer-line"></div>
+  </div>
+  <div id="footer-info">
+    <div>
+      <span class="icon-copyright"></span>
+        2020-2026
+        <span class="footer-info-sep rotate"></span>
+      Tu Yuheng
+    </div>
+      <div>
+        Powered by&nbsp;<a href="https://hexo.io/" rel="noopener nofollow noreferrer" target="_blank">Hexo</a>&nbsp;
+        Theme.<a href="https://github.com/D-Sketon/hexo-theme-reimu" rel="noopener nofollow noreferrer" target="_blank">Reimu</a>
+      </div>
+      <div>
+        <span class="icon-brush"></span>
+        123.2k
+        &nbsp;|&nbsp;
+        <span class="icon-coffee"></span>
+        09:08
+      </div>
+      <div>
+        <span class="icon-eye"></span>
+        <span id="busuanzi_container_site_pv">Number of visits&nbsp;<span id="busuanzi_value_site_pv"></span></span>
+        &nbsp;|&nbsp;
+        <span class="icon-user"></span>
+        <span id="busuanzi_container_site_uv">Number of visitors&nbsp;<span id="busuanzi_value_site_uv"></span></span>
+      </div>
+  </div>
+</footer>
+
+          <div class="sidebar-top">
+            <div class="sidebar-top-taichi rotate"></div>
+            <div class="arrow-up"></div>
+          </div>
+        <div id="mask" class="hide"></div>
+      </div>
+      <nav id="mobile-nav" aria-label="Mobile navigation">
+  <div class="sidebar-wrap">
+        <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E8%A8%80"><span class="toc-number">1.</span> <span class="toc-text">前言</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%8D%E8%BF%90%E7%AE%97"><span class="toc-number">1.1.</span> <span class="toc-text">位运算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F"><span class="toc-number">1.2.</span> <span class="toc-text">排序</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E6%8E%92%E5%BA%8F"><span class="toc-number">1.2.1.</span> <span class="toc-text">快速排序</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E6%80%9D%E6%83%B3"><span class="toc-number">1.2.1.1.</span> <span class="toc-text">排序思想</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%AD%E4%BB%A3%E7%89%88%E6%9C%AC"><span class="toc-number">1.2.1.2.</span> <span class="toc-text">迭代版本</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%80%92%E5%BD%92%E7%89%88%E6%9C%AC"><span class="toc-number">1.2.1.3.</span> <span class="toc-text">递归版本</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BD%92%E5%B9%B6%E6%8E%92%E5%BA%8F"><span class="toc-number">1.2.2.</span> <span class="toc-text">归并排序</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E6%80%9D%E6%83%B3-1"><span class="toc-number">1.2.2.1.</span> <span class="toc-text">排序思想</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%AD%E4%BB%A3%E7%89%88%E6%9C%AC-1"><span class="toc-number">1.2.2.2.</span> <span class="toc-text">迭代版本</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%80%92%E5%BD%92%E7%89%88%E6%9C%AC-1"><span class="toc-number">1.2.2.3.</span> <span class="toc-text">递归版本</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%8D%E8%BF%90%E7%AE%97-1"><span class="toc-number">2.</span> <span class="toc-text">位运算</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%8F%AA%E5%87%BA%E7%8E%B0%E4%B8%80%E6%AC%A1%E7%9A%84%E6%95%B0%E5%AD%97"><span class="toc-number">2.1.</span> <span class="toc-text">一、只出现一次的数字</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%AF%BB%E6%89%BE%E9%87%8D%E5%A4%8D%E6%95%B0"><span class="toc-number">2.2.</span> <span class="toc-text">二、寻找重复数</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%EF%BC%9A%E4%BD%8D%E8%BF%90%E7%AE%97"><span class="toc-number">2.2.1.</span> <span class="toc-text">解法一：位运算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E5%8F%8C%E6%8C%87%E9%92%88-%E5%BF%AB%E6%85%A2%E6%8C%87%E9%92%88"><span class="toc-number">2.2.2.</span> <span class="toc-text">解法二：双指针-快慢指针</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F-1"><span class="toc-number">3.</span> <span class="toc-text">排序</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%90%88%E5%B9%B6%E5%8C%BA%E9%97%B4"><span class="toc-number">3.1.</span> <span class="toc-text">一、合并区间</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E9%A2%9C%E8%89%B2%E5%88%86%E7%B1%BB"><span class="toc-number">3.2.</span> <span class="toc-text">二、颜色分类</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%EF%BC%9A%E5%8F%8C%E6%8C%87%E9%92%88"><span class="toc-number">3.2.1.</span> <span class="toc-text">解法一：双指针</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E8%8D%B7%E5%85%B0%E5%9B%BD%E6%97%97%E7%AE%97%E6%B3%95"><span class="toc-number">3.2.2.</span> <span class="toc-text">解法二：荷兰国旗算法</span></a></li></ol></li></ol></li></ol>
+</div>
+</div>
+        <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">27</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+  </div>
+      <div class="sidebar-btn-wrapper">
+        <div class="sidebar-toc-btn current"></div>
+        <div class="sidebar-common-btn"></div>
+      </div>
+</nav>
+
+    </div>
+    
+<script src="https://npm.webcache.cn/lazysizes@5.3.2/lazysizes.min.js" integrity="sha384-3gT&#x2F;vsepWkfz&#x2F;ff7PpWNUeMzeWoH3cDhm&#x2F;A8jM7ouoAK0&#x2F;fP&#x2F;9bcHHR5kHq2nf+e" crossorigin="anonymous"></script>
+
+
+<script src="https://npm.webcache.cn/clipboard@2.0.11/dist/clipboard.min.js" integrity="sha384-J08i8An&#x2F;QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+  
+<script src="/js/aos.js"></script>
+
+  <script>
+    var aosInit = () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', aosInit);
+    } else {
+      aosInit();
+    }
+  </script>
+
+
+<script src="/js/pjax_script.js" data-pjax></script>
+
+
+
+
+  <script>
+    var setupFirework = () => {
+      if (!false || !window.matchMedia('(max-width: 768px)').matches) {
+        window.firework && window.firework(JSON.parse('{"excludeElements":["a","button"],"particles":[{"shape":"circle","move":["emit"],"easing":"easeOutExpo","colors":["var(--red-1)","var(--red-2)","var(--red-3)","var(--red-4)"],"number":20,"duration":[1200,1800],"shapeOptions":{"radius":[16,32],"alpha":[0.3,0.5]}},{"shape":"circle","move":["diffuse"],"easing":"easeOutExpo","colors":["var(--red-0)"],"number":1,"duration":[1200,1800],"shapeOptions":{"radius":20,"alpha":[0.2,0.5],"lineWidth":6}}]}'));
+      }
+    }
+  </script>
+  
+<script src="https://npm.webcache.cn/mouse-firework@0.2.0/dist/index.umd.js" integrity="sha384-qi9WggRt19tv8Vc7pCHW3ulMNLwrn515zaLEWZjl1px07vz8+pUoWX8n1rgq282T" crossorigin="anonymous" onload="setupFirework()" defer></script>
+
+
+
+
+
+
+<div id="lazy-script">
+  <div>
+      
+      
+      <script data-pjax>
+        window.REIMU_POST = {
+          author: "Tu Yuheng",
+          title: "算法修炼手册day7-位运算和排序",
+          url: "https://fupingyezi.github.io/2025/07/26/7.%E4%BD%8D%E8%BF%90%E7%AE%97+%E6%8E%92%E5%BA%8F%E4%B8%93%E9%A2%98/",
+          excerpt: "",
+          description: "",
+          stripContent: "前言位运算位运算我们知道    符号 描述 运算规则 实例（以四位二进制数为例）    &amp;amp; 与 两个位都为1时，结果才为1。 0001 &amp;amp; 0001 &amp;#x3D; 0001, 0001 &amp;amp; 0000 &amp;#x3D; 0000, 0000 &amp;amp; 0000 &amp;#x3D; 0000   | 或 两个位中只要有一个为1，结果就为1。 0001 | 0001 &amp;#x3D; 0001, 0001 | 0000 &amp;#x3D; 0001, 0000 | 0000 &amp;#x3D; 000",
+          date: "Sat Jul 26 2025 00:00:00 GMT+0800",
+          updated: "Tue Dec 08 2026 22:42:28 GMT+0800",
+          cover: "/images/banner.webp",
+        };
+      </script>
+        
+<script src="/js/insert_highlight.js" data-pjax></script>
+
+      
+<script src="/js/tabs.js" data-pjax defer></script>
+
+      <script type="module" data-pjax>
+        (async () => {
+          const PhotoSwipeLightbox = (await safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js", "sha384-DiL6M/gG+wmTxmCRZyD1zee6lIhawn5TGvED0FOh7fXcN9B0aZ9dexSF/N6lrZi/")).default;
+          const initPswp = (gallery, children) => {
+            if (_$$(`${gallery} ${children}`).length > 0) {
+              new PhotoSwipeLightbox({
+                gallery,
+                children,
+                pswpModule: () => safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.esm.min.js", "sha384-WkkO3GCmgkC3VQWpaV8DqhKJqpzpF9JoByxDmnV8+oTJ7m3DfYEWX1fu1scuS4+s")
+              }).init();
+            }
+          }
+          const pswp = () => {
+            initPswp('.article-entry', 'a.article-gallery-item');
+            initPswp('.article-gallery', 'a.article-gallery-item');
+          }
+          pswp();
+        })();
+      </script>
+        
+
+
+  </div>
+</div>
+
+
+  <script>
+    console.log(String.raw`%c 
+ ______     ______     __     __    __     __  __    
+/\  == \   /\  ___\   /\ \   /\ "-./  \   /\ \/\ \   
+\ \  __<   \ \  __\   \ \ \  \ \ \-./\ \  \ \ \_\ \  
+ \ \_\ \_\  \ \_____\  \ \_\  \ \_\ \ \_\  \ \_____\ 
+  \/_/ /_/   \/_____/   \/_/   \/_/  \/_/   \/_____/ 
+                                                  
+`,'color: #ff5252;')
+    console.log('%c Theme.Reimu v' + '1.12.6' + ' %c https://github.com/D-Sketon/hexo-theme-reimu ', 'color: white; background: #ff5252; padding:5px 0;', 'padding:4px;border:1px solid #ff5252;')
+  </script>
+  
+
+
+  
+<script src="https://npm.webcache.cn/busuanzi@2.3.0/bsz.pure.mini.js" integrity="sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S" crossorigin="anonymous" async></script>
+
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((registrations) => {
+      for (let registration of registrations) {
+        registration.unregister();
+      }
+    });
+  }
+</script>
+
+
+
+
+  </body>
+  </html>

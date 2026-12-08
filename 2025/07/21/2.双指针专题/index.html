@@ -1,0 +1,606 @@
+  <!DOCTYPE html>
+  <html lang="en"  data-theme-mode="auto">
+  <head>
+  <meta charset="utf-8">
+  
+  
+  
+  <script>window.REIMU_CONFIG = {};window.REIMU_CONFIG.icon_font = '4552607_ex15nbittbh';window.REIMU_CONFIG.clipboard_tips = {"success":{"en":"Copy successfully (*^▽^*)"},"fail":{"en":"Copy failed (ﾟ⊿ﾟ)ﾂ"},"copyright":{"enable":false,"count":50,"license_type":"by-nc-sa"}};window.REIMU_CONFIG.clipboard_tips.copyright.content = 'All articles on this blog are licensed under the BY-NC-SA license agreement unless otherwise stated. Please indicate the source when reprinting!';window.REIMU_CONFIG.code_block = {"expand":true};window.REIMU_CONFIG.base = 'https://fupingyezi.github.io';window.REIMU_CONFIG.relative = '/';window.REIMU_CONFIG.dark_mode = {"button":true,"mode":"auto"};</script>
+  <title>
+    算法修炼手册day2-双指针 | Tu Yuheng&#39;s Blog
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" href="//at.alicdn.com/t/c/font_4552607_ex15nbittbh.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    
+<link rel="stylesheet" href="/css/loader.css">
+
+    <meta name="description" content="前言：双指针算法 一般情况下，我们都是使用一个索引，即一个指针遍历序列，而双指针，顾名思义就是定义两个索引指针来达到巧妙遍历序列减少时间复杂度的效果，常见的双指针算法有快慢指针、对撞指针和滑动窗口、普通双指针遍历。  1.快慢指针：定义一个快指针和慢指针，一般情况下快指针移动步长大于慢指针，一般用来解决环问题，单链表中间节点问题等，主要在链表专题里看应用，可以移步查看。2.对撞指针：定义左指针和右">
+<meta property="og:type" content="article">
+<meta property="og:title" content="算法修炼手册day2-双指针">
+<meta property="og:url" content="https://fupingyezi.github.io/2025/07/21/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/index.html">
+<meta property="og:site_name" content="Tu Yuheng&#39;s Blog">
+<meta property="og:description" content="前言：双指针算法 一般情况下，我们都是使用一个索引，即一个指针遍历序列，而双指针，顾名思义就是定义两个索引指针来达到巧妙遍历序列减少时间复杂度的效果，常见的双指针算法有快慢指针、对撞指针和滑动窗口、普通双指针遍历。  1.快慢指针：定义一个快指针和慢指针，一般情况下快指针移动步长大于慢指针，一般用来解决环问题，单链表中间节点问题等，主要在链表专题里看应用，可以移步查看。2.对撞指针：定义左指针和右">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721103002.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721115503.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721115518.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721124133.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721124151.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721160604.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721164910.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721165222.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250804212307.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250804212317.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250805172852.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250805172905.png">
+<meta property="article:published_time" content="2025-07-20T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-08T14:42:27.015Z">
+<meta property="article:author" content="Tu Yuheng">
+<meta property="article:tag" content="hot100">
+<meta property="article:tag" content="力扣">
+<meta property="article:tag" content="双指针">
+<meta property="article:tag" content="计算机算法">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://fupingyezi.github.io/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721103002.png">
+    <link rel="alternate" href="/atom.xml" title="Tu Yuheng's Blog" type="application/atom+xml">
+    <link rel="shortcut icon" href="/images/favicon.ico">
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.css" integrity="sha384-IfxC36XL/toUyJ939C73PcgMuRzAZuIzZxE38drsmO5p6jD7ei+Zx/1oA/0l8ysE" crossorigin="anonymous">
+    
+<script src="https://npm.webcache.cn/pace-js@1.2.4/pace.min.js" integrity="sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8" crossorigin="anonymous"></script>
+
+    
+<link rel="stylesheet" href="https://npm.webcache.cn/@reimujs/aos@0.1.3/dist/aos.css" integrity="sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa" crossorigin="anonymous">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body>
+      <div id='loader'>
+    <div class="loading-left-bg loading-bg"></div>
+    <div class="loading-right-bg loading-bg"></div>
+    <div class="spinner-box">
+      <div class="loading-taichi rotate">
+          <svg width="150" height="150" viewBox="0 0 1024 1024" class="icon" version="1.1" xmlns="https://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+            <path d="M303.5 432A80 80 0 0 1 291.5 592A80 80 0 0 1 303.5 432z" fill="var(--red-1, #ff5252)" />
+            <path d="M512 65A447 447 0 0 1 512 959L512 929A417 417 0 0 0 512 95A417 417 0 0 0 512 929L512 959A447 447 0 0 1 512 65z 
+           M512 95A417 417 0 0 1 929 512A208.5 208.5 0 0 1 720.5 720.5L720.5 592A80 80 0 0 0 720.5 432A80 80 0 0 0 720.5 592L720.5 720.5A208.5 208.5 0 0 1 512 512A208.5 208.5 0 0 0 303.5 303.5A208.5 208.5 0 0 0 95 512A417 417 0 0 1 512 95z" fill="var(--red-1, #ff5252)" />
+          </svg>
+      </div>
+      <div class="loading-word">Loading...</div>
+    </div>
+  </div>
+  <script>
+    var time = null;
+    var loaderEl = document.getElementById('loader');
+    var startLoading = () => {
+      time = Date.now();
+      loaderEl.classList.remove("loading");
+    }
+    var hideLoader = () => {
+      document.body.style.overflow = 'auto';
+      loader.classList.add('loading');
+    };
+
+    var endLoading = () => {
+      if (!time) {
+        hideLoader();
+      } else {
+        if (Date.now() - time > 500) {
+          time = null;
+          hideLoader();
+        } else {
+          setTimeout(endLoading, 500 - (Date.now() - time));
+          time = null;
+        }
+      }
+    }
+    window.addEventListener('DOMContentLoaded', endLoading);
+    loaderEl.addEventListener('click', endLoading);
+  </script>
+<div id="copy-tooltip"></div>
+<div id="heatmap-tooltip"></div>
+
+
+    <div id="container">
+      <div id="wrap">
+        <div id="header-nav">
+  <nav id="main-nav" aria-label="Primary navigation">
+        <a class="main-nav-link-wrap" href="/">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Home</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/archives">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Archives</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/about">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">About</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/friend">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Friend</span>
+        </a>
+    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button"></a>
+  </nav>
+  <nav id="sub-nav" aria-label="Secondary navigation">
+      <a id="nav-rss-link" class="nav-icon" href="/atom.xml" title="RSS Feed" aria-label="RSS Feed" target="_blank"></a>
+  </nav>
+</div>
+<header id="header" aria-label="Site header">
+        <picture>
+                <source media="(max-width: 479px)" srcset="/images/banner-600w.webp">
+                <source media="(max-width: 799px)" srcset="/images/banner-800w.webp">
+                <source media="(min-width: 800px)" srcset="/images/banner.webp">
+            <img  fetchpriority="high" src="/images/banner.webp" alt="算法修炼手册day2-双指针">
+        </picture>
+          <img alt="算法修炼手册day2-双指针" style="visibility: hidden;">
+  <div id="header-outer">
+    <div id="header-title">
+          <span id="logo">
+            <h1 data-aos="slide-up">算法修炼手册day2-双指针</h1>
+          </span>
+        <h2 id="subtitle-wrap" data-aos="slide-down">
+        </h2>
+    </div>
+  </div>
+</header>
+
+        <div id="content" aria-label="Page content"  class="sidebar-right" >
+          <aside id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-wrapper-container sticky">
+  <div class="sidebar-wrapper">
+    <div class="sidebar-wrap" data-aos="fade-up">
+          <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E8%A8%80%EF%BC%9A%E5%8F%8C%E6%8C%87%E9%92%88%E7%AE%97%E6%B3%95"><span class="toc-number">1.</span> <span class="toc-text">前言：双指针算法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E7%A7%BB%E5%8A%A8%E9%9B%B6"><span class="toc-number">2.</span> <span class="toc-text">一、移动零</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80"><span class="toc-number">2.1.</span> <span class="toc-text">解法一</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E5%AE%98%E6%96%B9%E9%A2%98%E8%A7%A3%EF%BC%9A"><span class="toc-number">2.2.</span> <span class="toc-text">解法二：官方题解：</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E4%B9%98%E6%9C%80%E5%A4%9A%E6%B0%B4%E7%9A%84%E5%AE%B9%E5%99%A8"><span class="toc-number">3.</span> <span class="toc-text">二、乘最多水的容器</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E4%B8%89%E6%95%B0%E4%B9%8B%E5%92%8C"><span class="toc-number">4.</span> <span class="toc-text">三、三数之和</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E6%8E%A5%E9%9B%A8%E6%B0%B4"><span class="toc-number">5.</span> <span class="toc-text">四、接雨水</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E8%BD%AE%E8%BD%AC%E6%95%B0%E7%BB%84"><span class="toc-number">6.</span> <span class="toc-text">五、轮转数组</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%EF%BC%9A%E4%BD%BF%E7%94%A8%E9%A2%9D%E5%A4%96%E6%95%B0%E7%BB%84"><span class="toc-number">6.1.</span> <span class="toc-text">解法一：使用额外数组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E7%8E%AF%E5%BD%A2%E6%9B%BF%E6%8D%A2"><span class="toc-number">6.2.</span> <span class="toc-text">解法二：环形替换</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%89%EF%BC%9A%E5%8F%8C%E6%8C%87%E9%92%88-%E7%BF%BB%E8%BD%AC%E6%95%B0%E7%BB%84"><span class="toc-number">6.3.</span> <span class="toc-text">解法三：双指针+翻转数组</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E4%B8%8B%E4%B8%80%E4%B8%AA%E6%8E%92%E5%88%97"><span class="toc-number">7.</span> <span class="toc-text">六、下一个排列</span></a></li></ol>
+</div>
+</div>
+          <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">27</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+          <div class="sidebar-btn-wrapper" style="position:static">
+            <div class="sidebar-toc-btn current"></div>
+            <div class="sidebar-common-btn"></div>
+          </div>
+    </div>
+  </div>
+  <div class="sidebar-widget">
+  </div>
+  </div>
+</aside>
+
+          <section id="main" aria-label="Main content"><article id="post-2.双指针专题" class="h-entry article" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-inner" data-aos="fade-up">
+    <div class="article-meta">
+      <div class="article-date">
+  <span class="article-date-link icon-calendar" data-aos="zoom-in">
+    <time datetime="2025-07-20T16:00:00.000Z" itemprop="datePublished">2025-07-21</time>
+    <time style="display: none;" id="post-update-time">2026-12-08</time>
+  </span>
+</div>
+
+    </div>
+    
+    <div class="hr-line"></div>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+        <h1 id="前言：双指针算法"><a href="#前言：双指针算法" class="headerlink" title="前言：双指针算法"></a>前言：双指针算法</h1><blockquote>
+<p>一般情况下，我们都是使用一个索引，即一个指针遍历序列，而双指针，顾名思义就是定义两个索引指针来达到巧妙遍历序列减少时间复杂度的效果，常见的双指针算法有快慢指针、对撞指针和滑动窗口、普通双指针遍历。</p>
+</blockquote>
+<p>1.快慢指针：定义一个快指针和慢指针，一般情况下快指针移动步长大于慢指针，一般用来解决环问题，单链表中间节点问题等，主要在链表专题里看应用，可以移步查看。<br>2.对撞指针：定义左指针和右指针，一左一右向中间遍历序列。<br>3.滑动窗口：用两个指针标识一个窗口，右端先向右进行扩充，达到一定条件后左端向右端逼近，达到一定条件后停止，右端继续扩充，以此循环直到解决问题。<br>（由于力扣是把滑动窗口单独拎出来的，所以本专题也把滑动窗口单独拎出去了。）<br>4.普通双指针遍历：例如用左指针来保留处理结果，右指针遍历整个数组。</p>
+<h1 id="一、移动零"><a href="#一、移动零" class="headerlink" title="一、移动零"></a>一、移动零</h1><blockquote>
+<p>主考知识点：双指针、普通双指针遍历、数组，难度简单<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/move-zeroes/?envType=study-plan-v2&envId=top-100-liked">283. 移动零 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721103002.png"></p>
+<h3 id="解法一"><a href="#解法一" class="headerlink" title="解法一"></a>解法一</h3><p>由于不能复制数组，所以我们肯定需要两个指针来分别查找0元素和非0元素的。又有保持非零元素的相对顺序，对撞指针肯定不行，遍历整个数组肯定一个一个遍历，不满足快慢指针，所以我们考虑普通的双指针遍历。<br>因为最后数组左边都放非0元素，右边都放0元素，所以我们的左指针可以定义为已经处理好的非0元素序列，右指针用作遍历。<br>那么我们怎么遍历呢？因为左指针是已经处理好的非0元素序列，所以左指针遇到0时就不满足条件而停下，同时用右指针向右遍历找到非0元素，交换后，左指针继续向前，直到再次遇到0。<br>什么时候结束呢？很明显，右指针遍历完数组都再也没找到非0元素就结束啦，而且我们是从左到右遍历的，元素相对顺序也没有改变，满足题目条件。<br>时间复杂度:<code>o(n)</code></p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">void</span>&#125; Do not return anything, modify nums in-place instead.</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> moveZeroes = <span class="keyword">function</span>(<span class="params">nums</span>) &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">let</span> l=<span class="number">0</span>,r=<span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span>(r !== nums.<span class="property">length</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span>(l&gt;r) &#123;</span><br><span class="line">            <span class="keyword">let</span> t =r;</span><br><span class="line">            r = l;</span><br><span class="line">            l = t;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span>(nums[l] === <span class="number">0</span>) &#123;</span><br><span class="line">            <span class="keyword">if</span>(nums[r] === <span class="number">0</span>) &#123;</span><br><span class="line">                r++;</span><br><span class="line">                <span class="keyword">continue</span>;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">else</span> &#123;</span><br><span class="line">                <span class="keyword">let</span> t = nums[r];</span><br><span class="line">                nums[r] = <span class="number">0</span>;</span><br><span class="line">                nums[l] = t;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> &#123;</span><br><span class="line">            l++;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>注意一定要限制左指针慢于右指针，因为我们是基于这个条件推理的。</p>
+<h3 id="解法二：官方题解："><a href="#解法二：官方题解：" class="headerlink" title="解法二：官方题解："></a>解法二：官方题解：</h3><p>官方题解有点小巧思在的，一直移动右指针，只在右指针元素不为0时交换左右指针元素，移动左指针。<br>因为左右指针起点一样，所以右指针只会在每次在遇到0时与左指针拉开一个元素的距离，所以如果一直没遇到0，左指针和右指针始终指向同一个位置，交换元素就是原地交换，不会打乱顺序；如果右指针第一次遇到了0，会超过左指针，此时左指针会指向0，右指针遇到非0后与左指针交换，左指针加一，此时左右指针距离是这个过程中右指针遇到0的个数-1，且此时左指针到右指针这个区间一定全是0。<br>然后右指针加一，以此类推，我们会发现左右指针这个区间始终维护着一个全是0的区间在向右移动，并且左指针标识着所有非0元素。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">void</span>&#125; Do not return anything, modify nums in-place instead.</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> moveZeroes = <span class="keyword">function</span>(<span class="params">nums</span>) &#123;</span><br><span class="line">    <span class="keyword">let</span> l=<span class="number">0</span>, r=<span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span>(r &lt; nums.<span class="property">length</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span>(nums[r]) &#123;</span><br><span class="line">            <span class="keyword">let</span> t = nums[r]</span><br><span class="line">            nums[r] = nums[l];</span><br><span class="line">            nums[l] = t;</span><br><span class="line">            l++;</span><br><span class="line">        &#125;</span><br><span class="line">        r++;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h1 id="二、乘最多水的容器"><a href="#二、乘最多水的容器" class="headerlink" title="二、乘最多水的容器"></a>二、乘最多水的容器</h1><blockquote>
+<p>主要考察知识点：双指针，对撞指针，数组，难度中等<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/container-with-most-water/?envType=study-plan-v2&envId=top-100-liked">11. 盛最多水的容器 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721115503.png"><br><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721115518.png"><br>首先根据题目的意思，我们的值由三个部分决定，左柱子的高度、右柱子的高度和两柱子之间的距离，那么很容易就想到双指针。这题显然不是快慢指针，那么是普通指针吗，思考发现普通指针跟暴力没什么区别，所以我们考虑对撞指针。<br>对撞指针的一个重要点是考虑如何收缩两个指针，这题显然我们要考察每一个左右指针的距离，所以考虑每次是收缩左指针还是右指针。<br>注意到，我们的水量计算式是：<br>$V&#x3D;(r-l)\times min(h[l],, h[r])$<br>缩减一次后水量计算式是<br>$V’_1&#x3D;(r-l-1)\times min(h[l+1],, h[r])\quad or \quad V’_2&#x3D;(r-l-1)\times min(h[l],, h[r-1])$<br>区别就在于右部分了，我们来讨论右部分怎么取：<br>假如$h[l]\geqslant h[r]$：</p>
+<ul>
+<li>若取$V’_1$，右部分要么取$h[r]\leqslant h[l]$，要么取$h[r+1]\leqslant h[r]\leqslant h[l]$</li>
+<li>若取$V’_2$，右部分要么取$h[l]\geqslant h[l]$，要么取$h[r-1]\geqslant h[l]$<br>即$V’_2\geqslant V’_1$<br>同理，$h[l]\leqslant h[r]$时，$V’_1\geqslant V’_2$<br>以此类推，可以得到这是一个完备性递推结论，所以我们可以得出：<br><strong>哪边小缩哪边。</strong><br>时间复杂度：<code>o(n)</code></li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">height</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">number</span>&#125;</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> maxArea = <span class="keyword">function</span>(<span class="params">height</span>) &#123;</span><br><span class="line">    <span class="keyword">let</span> l,r;</span><br><span class="line">    <span class="keyword">let</span> n=height.<span class="property">length</span>;</span><br><span class="line">    l=<span class="number">0</span>,r=n-<span class="number">1</span>;</span><br><span class="line">    <span class="keyword">let</span> res=<span class="number">0</span>,t;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span>(l&lt;r) &#123;</span><br><span class="line">        t=<span class="title class_">Math</span>.<span class="title function_">abs</span>(<span class="title class_">Math</span>.<span class="title function_">min</span>(height[l],height[r]))*(r-l);</span><br><span class="line">        res=t&gt;res?<span class="attr">t</span>:res;</span><br><span class="line">        </span><br><span class="line">        <span class="keyword">if</span>(height[l]&lt;height[r]) &#123;</span><br><span class="line">            l++</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> r--;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> res;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h1 id="三、三数之和"><a href="#三、三数之和" class="headerlink" title="三、三数之和"></a>三、三数之和</h1><blockquote>
+<p>主要考查知识点：双指针、对撞指针、排序，难度中等<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/3sum/?envType=study-plan-v2&envId=top-100-liked">15. 三数之和 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721124133.png"><br><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721124151.png"><br>这题首先只能想到暴力三重循环，但是显然我们不能用这$o^{3}$的方法去解这道题。那我们就想怎么去优化。<br>首先我们要想怎么做能够使判重比较容易，什么是重复的三元组？$[a,b,c]$，$[b,a,c]$这种，那怎么避免这种情况呢？我们保证我们枚举的时候只会枚举到一种情况就行，最简单就是给他排个序，就能保证我们只能枚举到$a\leqslant b\leqslant c$这种情况。<br>接下来我们思考怎么优化复杂度，我们抛开第一层循环，第二三层循环是不是就形成了<code>两数之和</code>？$target$为$0-nums[i]$，$i$为第一层循环变量，但这次不能用两数之和的方法求解，因为我们要枚举每一种情况。那怎么做呢？<br>注意到我们之前给这个数组排了个序，而第二三层的两数之和无非就是＞、＜、＝三种情况，需要求&#x3D;的情况，大了就缩小，小了就加大，还是一个排过序的数组，这不就是对撞指针嘛。那思路就明晰了，二三层用对撞指针化为一层循环。<br>还要注意判重！<br>时间复杂度：$o²$</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">number[][]</span>&#125;</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> threeSum = <span class="keyword">function</span> (<span class="params">nums</span>) &#123;</span><br><span class="line">    nums.<span class="title function_">sort</span>(<span class="function">(<span class="params">a, b</span>) =&gt;</span> a-b);</span><br><span class="line">    <span class="keyword">const</span> len = nums.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">const</span> res = [];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; len; i++) &#123;</span><br><span class="line">        <span class="keyword">if</span> (nums[i] &gt; <span class="number">0</span>) <span class="keyword">return</span> res;</span><br><span class="line">        <span class="keyword">if</span> (i &gt; <span class="number">0</span> &amp;&amp; nums[i] === nums[i - <span class="number">1</span>]) <span class="keyword">continue</span>;  <span class="comment">//去重</span></span><br><span class="line">        <span class="keyword">let</span> l = i + <span class="number">1</span>;</span><br><span class="line">        <span class="keyword">let</span> r = len - <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">while</span> (l &lt; r) &#123;</span><br><span class="line">            <span class="keyword">if</span> (nums[i] + nums[l] + nums[r] &gt; <span class="number">0</span>) &#123;</span><br><span class="line">                r--;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">else</span> <span class="keyword">if</span> (nums[i] + nums[l] + nums[r] &lt; <span class="number">0</span>) &#123;</span><br><span class="line">                l++;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">else</span> &#123;</span><br><span class="line">                res.<span class="title function_">push</span>([nums[i], nums[l], nums[r]]);</span><br><span class="line">                <span class="keyword">while</span> (nums[l] === nums[l + <span class="number">1</span>] &amp;&amp; l &lt; r) l++;  <span class="comment">//去重</span></span><br><span class="line">                <span class="keyword">while</span> (nums[r] === nums[r - <span class="number">1</span>] &amp;&amp; l &lt; r) r--;  <span class="comment">//去重</span></span><br><span class="line">  </span><br><span class="line">                l++;</span><br><span class="line">                r--;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> res</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>去重逃课版，时间复杂度会消耗更多哦，建议还是乖乖去重</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">number[][]</span>&#125;</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> threeSum = <span class="keyword">function</span> (<span class="params">nums</span>) &#123;</span><br><span class="line">    nums.<span class="title function_">sort</span>(<span class="function">(<span class="params">a, b</span>) =&gt;</span> a-b);</span><br><span class="line">    <span class="keyword">const</span> len = nums.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">const</span> res = <span class="keyword">new</span> <span class="title class_">Set</span>();</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; len; i++) &#123;</span><br><span class="line">        <span class="keyword">if</span> (nums[i] &gt; <span class="number">0</span>) <span class="keyword">return</span> <span class="title class_">Array</span>.<span class="title function_">from</span>(res).<span class="title function_">map</span>(<span class="function"><span class="params">str</span> =&gt;</span> str.<span class="title function_">split</span>(<span class="string">&#x27;,&#x27;</span>).<span class="title function_">map</span>(<span class="title class_">Number</span>));</span><br><span class="line"></span><br><span class="line">        <span class="keyword">let</span> l = i + <span class="number">1</span>;</span><br><span class="line">        <span class="keyword">let</span> r = len - <span class="number">1</span>;</span><br><span class="line">        <span class="keyword">while</span> (l &lt; r) &#123;</span><br><span class="line">            <span class="keyword">if</span> (nums[i] + nums[l] + nums[r] &gt; <span class="number">0</span>) &#123;</span><br><span class="line">                r--;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">else</span> <span class="keyword">if</span> (nums[i] + nums[l] + nums[r] &lt; <span class="number">0</span>) &#123;</span><br><span class="line">                l++;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">else</span> &#123;</span><br><span class="line">                res.<span class="title function_">add</span>(<span class="string">`<span class="subst">$&#123;nums[i]&#125;</span>,<span class="subst">$&#123;nums[l]&#125;</span>,<span class="subst">$&#123;nums[r]&#125;</span>`</span>);  </span><br><span class="line"></span><br><span class="line">                l++;</span><br><span class="line">                r--;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="title class_">Array</span>.<span class="title function_">from</span>(res).<span class="title function_">map</span>(<span class="function"><span class="params">str</span> =&gt;</span> str.<span class="title function_">split</span>(<span class="string">&#x27;,&#x27;</span>).<span class="title function_">map</span>(<span class="title class_">Number</span>));</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+
+<h1 id="四、接雨水"><a href="#四、接雨水" class="headerlink" title="四、接雨水"></a>四、接雨水</h1><blockquote>
+<p>主考知识点：数组、动态规划、单调栈、双指针、对撞指针，难度困难，本次只讨论双指针，动态规划和单调栈方法在对应专题内补充。<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/trapping-rain-water/?envType=study-plan-v2&envId=top-100-liked">42. 接雨水 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721160604.png"></p>
+<p>首先我们思考一下下面这个图存储雨水为多少<br><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721164910.png"><br>很显然我们如果要在程序中计算，是3-2，也就是$height[2]-height[1]$<br>那如果是4、2、5呢，那就是$height[0]-height[1]$<br>然后我们回到例子中这个图<br><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250721165222.png"><br>既然是求储水总量，那我们只需把每一个位置的储水量求出来即可。我们来枚举一下：<br>1号位：0，在遍历中计算出来只能是$height[0]-height[0]$；<br>2号位：0，$height[1]-height[1]$;<br>3号位：1，$height[1]-height[2]$;<br>4号位: 0, $height[3]-height[3]$；<br>5号位：1，$height[3]-height[4];$<br>…<br>发现变化了吗？被减数始终是左侧维护的一个最大值减去当前位置的值，我们记最大值为$leftMax$。<br>但通过第一个425和423的对比，也不是所有情况都是左侧最大值减去当前位置的值，比如423就是右侧的值减当前位置的值，当然通过类比推理我们很容易得到这种情况也是右侧最大值减去当前位置的值，记右侧最大值为$rightMax$。<br>所以我们肯定要同时维护一个左侧最大值和一个右侧最大值，就想到了对撞指针来维护，则对于左侧当前位置就是左指针，对于右侧当前位置就是右指针。<br>那么怎么进行收缩呢？还是以423和425这个例子，4&gt;3，右侧收缩；4&lt;5，左侧收缩，那就是谁小谁收缩咯，带入官方例子这个图验证一下，发现正确！<br>时间复杂度：<code>o(n)</code>，空间复杂度:<code>o(1)</code>，空间复杂度优于动态规划和单调栈</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">height</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">number</span>&#125;</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> trap = <span class="keyword">function</span> (<span class="params">height</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> len = height.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">let</span> l = <span class="number">0</span>, r = len - <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">let</span> lmax = height[l], rmax = height[r];</span><br><span class="line">    <span class="keyword">let</span> res = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (l &lt; r) &#123;</span><br><span class="line">        lmax = <span class="title class_">Math</span>.<span class="title function_">max</span>(lmax, height[l]);</span><br><span class="line">        rmax = <span class="title class_">Math</span>.<span class="title function_">max</span>(rmax, height[r]);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (height[l] &lt; height[r]) &#123;</span><br><span class="line">            res += lmax - height[l];</span><br><span class="line">            l++;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span> &#123;</span><br><span class="line">            res += rmax - height[r];</span><br><span class="line">            r--;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> res;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<h1 id="五、轮转数组"><a href="#五、轮转数组" class="headerlink" title="五、轮转数组"></a>五、轮转数组</h1><blockquote>
+<p>主考知识点：双指针、对撞双指针、数学、数组、难度中等<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/rotate-array/description/?envType=study-plan-v2&envId=top-100-liked">189. 轮转数组 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250804212307.png"><br><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250804212317.png"></p>
+<h3 id="解法一：使用额外数组"><a href="#解法一：使用额外数组" class="headerlink" title="解法一：使用额外数组"></a>解法一：使用额外数组</h3><p>首先我们需要得到最终真正会轮转的步数，即$t&#x3D;k%n$。<br>即$[0, n-t-1]$会移到$[t,n-1]$，$[n-t, n-1]$会移到$[0,t-1]$，所以我们用一个额外数组按顺序存储元素组$[n-t,n-1]+[0,n-t-1]$，再复制回去即可。<br>时间复杂度：<code>o(n)</code>，空间复杂度：<code>o(n)</code></p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number</span>&#125; <span class="variable">k</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">void</span>&#125; Do not return anything, modify nums in-place instead.</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">var</span> rotate = <span class="keyword">function</span> (<span class="params">nums, k</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> n = nums.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">const</span> tmp = <span class="keyword">new</span> <span class="title class_">Array</span>(n).<span class="title function_">fill</span>(<span class="number">0</span>);</span><br><span class="line">    <span class="keyword">const</span> t = k % n;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = n - t; i &lt; n; i++) &#123;</span><br><span class="line">        tmp[i - (n - t)] = nums[i];</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; n - t; i++) &#123;</span><br><span class="line">        tmp[i + t] = nums[i];</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; n; i++) &#123;</span><br><span class="line">        nums[i] = tmp[i];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> nums;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<h3 id="解法二：环形替换"><a href="#解法二：环形替换" class="headerlink" title="解法二：环形替换"></a>解法二：环形替换</h3><p>解法一使用额外数组是因为是直接整个替换的，那我们思考如果是一个一个呢？</p>
+<ul>
+<li>设$temp&#x3D;nums[0]$，我们开始从$0$轮转，$t&#x3D;k%n$</li>
+<li>$nums[0]-&gt;nums[t]，nums[t]-&gt;nums[2t%n]，nums[2t%n]-&gt;nums[3t%n]…$</li>
+<li>显然当$xt&#x3D;&#x3D;&#x3D;yn$的时候，再次回到$0$，此时$xt$应为$t、n$的最小公倍数$lcm(t,n)$，且这个过程中发生轮转的元素个数为$x$个，$x&#x3D;lcm(t,n)&#x2F;t$，然后再从$nums[1]$开始。</li>
+<li>那么一共做几次这样的循环呢？</li>
+<li>我们设最小经过$s$次这样的循环，则$sx &#x3D; n$，即$s\times lcm(t,n) &#x3D; n\times t$。</li>
+<li>则根据最小公倍数和最大公约数的关系，$s&#x3D;gcd(t,n)$。<br>你可能有些疑问：</li>
+<li>不同起点出发的圈不会相交吗？</li>
+<li>不会，我们以$0,1$为例。</li>
+<li>从$0$开始的：$x&#x3D;0,t,2t,3t…(mod,,,n)$，则$x$满足$x\equiv 0 (mod,,,gcd(n,t))$</li>
+<li>从$1$开始的：$x&#x3D;1,t+1,2t+1,3t+1…(mod,,,n)$，则$x$满足$x\equiv 1 (mod,,,gcd(n,t))$</li>
+<li>所以$0$和$1$这两条轨道不可能相交，其他轨道同理。</li>
+<li>基于这个结论，看不懂$gcd$的可以用一个$count$来记录你轮转过的元素，到达$n$就可以结束啦。<br>时间复杂度：<code>o(n)</code>，空间复杂度：<code>o(1)</code></li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number</span>&#125; <span class="variable">k</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">void</span>&#125; Do not return anything, modify nums in-place instead.</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">var</span> rotate = <span class="keyword">function</span> (<span class="params">nums, k</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> <span class="title function_">gcd</span> = (<span class="params">x, y</span>) =&gt; y ? <span class="title function_">gcd</span>(y, x % y) : x;</span><br><span class="line">    <span class="keyword">const</span> n = nums.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">const</span> t = k % n;</span><br><span class="line">    <span class="keyword">const</span> count = <span class="title function_">gcd</span>(n, t);</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; count; i++) &#123;</span><br><span class="line">        <span class="keyword">let</span> cur = i;</span><br><span class="line">        <span class="keyword">let</span> pre = nums[i];</span><br><span class="line">        <span class="keyword">do</span> &#123;</span><br><span class="line">            <span class="keyword">const</span> nxt = (cur + k) % n;</span><br><span class="line">            <span class="keyword">const</span> tmp = nums[nxt];</span><br><span class="line">            nums[nxt] = pre;</span><br><span class="line">            pre = tmp;</span><br><span class="line">            cur = nxt;</span><br><span class="line">        &#125; <span class="keyword">while</span> (cur !== i)</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<h3 id="解法三：双指针-翻转数组"><a href="#解法三：双指针-翻转数组" class="headerlink" title="解法三：双指针+翻转数组"></a>解法三：双指针+翻转数组</h3><p>轮转$t&#x3D;k%n$次之后，我们知道:</p>
+<ul>
+<li>$[n-t, n-1]$会移到$[0,t-1]$。</li>
+<li>$[0, n-t-1]$会移到$[t,n-1]$。<br>所以我们可以考虑：</li>
+<li>先将整个区间移到相应位置，即翻转整个数组。<br>此时对应元素都在对应区间内，但是是倒序的，所以：</li>
+<li>对$[0,t-1]$再进行一次翻转。</li>
+<li>对$[t,n-1]$再进行一次翻转。<br>就完成了轮转效果。<br>直观的，举个例子：<br>$1234567，k&#x3D;3，t&#x3D;3$</li>
+<li>翻转整个数组$7654321$。</li>
+<li>翻转$[0,t-1]$：$5674321$。</li>
+<li>翻转$[t,n-1]$：$5671234$。<br>所以我们只需考虑翻转逻辑怎么写即可。<br>又发现其为轴对称翻转，我们直接对撞指针两两交换完成解法三。<br>时间复杂度：<code>o(n)</code>，空间复杂度：<code>o(1)</code></li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number</span>&#125; <span class="variable">k</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">void</span>&#125; Do not return anything, modify nums in-place instead.</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">var</span> rotate = <span class="keyword">function</span> (<span class="params">nums, k</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> <span class="title function_">reverse</span> = (<span class="params">l, r</span>) =&gt; &#123;</span><br><span class="line">        <span class="keyword">while</span> (l &lt; r) &#123;</span><br><span class="line">            [nums[l], nums[r]] = [nums[r], nums[l]]</span><br><span class="line">            l++;</span><br><span class="line">            r--;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">const</span> n = nums.<span class="property">length</span>;</span><br><span class="line">    <span class="keyword">const</span> t = k % n;</span><br><span class="line"></span><br><span class="line">    <span class="title function_">reverse</span>(<span class="number">0</span>, n - <span class="number">1</span>);</span><br><span class="line">    <span class="title function_">reverse</span>(<span class="number">0</span>, t - <span class="number">1</span>);</span><br><span class="line">    <span class="title function_">reverse</span>(t, n - <span class="number">1</span>);</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<h1 id="六、下一个排列"><a href="#六、下一个排列" class="headerlink" title="六、下一个排列"></a>六、下一个排列</h1><blockquote>
+<p>主考知识点：数组、双指针、对撞指针，难度中等<br><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/next-permutation/?envType=study-plan-v2&envId=top-100-liked">31. 下一个排列 - 力扣（LeetCode）</a></p>
+</blockquote>
+<p><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250805172852.png"><br><img src="/images/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/Pasted-image-20250805172905.png"><br>这题考的其实是组合数学中排列生成算法中的字典序法，算是个模版，我们直接列出这个算法的流程：</p>
+<ul>
+<li>从右到左找到第一个比右边数字小的数字的序号$j$，即$j$右边是最长降序后缀：$j&#x3D;max{i | p_i &lt; p_{i+1}}$。</li>
+<li>在$p_j$右边的数字中，找到最小的大于$p_j$的数字$p_k$：$k&#x3D;max{i|p_i&gt;p_j,i&gt;j}$。</li>
+<li>交换$p_j,p_k$。</li>
+<li>翻转最长降序后缀，即$[j+1,n-1]$，即得到下一个排列。</li>
+<li>注意初始化为$j、k$初始化为-1，因为如果整个序列都是降序的，则翻转$[0,n-1]$<br>照着这个流程敲代码即可。<br>时间复杂度：<code>o(n)</code></li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> &#123;<span class="type">number[]</span>&#125; <span class="variable">nums</span></span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> &#123;<span class="type">void</span>&#125; Do not return anything, modify nums in-place instead.</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">var</span> nextPermutation = <span class="keyword">function</span> (<span class="params">nums</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> <span class="title function_">reverse</span> = (<span class="params">l, r</span>) =&gt; &#123;</span><br><span class="line">        <span class="keyword">while</span> (l &lt; r) &#123;</span><br><span class="line">            [nums[l], nums[r]] = [nums[r], nums[l]];</span><br><span class="line">            l++, r--;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">let</span> j = -<span class="number">1</span>, k = -<span class="number">1</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = nums.<span class="property">length</span> - <span class="number">2</span>; i &gt;= <span class="number">0</span>; i--) &#123;</span><br><span class="line">        <span class="keyword">if</span> (nums[i] &lt; nums[i + <span class="number">1</span>]) &#123;</span><br><span class="line">            j = i;</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = nums.<span class="property">length</span> - <span class="number">1</span>; i &gt;= <span class="number">0</span>; i--) &#123;</span><br><span class="line">        <span class="keyword">if</span> (nums[i] &gt; nums[j]) &#123;</span><br><span class="line">            k = i;</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    [nums[j], nums[k]] = [nums[k], nums[j]];</span><br><span class="line"></span><br><span class="line">    <span class="title function_">reverse</span>(j + <span class="number">1</span>, nums.<span class="property">length</span> - <span class="number">1</span>);</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+
+
+    </div>
+    <footer class="article-footer">
+      
+        <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/hot100/" rel="tag" title="hot100">hot100</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E5%8A%9B%E6%89%A3/" rel="tag" title="力扣">力扣</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E5%8F%8C%E6%8C%87%E9%92%88/" rel="tag" title="双指针">双指针</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%AE%97%E6%B3%95/" rel="tag" title="计算机算法">计算机算法</a></li></ul>
+
+    </footer>
+  </div>
+    <nav id="article-nav" aria-label="Article navigation" data-aos="fade-up">
+      <div class="article-nav-link-wrap left">
+            <img data-src="/covers/六花.jpg" data-sizes="auto" alt="算法修炼手册day3-滑动窗口" class="lazyload">
+        <a href="/2025/07/22/3.%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E4%B8%93%E9%A2%98/" aria-label="Prev: 算法修炼手册day3-滑动窗口" title="Prev: 算法修炼手册day3-滑动窗口"></a>
+        <div class="article-nav-caption">Prev</div>
+        <h3 class="article-nav-title">
+            算法修炼手册day3-滑动窗口
+        </h3>
+      </div>
+    <div class="article-nav-link-wrap right">
+          <img data-src="/covers/333.jpg" data-sizes="auto" alt="算法修炼手册day1-哈希" class="lazyload">
+      <a href="/2025/07/20/1.%E5%93%88%E5%B8%8C%E4%B8%93%E9%A2%98/" aria-label="Next: 算法修炼手册day1-哈希"  title="Next: 算法修炼手册day1-哈希"></a>
+      <div class="article-nav-caption">Next</div>
+      <h3 class="article-nav-title">
+          算法修炼手册day1-哈希
+      </h3>
+    </div>
+  </nav>
+
+</article>
+
+
+</section>
+        </div>
+        <footer id="footer" aria-label="Site footer">
+  <div style="width: 100%; overflow: hidden">
+    <div class="footer-line"></div>
+  </div>
+  <div id="footer-info">
+    <div>
+      <span class="icon-copyright"></span>
+        2020-2026
+        <span class="footer-info-sep rotate"></span>
+      Tu Yuheng
+    </div>
+      <div>
+        Powered by&nbsp;<a href="https://hexo.io/" rel="noopener nofollow noreferrer" target="_blank">Hexo</a>&nbsp;
+        Theme.<a href="https://github.com/D-Sketon/hexo-theme-reimu" rel="noopener nofollow noreferrer" target="_blank">Reimu</a>
+      </div>
+      <div>
+        <span class="icon-brush"></span>
+        123.2k
+        &nbsp;|&nbsp;
+        <span class="icon-coffee"></span>
+        09:08
+      </div>
+      <div>
+        <span class="icon-eye"></span>
+        <span id="busuanzi_container_site_pv">Number of visits&nbsp;<span id="busuanzi_value_site_pv"></span></span>
+        &nbsp;|&nbsp;
+        <span class="icon-user"></span>
+        <span id="busuanzi_container_site_uv">Number of visitors&nbsp;<span id="busuanzi_value_site_uv"></span></span>
+      </div>
+  </div>
+</footer>
+
+          <div class="sidebar-top">
+            <div class="sidebar-top-taichi rotate"></div>
+            <div class="arrow-up"></div>
+          </div>
+        <div id="mask" class="hide"></div>
+      </div>
+      <nav id="mobile-nav" aria-label="Mobile navigation">
+  <div class="sidebar-wrap">
+        <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E8%A8%80%EF%BC%9A%E5%8F%8C%E6%8C%87%E9%92%88%E7%AE%97%E6%B3%95"><span class="toc-number">1.</span> <span class="toc-text">前言：双指针算法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E7%A7%BB%E5%8A%A8%E9%9B%B6"><span class="toc-number">2.</span> <span class="toc-text">一、移动零</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80"><span class="toc-number">2.1.</span> <span class="toc-text">解法一</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E5%AE%98%E6%96%B9%E9%A2%98%E8%A7%A3%EF%BC%9A"><span class="toc-number">2.2.</span> <span class="toc-text">解法二：官方题解：</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E4%B9%98%E6%9C%80%E5%A4%9A%E6%B0%B4%E7%9A%84%E5%AE%B9%E5%99%A8"><span class="toc-number">3.</span> <span class="toc-text">二、乘最多水的容器</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E4%B8%89%E6%95%B0%E4%B9%8B%E5%92%8C"><span class="toc-number">4.</span> <span class="toc-text">三、三数之和</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E6%8E%A5%E9%9B%A8%E6%B0%B4"><span class="toc-number">5.</span> <span class="toc-text">四、接雨水</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E8%BD%AE%E8%BD%AC%E6%95%B0%E7%BB%84"><span class="toc-number">6.</span> <span class="toc-text">五、轮转数组</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%EF%BC%9A%E4%BD%BF%E7%94%A8%E9%A2%9D%E5%A4%96%E6%95%B0%E7%BB%84"><span class="toc-number">6.1.</span> <span class="toc-text">解法一：使用额外数组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E7%8E%AF%E5%BD%A2%E6%9B%BF%E6%8D%A2"><span class="toc-number">6.2.</span> <span class="toc-text">解法二：环形替换</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%89%EF%BC%9A%E5%8F%8C%E6%8C%87%E9%92%88-%E7%BF%BB%E8%BD%AC%E6%95%B0%E7%BB%84"><span class="toc-number">6.3.</span> <span class="toc-text">解法三：双指针+翻转数组</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E4%B8%8B%E4%B8%80%E4%B8%AA%E6%8E%92%E5%88%97"><span class="toc-number">7.</span> <span class="toc-text">六、下一个排列</span></a></li></ol>
+</div>
+</div>
+        <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">27</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+  </div>
+      <div class="sidebar-btn-wrapper">
+        <div class="sidebar-toc-btn current"></div>
+        <div class="sidebar-common-btn"></div>
+      </div>
+</nav>
+
+    </div>
+    
+<script src="https://npm.webcache.cn/lazysizes@5.3.2/lazysizes.min.js" integrity="sha384-3gT&#x2F;vsepWkfz&#x2F;ff7PpWNUeMzeWoH3cDhm&#x2F;A8jM7ouoAK0&#x2F;fP&#x2F;9bcHHR5kHq2nf+e" crossorigin="anonymous"></script>
+
+
+<script src="https://npm.webcache.cn/clipboard@2.0.11/dist/clipboard.min.js" integrity="sha384-J08i8An&#x2F;QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+  
+<script src="/js/aos.js"></script>
+
+  <script>
+    var aosInit = () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', aosInit);
+    } else {
+      aosInit();
+    }
+  </script>
+
+
+<script src="/js/pjax_script.js" data-pjax></script>
+
+
+
+
+  <script>
+    var setupFirework = () => {
+      if (!false || !window.matchMedia('(max-width: 768px)').matches) {
+        window.firework && window.firework(JSON.parse('{"excludeElements":["a","button"],"particles":[{"shape":"circle","move":["emit"],"easing":"easeOutExpo","colors":["var(--red-1)","var(--red-2)","var(--red-3)","var(--red-4)"],"number":20,"duration":[1200,1800],"shapeOptions":{"radius":[16,32],"alpha":[0.3,0.5]}},{"shape":"circle","move":["diffuse"],"easing":"easeOutExpo","colors":["var(--red-0)"],"number":1,"duration":[1200,1800],"shapeOptions":{"radius":20,"alpha":[0.2,0.5],"lineWidth":6}}]}'));
+      }
+    }
+  </script>
+  
+<script src="https://npm.webcache.cn/mouse-firework@0.2.0/dist/index.umd.js" integrity="sha384-qi9WggRt19tv8Vc7pCHW3ulMNLwrn515zaLEWZjl1px07vz8+pUoWX8n1rgq282T" crossorigin="anonymous" onload="setupFirework()" defer></script>
+
+
+
+
+
+
+<div id="lazy-script">
+  <div>
+      
+      
+      <script data-pjax>
+        window.REIMU_POST = {
+          author: "Tu Yuheng",
+          title: "算法修炼手册day2-双指针",
+          url: "https://fupingyezi.github.io/2025/07/21/2.%E5%8F%8C%E6%8C%87%E9%92%88%E4%B8%93%E9%A2%98/",
+          excerpt: "",
+          description: "",
+          stripContent: "前言：双指针算法 一般情况下，我们都是使用一个索引，即一个指针遍历序列，而双指针，顾名思义就是定义两个索引指针来达到巧妙遍历序列减少时间复杂度的效果，常见的双指针算法有快慢指针、对撞指针和滑动窗口、普通双指针遍历。  1.快慢指针：定义一个快指针和慢指针，一般情况下快指针移动步长大于慢指针，一般用来解决环问题，单链表中间节点问题等，主要在链表专题里看应用，可以移步查看。2.对撞指针：定义左指针和右指针，一左一右向中间遍历序列。3.滑动窗口：用两个指针标识一个窗口，右端先向右进行扩充，达到一定条件",
+          date: "Mon Jul 21 2025 00:00:00 GMT+0800",
+          updated: "Tue Dec 08 2026 22:42:27 GMT+0800",
+          cover: "/images/banner.webp",
+        };
+      </script>
+        
+<script src="/js/insert_highlight.js" data-pjax></script>
+
+      
+<script src="/js/tabs.js" data-pjax defer></script>
+
+      <script type="module" data-pjax>
+        (async () => {
+          const PhotoSwipeLightbox = (await safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js", "sha384-DiL6M/gG+wmTxmCRZyD1zee6lIhawn5TGvED0FOh7fXcN9B0aZ9dexSF/N6lrZi/")).default;
+          const initPswp = (gallery, children) => {
+            if (_$$(`${gallery} ${children}`).length > 0) {
+              new PhotoSwipeLightbox({
+                gallery,
+                children,
+                pswpModule: () => safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.esm.min.js", "sha384-WkkO3GCmgkC3VQWpaV8DqhKJqpzpF9JoByxDmnV8+oTJ7m3DfYEWX1fu1scuS4+s")
+              }).init();
+            }
+          }
+          const pswp = () => {
+            initPswp('.article-entry', 'a.article-gallery-item');
+            initPswp('.article-gallery', 'a.article-gallery-item');
+          }
+          pswp();
+        })();
+      </script>
+        
+
+
+  </div>
+</div>
+
+
+  <script>
+    console.log(String.raw`%c 
+ ______     ______     __     __    __     __  __    
+/\  == \   /\  ___\   /\ \   /\ "-./  \   /\ \/\ \   
+\ \  __<   \ \  __\   \ \ \  \ \ \-./\ \  \ \ \_\ \  
+ \ \_\ \_\  \ \_____\  \ \_\  \ \_\ \ \_\  \ \_____\ 
+  \/_/ /_/   \/_____/   \/_/   \/_/  \/_/   \/_____/ 
+                                                  
+`,'color: #ff5252;')
+    console.log('%c Theme.Reimu v' + '1.12.6' + ' %c https://github.com/D-Sketon/hexo-theme-reimu ', 'color: white; background: #ff5252; padding:5px 0;', 'padding:4px;border:1px solid #ff5252;')
+  </script>
+  
+
+
+  
+<script src="https://npm.webcache.cn/busuanzi@2.3.0/bsz.pure.mini.js" integrity="sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S" crossorigin="anonymous" async></script>
+
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((registrations) => {
+      for (let registration of registrations) {
+        registration.unregister();
+      }
+    });
+  }
+</script>
+
+
+
+
+  </body>
+  </html>

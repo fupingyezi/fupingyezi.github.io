@@ -1,0 +1,1380 @@
+  <!DOCTYPE html>
+  <html lang="en"  data-theme-mode="auto">
+  <head>
+  <meta charset="utf-8">
+  
+  
+  
+  <script>window.REIMU_CONFIG = {};window.REIMU_CONFIG.icon_font = '4552607_ex15nbittbh';window.REIMU_CONFIG.clipboard_tips = {"success":{"en":"Copy successfully (*^▽^*)"},"fail":{"en":"Copy failed (ﾟ⊿ﾟ)ﾂ"},"copyright":{"enable":false,"count":50,"license_type":"by-nc-sa"}};window.REIMU_CONFIG.clipboard_tips.copyright.content = 'All articles on this blog are licensed under the BY-NC-SA license agreement unless otherwise stated. Please indicate the source when reprinting!';window.REIMU_CONFIG.code_block = {"expand":true};window.REIMU_CONFIG.base = 'https://fupingyezi.github.io';window.REIMU_CONFIG.relative = '/';window.REIMU_CONFIG.dark_mode = {"button":true,"mode":"auto"};</script>
+  <title>
+    浏览器圣经 | Tu Yuheng&#39;s Blog
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" href="//at.alicdn.com/t/c/font_4552607_ex15nbittbh.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    
+<link rel="stylesheet" href="/css/loader.css">
+
+    <meta name="description" content="前言：在历经26年的27届秋招之后，我顿悟了，于是写下这篇浏览器圣经，又名：url+缓存+计算机网络+前端性能优化+浏览器事件循环机制+浏览器渲染机制全方位解析  一、第一章：URL全家桶 万变不离其宗好吧，在了解细节之前，一个全局视野是非常重要的。  URL解析我们常讲的URL通常会被划分为四个部分协议:&#x2F;&#x2F;域名:端口&#x2F;资源路径，一般面试也只需要记这四部分也行，因为着四部分决定了渲染主要需要的">
+<meta property="og:type" content="article">
+<meta property="og:title" content="浏览器圣经">
+<meta property="og:url" content="https://fupingyezi.github.io/2026/12/08/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/index.html">
+<meta property="og:site_name" content="Tu Yuheng&#39;s Blog">
+<meta property="og:description" content="前言：在历经26年的27届秋招之后，我顿悟了，于是写下这篇浏览器圣经，又名：url+缓存+计算机网络+前端性能优化+浏览器事件循环机制+浏览器渲染机制全方位解析  一、第一章：URL全家桶 万变不离其宗好吧，在了解细节之前，一个全局视野是非常重要的。  URL解析我们常讲的URL通常会被划分为四个部分协议:&#x2F;&#x2F;域名:端口&#x2F;资源路径，一般面试也只需要记这四部分也行，因为着四部分决定了渲染主要需要的">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/58ee7150-a608-4ca4-8204-b9c0e4daeea4.jpeg">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/5bd1b464-e7d6-47c4-b299-ad58bcfdcf0c.jpeg">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/tongyi-mermaid-2026-10-29-143107.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/tongyi-mermaid-2026-10-29-144142.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/tongyi-mermaid-2026-10-29-145140-1.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/Pasted-image-20261029152354.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/Pasted-image-20261029153127.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/2ad230a4-69a6-4173-8b16-3d6b7dea74da.jpeg">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/tongyi-mermaid-2026-10-29-182432.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/Pasted-image-20261029184526.png">
+<meta property="og:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/fb3496a7e9843461d7a92bc6257db108_720.jpg">
+<meta property="article:published_time" content="2026-12-07T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-08T15:00:15.402Z">
+<meta property="article:author" content="Tu Yuheng">
+<meta property="article:tag" content="前端">
+<meta property="article:tag" content="浏览器">
+<meta property="article:tag" content="浏览器渲染">
+<meta property="article:tag" content="渲染">
+<meta property="article:tag" content="计算机网络">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://fupingyezi.github.io/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/58ee7150-a608-4ca4-8204-b9c0e4daeea4.jpeg">
+    <link rel="alternate" href="/atom.xml" title="Tu Yuheng's Blog" type="application/atom+xml">
+    <link rel="shortcut icon" href="/images/favicon.ico">
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.css" integrity="sha384-IfxC36XL/toUyJ939C73PcgMuRzAZuIzZxE38drsmO5p6jD7ei+Zx/1oA/0l8ysE" crossorigin="anonymous">
+    
+<script src="https://npm.webcache.cn/pace-js@1.2.4/pace.min.js" integrity="sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8" crossorigin="anonymous"></script>
+
+    
+<link rel="stylesheet" href="https://npm.webcache.cn/@reimujs/aos@0.1.3/dist/aos.css" integrity="sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa" crossorigin="anonymous">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body>
+      <div id='loader'>
+    <div class="loading-left-bg loading-bg"></div>
+    <div class="loading-right-bg loading-bg"></div>
+    <div class="spinner-box">
+      <div class="loading-taichi rotate">
+          <svg width="150" height="150" viewBox="0 0 1024 1024" class="icon" version="1.1" xmlns="https://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+            <path d="M303.5 432A80 80 0 0 1 291.5 592A80 80 0 0 1 303.5 432z" fill="var(--red-1, #ff5252)" />
+            <path d="M512 65A447 447 0 0 1 512 959L512 929A417 417 0 0 0 512 95A417 417 0 0 0 512 929L512 959A447 447 0 0 1 512 65z 
+           M512 95A417 417 0 0 1 929 512A208.5 208.5 0 0 1 720.5 720.5L720.5 592A80 80 0 0 0 720.5 432A80 80 0 0 0 720.5 592L720.5 720.5A208.5 208.5 0 0 1 512 512A208.5 208.5 0 0 0 303.5 303.5A208.5 208.5 0 0 0 95 512A417 417 0 0 1 512 95z" fill="var(--red-1, #ff5252)" />
+          </svg>
+      </div>
+      <div class="loading-word">Loading...</div>
+    </div>
+  </div>
+  <script>
+    var time = null;
+    var loaderEl = document.getElementById('loader');
+    var startLoading = () => {
+      time = Date.now();
+      loaderEl.classList.remove("loading");
+    }
+    var hideLoader = () => {
+      document.body.style.overflow = 'auto';
+      loader.classList.add('loading');
+    };
+
+    var endLoading = () => {
+      if (!time) {
+        hideLoader();
+      } else {
+        if (Date.now() - time > 500) {
+          time = null;
+          hideLoader();
+        } else {
+          setTimeout(endLoading, 500 - (Date.now() - time));
+          time = null;
+        }
+      }
+    }
+    window.addEventListener('DOMContentLoaded', endLoading);
+    loaderEl.addEventListener('click', endLoading);
+  </script>
+<div id="copy-tooltip"></div>
+<div id="heatmap-tooltip"></div>
+
+
+    <div id="container">
+      <div id="wrap">
+        <div id="header-nav">
+  <nav id="main-nav" aria-label="Primary navigation">
+        <a class="main-nav-link-wrap" href="/">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Home</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/archives">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Archives</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/about">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">About</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/friend">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Friend</span>
+        </a>
+    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button"></a>
+  </nav>
+  <nav id="sub-nav" aria-label="Secondary navigation">
+      <a id="nav-rss-link" class="nav-icon" href="/atom.xml" title="RSS Feed" aria-label="RSS Feed" target="_blank"></a>
+  </nav>
+</div>
+<header id="header" aria-label="Site header">
+    <picture></picture>
+    <img  fetchpriority="high" src="/images/covers/browser-bible.webp" alt="浏览器圣经">
+  <div id="header-outer">
+    <div id="header-title">
+          <span id="logo">
+            <h1 data-aos="slide-up">浏览器圣经</h1>
+          </span>
+        <h2 id="subtitle-wrap" data-aos="slide-down">
+        </h2>
+    </div>
+  </div>
+</header>
+
+        <div id="content" aria-label="Page content"  class="sidebar-right" >
+          <aside id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-wrapper-container sticky">
+  <div class="sidebar-wrapper">
+    <div class="sidebar-wrap" data-aos="fade-up">
+          <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E7%AC%AC%E4%B8%80%E7%AB%A0%EF%BC%9AURL%E5%85%A8%E5%AE%B6%E6%A1%B6"><span class="toc-number">1.</span> <span class="toc-text">一、第一章：URL全家桶</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#URL%E8%A7%A3%E6%9E%90"><span class="toc-number">1.1.</span> <span class="toc-text">URL解析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%93%E5%AD%98%E8%A7%A3%E6%9E%90"><span class="toc-number">1.2.</span> <span class="toc-text">缓存解析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6"><span class="toc-number">1.2.1.</span> <span class="toc-text">浏览器缓存机制</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E6%B5%81%E7%A8%8B%E2%80%94%E2%80%94%E5%87%86%E5%A4%87%E9%98%B6%E6%AE%B5"><span class="toc-number">1.3.</span> <span class="toc-text">网络流程——准备阶段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#DHCP%E2%80%94%E2%80%94%E6%BA%90IP"><span class="toc-number">1.3.1.</span> <span class="toc-text">DHCP——源IP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#DNS%E2%80%94%E2%80%94%E7%9B%AE%E6%A0%87IP"><span class="toc-number">1.3.2.</span> <span class="toc-text">DNS——目标IP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ARP%E2%80%94%E2%80%94%E6%8A%A5%E6%96%87%E4%B8%8B%E4%B8%80%E7%AB%99"><span class="toc-number">1.3.3.</span> <span class="toc-text">ARP——报文下一站</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%B0%81%E8%A3%85"><span class="toc-number">1.3.4.</span> <span class="toc-text">数据封装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E6%B5%81%E7%A8%8B%E2%80%94%E2%80%94%E8%B7%AF%E7%94%B1%E8%BD%AC%E5%8F%91%E9%98%B6%E6%AE%B5"><span class="toc-number">1.4.</span> <span class="toc-text">网络流程——路由转发阶段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B7%AF%E7%94%B1%E5%88%A4%E6%96%AD"><span class="toc-number">1.4.1.</span> <span class="toc-text">路由判断</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%90%E8%B7%B3%E8%BD%AC%E5%8F%91%E4%B8%8ETTL"><span class="toc-number">1.4.2.</span> <span class="toc-text">逐跳转发与TTL</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#NAT%E8%BD%AC%E6%8D%A2"><span class="toc-number">1.4.3.</span> <span class="toc-text">NAT转换</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E6%B5%81%E7%A8%8B%E2%80%94%E2%80%94%E6%8F%A1%E6%89%8B%E9%98%B6%E6%AE%B5"><span class="toc-number">1.5.</span> <span class="toc-text">网络流程——握手阶段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#TCP%E6%8F%A1%E6%89%8B"><span class="toc-number">1.5.1.</span> <span class="toc-text">TCP握手</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TLS%E6%8F%A1%E6%89%8B"><span class="toc-number">1.5.2.</span> <span class="toc-text">TLS握手</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E6%B8%B2%E6%9F%93%E9%98%B6%E6%AE%B5"><span class="toc-number">1.6.</span> <span class="toc-text">浏览器渲染阶段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%B2%E6%9F%93%E6%A0%91%E6%9E%84%E5%BB%BA"><span class="toc-number">1.6.1.</span> <span class="toc-text">渲染树构建</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#DOM%E6%A0%91%E7%9A%84%E6%9E%84%E5%BB%BA"><span class="toc-number">1.6.1.1.</span> <span class="toc-text">DOM树的构建</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#CSSOM%E6%A0%91%E7%9A%84%E6%9E%84%E5%BB%BA"><span class="toc-number">1.6.1.2.</span> <span class="toc-text">CSSOM树的构建</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%83%E5%B1%80%EF%BC%88%E5%9B%9E%E6%B5%81%E3%80%81%E9%87%8D%E6%8E%92%EF%BC%89"><span class="toc-number">1.6.2.</span> <span class="toc-text">布局（回流、重排）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%98%E5%88%B6%EF%BC%88%E9%87%8D%E7%BB%98%EF%BC%89"><span class="toc-number">1.6.3.</span> <span class="toc-text">绘制（重绘）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%88%E6%88%90"><span class="toc-number">1.6.4.</span> <span class="toc-text">合成</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E7%AC%AC%E4%BA%8C%E7%AB%A0%EF%BC%9A%E6%B5%8F%E8%A7%88%E5%99%A8%E4%B8%BB%E7%BA%BF%E7%A8%8B%E7%9A%84%E6%B8%B2%E6%9F%93"><span class="toc-number">2.</span> <span class="toc-text">二、第二章：浏览器主线程的渲染</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%A7%E6%B8%B2%E6%9F%93"><span class="toc-number">2.1.</span> <span class="toc-text">帧渲染</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A7%E7%9A%84%E6%A6%82%E5%BF%B5"><span class="toc-number">2.1.1.</span> <span class="toc-text">帧的概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A7%E6%B8%B2%E6%9F%93-1"><span class="toc-number">2.1.2.</span> <span class="toc-text">帧渲染</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A7%E6%B8%B2%E6%9F%93%E7%9A%84%E8%B0%83%E5%BA%A6"><span class="toc-number">2.1.3.</span> <span class="toc-text">帧渲染的调度</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6"><span class="toc-number">2.1.3.1.</span> <span class="toc-text">更新必要条件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#BeginFrame%E5%92%8CBeginMainFrame"><span class="toc-number">2.1.3.2.</span> <span class="toc-text">BeginFrame和BeginMainFrame</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A7%E6%B8%B2%E6%9F%93%E7%9A%84%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B"><span class="toc-number">2.1.4.</span> <span class="toc-text">帧渲染的完整流程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-requestAnimationFrame"><span class="toc-number">2.1.4.1.</span> <span class="toc-text">1. requestAnimationFrame</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E5%BE%AE%E4%BB%BB%E5%8A%A1%E6%A3%80%E6%9F%A5%E7%82%B9"><span class="toc-number">2.1.4.2.</span> <span class="toc-text">2. 微任务检查点</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-Style"><span class="toc-number">2.1.4.3.</span> <span class="toc-text">3. Style</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-Layout"><span class="toc-number">2.1.4.4.</span> <span class="toc-text">4. Layout</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-ResizeObserver"><span class="toc-number">2.1.4.5.</span> <span class="toc-text">5. ResizeObserver</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-IntersectionObserver"><span class="toc-number">2.1.4.6.</span> <span class="toc-text">6. IntersectionObserver</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-CompositingInputs-%E4%B8%8E-PrePaint"><span class="toc-number">2.1.4.7.</span> <span class="toc-text">7. CompositingInputs 与 PrePaint</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#8-Paint"><span class="toc-number">2.1.4.8.</span> <span class="toc-text">8. Paint</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#9-PushPaintArtifactToCompositor"><span class="toc-number">2.1.4.9.</span> <span class="toc-text">9. PushPaintArtifactToCompositor</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#10-Commit"><span class="toc-number">2.1.4.10.</span> <span class="toc-text">10. Commit</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E4%B8%BB%E7%BA%BF%E7%A8%8B%E7%9A%84%E6%B8%B2%E6%9F%93"><span class="toc-number">2.2.</span> <span class="toc-text">浏览器主线程的渲染</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8"><span class="toc-number">2.3.</span> <span class="toc-text">应用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%95%B0%E5%AD%97%E6%98%BE%E7%A4%BA%E9%97%AE%E9%A2%98"><span class="toc-number">2.3.1.</span> <span class="toc-text">1. 数字显示问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%B8%B2%E6%9F%93%E4%BC%98%E5%8C%96"><span class="toc-number">2.3.2.</span> <span class="toc-text">2. 大数据渲染优化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%90%88%E5%B8%A7"><span class="toc-number">2.3.3.</span> <span class="toc-text">3. 合帧</span></a></li></ol></li></ol></li></ol>
+</div>
+</div>
+          <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">27</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+          <div class="sidebar-btn-wrapper" style="position:static">
+            <div class="sidebar-toc-btn current"></div>
+            <div class="sidebar-common-btn"></div>
+          </div>
+    </div>
+  </div>
+  <div class="sidebar-widget">
+  </div>
+  </div>
+</aside>
+
+          <section id="main" aria-label="Main content"><article id="post-浏览器圣经" class="h-entry article" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-inner" data-aos="fade-up">
+    <div class="article-meta">
+      <div class="article-date">
+  <span class="article-date-link icon-calendar" data-aos="zoom-in">
+    <time datetime="2026-12-07T16:00:00.000Z" itemprop="datePublished">2026-12-08</time>
+    <time style="display: none;" id="post-update-time">2026-12-08</time>
+  </span>
+</div>
+
+    </div>
+    
+    <div class="hr-line"></div>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+        <blockquote>
+<p>前言：在历经26年的27届秋招之后，我顿悟了，于是写下这篇浏览器圣经，又名：url+缓存+计算机网络+前端性能优化+浏览器事件循环机制+浏览器渲染机制全方位解析</p>
+</blockquote>
+<h1 id="一、第一章：URL全家桶"><a href="#一、第一章：URL全家桶" class="headerlink" title="一、第一章：URL全家桶"></a>一、第一章：URL全家桶</h1><blockquote>
+<p>万变不离其宗好吧，在了解细节之前，一个全局视野是非常重要的。</p>
+</blockquote>
+<h2 id="URL解析"><a href="#URL解析" class="headerlink" title="URL解析"></a>URL解析</h2><p>我们常讲的URL通常会被划分为四个部分<code>协议://域名:端口/资源路径</code>，一般面试也只需要记这四部分也行，因为着四部分决定了渲染主要需要的信息，完整的如下：<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/58ee7150-a608-4ca4-8204-b9c0e4daeea4.jpeg"></p>
+<p>这里常被忽略的是在解析之后，浏览器会去校验url是否合法，被判定为url如果有缺少部分会被补全，不是的话一般会丢给搜索引擎处理。</p>
+<h2 id="缓存解析"><a href="#缓存解析" class="headerlink" title="缓存解析"></a>缓存解析</h2><p>在url解析之后，并不是直接去dns解析什么的了，而是检查浏览器缓存策略，具体流程如下：<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/5bd1b464-e7d6-47c4-b299-ad58bcfdcf0c.jpeg"></p>
+<ul>
+<li>Service-Worker一般由开发者注册，会作为代理拦截所有fetch请求。</li>
+<li>内存缓存是读取最快的一层，但关闭标签页就会消失。</li>
+<li>不过我们一般所讲的浏览器缓存机制，是强缓存和协商缓存。</li>
+</ul>
+<h3 id="浏览器缓存机制"><a href="#浏览器缓存机制" class="headerlink" title="浏览器缓存机制"></a>浏览器缓存机制</h3><p>在了解强缓存和协商缓存之前，必须知道浏览器缓存机制一般操作的两个对象：</p>
+<ul>
+<li>缓存结果：服务器返回的真实资源内容。</li>
+<li>缓存标识：标识缓存缓存结果的身份、保质期等等，强缓存和协商缓存的控制字段就在其中。<br>在初次请求时，一般浏览器没有缓存结果和缓存标识，会执行以下流程：<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/tongyi-mermaid-2026-10-29-143107.png"><br>后续请求如果又没了缓存结果和缓存标识，依旧是上面这个流程，相反如果有，就走下面的流程。</li>
+</ul>
+<p>首先检查强缓存<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/tongyi-mermaid-2026-10-29-144142.png"><br>浏览器会检查缓存标识，强缓存对应的是<code>Expires</code>和<code>Cache-Control</code>，具体如下：</p>
+<ul>
+<li><code>Expires</code>：客户端绝对时间，到达即过期失效。</li>
+<li><code>Cache-Control</code>：请求相对时间，相对于后端创建报文的时间，浏览器计算当前时间-基准时间是否在max-age范围内，超出即过期失效。<br>二者同时存在时<code>Cache-Control</code>优先，因为客户端的本地时钟与服务端时钟可能是对不上的，相对时间可以解决客户端本地时钟不准的情况。</li>
+</ul>
+<p>检查强缓存：</p>
+<ul>
+<li>未失效，取出缓存结果直接返回。</li>
+<li>失效，浏览器只会取出浏览器缓存的缓存标识，浏览器之后就带着缓存标识进入协商缓存流程：<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/tongyi-mermaid-2026-10-29-145140-1.png"><br>协商缓存对应的是<code>Etag/If-Node-Match</code>和<code>Last-Modified/If-Modified-Since</code>，具体如下：</li>
+<li><code>Etag</code>：缓存标识有服务器给的<code>Etag</code>，则请求带上<code>If-Node-Match</code>，让服务器对比内容哈希是否改变。</li>
+<li><code>Last-Modified</code>：缓存标识有本地存有资源的最后修改时间，则请求带上<code>If-Modified-Since</code>，让服务器对比时间戳。<br>两者同时存在时都会发，但服务器会优先用<code>Etag</code>路径判断，因为<code>Last-Modified</code>精度只有秒。</li>
+</ul>
+<p>可以发现当缓存未命中或者进入协商缓存阶段时，还是会直接进入后续的网络流程。</p>
+<h2 id="网络流程——准备阶段"><a href="#网络流程——准备阶段" class="headerlink" title="网络流程——准备阶段"></a>网络流程——准备阶段</h2><p>进入网络握手流程，我们是需要发送信息到服务端，那么本地需要准备三个数据：<strong>自身源IP、服务器目标IP、报文转发的下一站mac地址</strong>，分别对应计算机网络中的DHCP、DNS、ARP。</p>
+<h3 id="DHCP——源IP"><a href="#DHCP——源IP" class="headerlink" title="DHCP——源IP"></a>DHCP——源IP</h3><p>当我们的设备一联网，DHCP（Dynamic Host Configuration Protocol）服务器就会分配一个IP地址给我们，其主要分为DORA四步：</p>
+<ul>
+<li>Discover：设备广播，找一个能发IP的服务器。</li>
+<li>Offer：服务器回应有空位，并预留。</li>
+<li>Request：设备挑中一个，广播请求这个IP的同时，告诉其他收回预留IP。</li>
+<li>Acknowledge：服务器确认，把IP分配给设备，设备收到之后启用。<br>差一点就是doro了，不过ACK何尝不是OK呢？<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/Pasted-image-20261029152354.png"></li>
+</ul>
+<h3 id="DNS——目标IP"><a href="#DNS——目标IP" class="headerlink" title="DNS——目标IP"></a>DNS——目标IP</h3><p>DNS（Domain Name System）解析分为整体分为两步：检查缓存，缓存命中直接返回IP，未命中则向本地DNS服务器发起查询。<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/Pasted-image-20261029153127.png"><br>注意下面这个细节就行：向本地DNS服务器是递归查询，只查询一次返回结果，本地DNS服务器向根&#x2F;顶级&#x2F;权威DNS服务器是迭代查询，从<code>.</code>-&gt;<code>.com</code>-&gt;<code>example.com</code>一级一级查询最后返回IP。</p>
+<h3 id="ARP——报文下一站"><a href="#ARP——报文下一站" class="headerlink" title="ARP——报文下一站"></a>ARP——报文下一站</h3><p>虽然有了源IP和目标IP，还需要知道报文下一站发哪去，即需要知道下一站的设备地址，由MAC地址定位，而这一步解析靠的就是ARP（Address Resolution Protocol）。<br>ARP主要有4个流程，去由IP地址确认目标MAC地址，以本机<code>192.168.1.100</code>，目标<code>192.168.1.1</code>同网段为例：</p>
+<ul>
+<li>查表：本机先查ARP缓存，未命中则创建一条<code>INCOMPLETE</code>状态的条目。</li>
+<li>广播请求：目的MAC填<code>ff:ff:ff:ff:ff:ff</code>，询问同网段所有设备-&gt;问谁有<code>192.168.1.1</code>，请告诉<code>192.168.1.100</code>。</li>
+<li>单播应答：IP匹配的响应，回一个单播ARP Reply带上自己的MAC。</li>
+<li>写入缓存并发包：条目转为REACHABLE并带老化时间，随后按模型正常封装发出。<br>注意：<strong>同网段是直接找目标主机，跨网段找的是默认网关</strong>，也就是上述的目标会变成默认网关，只有跳到同网段之后，才会去找目标。</li>
+</ul>
+<h3 id="数据封装"><a href="#数据封装" class="headerlink" title="数据封装"></a>数据封装</h3><p>一切准备就绪，可以开始数据封装了，正常的流程如下：<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/2ad230a4-69a6-4173-8b16-3d6b7dea74da.jpeg"><br>但请注意，刚发请求我们跟服务器还没有进行连接呢，所以现在我们还在TCP握手阶段，如果https还要进行TLS握手阶段，而TCP握手只需要传输层发起，TLS只需要安全层发起，所以现在，我们两阶段最后的数据发送的之后分别只有：</p>
+<ul>
+<li>TCP握手：<code>[以太网头][IP包][TCP段]</code></li>
+<li>TLS握手：<code>[以太网头][IP包][TCP段][TLS记录]</code><br>在握手完毕进入数据交换阶段之后，才会把http请求文本带上。</li>
+</ul>
+<h2 id="网络流程——路由转发阶段"><a href="#网络流程——路由转发阶段" class="headerlink" title="网络流程——路由转发阶段"></a>网络流程——路由转发阶段</h2><p>数据准备完毕了，怎么发呢？这里就涉及到路由转发了。</p>
+<h3 id="路由判断"><a href="#路由判断" class="headerlink" title="路由判断"></a>路由判断</h3><p>在讲<a href="#ARP%E6%8A%A5%E6%96%87%E4%B8%8B%E4%B8%80%E7%AB%99">ARP</a>的时候，我们说到了同网段是跳目标MAC，不同网段是跳默认网关MAC，这里具体流程如下：</p>
+<ul>
+<li>在IP包封装之前，网络层会查询路由表，路由表标识了路由转发的下一跳，目标IP会去跟路由表的子网掩码匹配，如果多条匹配则选掩码最长的（<strong>最长前缀匹配</strong>），匹配成功之后，就知道从本机哪个网卡发、下一跳IP是谁了，如果是默认网关，则走<code>0.0.0.0/0</code>。</li>
+<li>在网络层到链路层之间，<a href="#ARP%E6%8A%A5%E6%96%87%E4%B8%8B%E4%B8%80%E7%AB%99">ARP</a>就会按照讲的流程去把IP地址解析成MAC地址。<br>这里匹配举个简单的例子，假设本机<code>192.168.1.100/24</code>，目标<code>192.168.1.1</code>，子网掩码为<code>255.255.255.0</code>，也就是<code>/24</code>。<br>则同网段</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">目的网络：192.168.1.0 </span><br><span class="line">子网掩码：255.255.255.0 </span><br><span class="line">下一跳：直连 / 0.0.0.0 </span><br><span class="line">出接口：eth0</span><br><span class="line"></span><br><span class="line">目的网络：0.0.0.0 </span><br><span class="line">子网掩码：0.0.0.0 </span><br><span class="line">下一跳：192.168.1.254 </span><br><span class="line">出接口：eth0</span><br><span class="line"></span><br><span class="line">匹配 192.168.1.1 &amp; 255.255.255.0 = 192.168.1.0 == 192.168.1.0/24</span><br><span class="line">	 192.168.1.1 &amp; 0.0.0.0 = 0.0.0.0 == 0.0.0.0/0</span><br><span class="line">同时匹配两个，选择掩码更长的192.168.1.0/24</span><br><span class="line"></span><br><span class="line">所以这条路由告诉主机：</span><br><span class="line">1. 从 eth0 发出去</span><br><span class="line">2. 下一跳就是目标 IP 本身：192.168.1.1</span><br><span class="line">3. 不需要走默认网关</span><br></pre></td></tr></table></figure>
+
+<p>跨网段，假设目标为<code>10.0.0.1</code></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">10.0.0.1 &amp; 255.255.255.0 = 10.0.0.0</span><br><span class="line"></span><br><span class="line">本机路由表没有10.0.0.0/24这条路由，命中默认路由</span><br><span class="line">目的网络：0.0.0.0 </span><br><span class="line">子网掩码：0.0.0.0 </span><br><span class="line">下一跳：192.168.1.254 </span><br><span class="line">出接口：eth0</span><br><span class="line"></span><br><span class="line">这时下一跳就是默认网关192.168.1.254</span><br></pre></td></tr></table></figure>
+<h3 id="逐跳转发与TTL"><a href="#逐跳转发与TTL" class="headerlink" title="逐跳转发与TTL"></a>逐跳转发与TTL</h3><p>跨网段的包在链路上不是一次送到，而是<strong>一跳一跳接力</strong>。假设要访问 <code>203.0.113.10</code>：</p>
+<table>
+<thead>
+<tr>
+<th>跳数</th>
+<th>所在设备</th>
+<th>源 MAC → 目的 MAC</th>
+<th>源 IP → 目的 IP</th>
+<th>TTL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>你的电脑</td>
+<td>你的网卡 → 网关 MAC</td>
+<td>你的 IP → <code>203.0.113.10</code></td>
+<td>64</td>
+</tr>
+<tr>
+<td>1</td>
+<td>家用路由器</td>
+<td>路由器 → 运营商设备 MAC</td>
+<td><strong>不变</strong></td>
+<td>63</td>
+</tr>
+<tr>
+<td>2</td>
+<td>运营商接入设备</td>
+<td>… → 下一跳 MAC</td>
+<td><strong>不变</strong></td>
+<td>62</td>
+</tr>
+<tr>
+<td>…</td>
+<td>…</td>
+<td>每跳重写</td>
+<td><strong>全程不变</strong></td>
+<td>逐跳 −1</td>
+</tr>
+<tr>
+<td>N</td>
+<td>目标服务器</td>
+<td>最后一跳 → 服务器 MAC</td>
+<td><strong>不变</strong></td>
+<td>剩余值</td>
+</tr>
+</tbody></table>
+<p>注意到：<strong>MAC 每跳都换，IP 全程不变。</strong> 所以：</p>
+<ul>
+<li>抓包看到 MAC 对不上：是<strong>链路层 &#x2F; 本地网络</strong>的问题；</li>
+<li>抓包看到 IP 或 TTL 异常：是<strong>路由 &#x2F; 中间网络</strong>的问题。<br>其中TTL是防止环形网络无限转发，其 减到 0 时设备会丢弃该包并回一个 <strong>ICMP Time Exceeded</strong>（type 11）。</li>
+</ul>
+<h3 id="NAT转换"><a href="#NAT转换" class="headerlink" title="NAT转换"></a>NAT转换</h3><p>家庭和企业内网使用的 <code>10.0.0.0/8</code>、<code>172.16.0.0/12</code>、<code>192.168.0.0/16</code> 这三段是 <strong>RFC 1918 定义的私有地址</strong>，不能在公网路由。所以你的包在出公网前，必须经过 <strong>NAT（Network Address Translation，网络地址转换）</strong>。</p>
+<p>大致就是把<code>内网:端口</code>映射到<code>公网:端口</code>，不是本篇重点，跳过。</p>
+<p>到达服务器之后就是<a href="#%E6%95%B0%E6%8D%AE%E5%B0%81%E8%A3%85">数据封装</a>的反过程，一层一层解开，然后封装响应重发，不多赘述，直接进入握手阶段。</p>
+<h2 id="网络流程——握手阶段"><a href="#网络流程——握手阶段" class="headerlink" title="网络流程——握手阶段"></a>网络流程——握手阶段</h2><p>上面的两个流程算是握手和数据交换阶段的细节，现在介绍握手阶段的整体流程。</p>
+<h3 id="TCP握手"><a href="#TCP握手" class="headerlink" title="TCP握手"></a>TCP握手</h3><p>再介绍TCP握手的时候，要了解TCP段的一些字段，在描述握手阶段的时候，主要涉及以下四个字段：</p>
+<ul>
+<li>序列号（seq）：标识本报文中第一个数据字节的编号。</li>
+<li>确认号（ack）：期望收到对方下一个字节的编号，ACK&#x3D;1 时有效。</li>
+<li>控制位：URG、ACK、PSH、RST、SYN、FIN、CWR、ECE、NS 等，握手要用ACK、SYN。<br>整体流程如下：<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/tongyi-mermaid-2026-10-29-182432.png"><br>怎么去记，先SYN再ACK，发送时带序列号，确认时带发送端序列号的确认号，值为发送端序列号+1，双方的序列号各自维护。</li>
+</ul>
+<h3 id="TLS握手"><a href="#TLS握手" class="headerlink" title="TLS握手"></a>TLS握手</h3><p>TLS版本比较多，找了一个比较详细的，介绍了1.0，1.2，1.3的<a target="_blank" rel="noopener" href="https://www.cnblogs.com/enoc/p/tls-handshake.html#_caption_3">TLS</a>。<br>这里我就简单总结一下：<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/Pasted-image-20261029184526.png"><br><strong>TLS 握手本质就是用于协商版本、加密套件、验证身份并派生会话密钥的一个过程</strong>；TLS1.2主要是更新了一些算法、函数配置，更灵活安全，而TLS 1.3 的优化主要是减少握手往返和消息，把密钥交换提前到 ClientHello，从而把 2-RTT 降到 1-RTT，甚至支持 0-RTT 恢复，把证书验证等放到ServerHello握手之后，加密传输。</p>
+<p>之后就是数据传输阶段了。</p>
+<h2 id="浏览器渲染阶段"><a href="#浏览器渲染阶段" class="headerlink" title="浏览器渲染阶段"></a>浏览器渲染阶段</h2><p>网络层给过来的是<strong>字节流</strong>，但 HTML 是文本，必须先确定用什么字符集解码，判定有明确优先级：</p>
+<table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>来源</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>①</td>
+<td>HTTP 响应头 <code>Content-Type: text/html; charset=utf-8</code></td>
+<td>优先级最高，一般都用这个</td>
+</tr>
+<tr>
+<td>②</td>
+<td>字节顺序标记 BOM（Byte Order Mark）</td>
+<td><code>EF BB BF</code> 表示 UTF-8，<code>FE FF</code> 表示 UTF-16BE</td>
+</tr>
+<tr>
+<td>③</td>
+<td><code>&lt;meta charset=&quot;utf-8&quot;&gt;</code></td>
+<td>优先级最低，且<strong>必须出现在前 1024 字节内</strong>，否则会被忽略</td>
+</tr>
+<tr>
+<td>④</td>
+<td>回退默认值</td>
+<td>WHATWG 规范建议默认 UTF-8；部分场景会按语言区域猜测</td>
+</tr>
+<tr>
+<td>解码之后得到字符流之后，才会进行下面的渲染树构建</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<h3 id="渲染树构建"><a href="#渲染树构建" class="headerlink" title="渲染树构建"></a>渲染树构建</h3><p>页面的样式本质是HTML标签和对应的CSS样式组成的，因此一棵完整的渲染树（Render Tree）需要由HTML解析的DOM树和由CSS解析的CSSOM树，所以接下来我们会介绍DOM树的解析和CSSOM树的解析流程。</p>
+<h4 id="DOM树的构建"><a href="#DOM树的构建" class="headerlink" title="DOM树的构建"></a>DOM树的构建</h4><p>DOM树的构建本质是一个分词匹配的过程，大致如下：</p>
+<pre class="mermaid">
+flowchart TD
+
+    Start([网络层收到 HTML 响应]) --> Decode["字节解码<br/>按 HTTP 响应头 / meta charset 确定编码<br/>字节流转为字符流"]
+
+    Decode --> Tok["词法分析 Tokenizer<br/>有限状态机: 数据态 / 标签开态 /<br/>属性名态 / 属性值态 等"]
+
+    subgraph S1["阶段一 词法分析 Tokenization"]
+
+        Tok --> Judge{"Token 类型判定"}
+
+        Judge -->|以 < 开始| TypeTag{"标签类型"}
+
+        Judge -->|纯文本| TChar["Character Token"]
+
+        Judge -->|<!--| TCom["Comment Token"]
+
+        Judge -->|<!DOCTYPE| TDoc["DOCTYPE Token"]
+
+        TypeTag -->|普通标签| TStart["StartTag Token"]
+
+        TypeTag -->|带斜杠| TEnd["EndTag Token"]
+
+        TypeTag -->|空元素 br / img| TVoid["SelfClosing Token"]
+
+    end
+
+    TChar --> Emit["Token 流 emit"]
+
+    TCom --> Emit
+
+    TDoc --> Emit
+
+    TStart --> Emit
+
+    TEnd --> Emit
+
+    TVoid --> Emit
+
+    subgraph S2["阶段二 树构建 Tree Construction"]
+
+        Emit --> Mode["按当前插入模式 Insertion Mode 处理 Token<br/>initial / before html / in head / in body / after body"]
+
+        Mode --> Err{"Token 是否符合规范"}
+
+        Err -->|异常| Recover["错误恢复: 忽略多余结束标签<br/>自动补全标签 / 插入隐式 tbody"]
+
+        Recover --> Mode
+
+        Err -->|正常| Node["创建 DOM Node<br/>Element / Text / Comment / DocumentType"]
+
+        Node --> Stack["压入开放元素栈 Open Element Stack<br/>确定父节点并建立父子关系"]
+
+        Stack --> Tree[("DOM 树<br/>Document - html - head / body")]
+
+    end
+
+    TStart -.->|遇到 script 标签| Block{"脚本执行策略"}
+
+    Block -->|同步脚本| Halt["暂停 DOM 解析<br/>下载 - 执行 - 恢复解析"]
+
+    Block -->|defer| Defer["并行下载<br/>解析完成后按序执行"]
+
+    Block -->|async| Async["并行下载<br/>下载完立即中断解析并执行"]
+
+    Halt --> Tree
+
+    Defer --> Tree
+
+    Async --> Tree
+
+    Tree --> Ready["DOMContentLoaded<br/>DOM 树构建完成"]
+
+    classDef stage fill:#EEF4FF,stroke:#3B6FE0,stroke-width:1px,color:#1B2A4A;
+
+    classDef warn fill:#FFF4E5,stroke:#E09B3B,color:#5A3A0B;
+
+    classDef tree fill:#EAF8EF,stroke:#2E9E5B,color:#134A28;
+
+    class Decode,Tok,Judge,TypeTag,Emit,Mode,Node,Stack stage;
+
+    class Recover,Halt,Async,Block warn;
+
+    class Tree,Ready,Render tree;</pre>
+<p>简单的理解呢，可以把他理解成一个用栈匹配括号的形式，区别是这里匹配标签的开始标签<code>&lt;</code>和结束标签<code>/&gt;</code>，以及要处理文字、脚本等特殊数据，但大体如下：<br><img src="/images/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/fb3496a7e9843461d7a92bc6257db108_720.jpg"></p>
+<p>这里要注意的一个细节是<code>script</code>标签的<code>sync</code>、<code>defer</code>、<code>async</code>三种模式的区别：</p>
+<ul>
+<li><code>sync</code>：默认同步模式不必多说，同步按顺序，阻塞解析。</li>
+<li><code>async</code>：异步并行，下载即触发，虽说不阻塞解析，但下载即触发的特性会导致依赖问题，如果一个脚本强依赖另一个脚本，就有可能出现这个脚本加载完其依赖的另一个脚本还没加载导致报错的场景，所以一般用在独立脚本。</li>
+<li><code>defer</code>：异步并行，下载后按顺序执行，也不阻塞解析，其可以解决<code>async</code>带来的依赖问题，但其会阻塞DOMContentLoaded事件，而这个事件是浏览器告知JS可以操作DOM的信号，如果被阻塞用户操作起来就会感觉卡住了，而<code>async</code>是不会阻塞的。</li>
+</ul>
+<h4 id="CSSOM树的构建"><a href="#CSSOM树的构建" class="headerlink" title="CSSOM树的构建"></a>CSSOM树的构建</h4><p>CSSOM树构建流程大致如下：</p>
+<pre class="mermaid">
+flowchart TD
+
+    Start(["浏览器遇到样式资源"]) --> Src{"样式来源"}
+
+    Src -->|"link rel=stylesheet"| Fetch["发起网络请求下载 CSS"]
+
+    Src -->|"@import"| Import["嵌套导入子样式表"]
+
+    Src -->|"style 内联块"| Inline["读取标签内文本"]
+
+    Src -->|"style 属性"| InlineStyle["解析行内样式 -> StyleDeclaration"]
+
+    Fetch --> Decode["按字符编码解码为码点流"]
+
+    Import --> Decode
+
+    Inline --> Decode
+
+    Decode --> Tokenizer["词法分析 Tokenizer 有限状态机"]
+
+    Tokenizer --> Tokens["Token 流: At-keyword / Ident / Function / String / Delim / Percentage / Dimension / Number 等"]
+
+    Tokens --> Parser["语法分析 Parser 按 CSS Syntax 规范建树"]
+
+    Parser -->|"语法错误"| Recovery["错误恢复: 丢弃非法 token, 跳过 balanced 块或到下一个分号"]
+
+    Recovery --> Parser
+
+    Parser --> Stylesheet["CSSStyleSheet 根对象"]
+
+    Stylesheet --> RuleList["cssRules 规则列表"]
+
+    RuleList --> StyleRule["StyleRule 普通样式规则"]
+
+    StyleRule --> Sel["selectorText 选择器列表"]
+
+    StyleRule --> Decl["StyleDeclaration 声明块 属性:值"]
+
+    Decl --> Prop["Property 列表 含 important"]
+
+    RuleList --> AtRule["AtRule 条件/特殊规则"]
+
+    AtRule --> Media["@media 媒体规则"]
+
+    AtRule --> FontFace["@font-face 字体规则"]
+
+    AtRule --> Keyframes["@keyframes 动画规则"]
+
+    AtRule --> Supports["@supports 特性查询"]
+
+    Media --> Nested["嵌套子 StyleRule"]
+
+    InlineStyle --> Computed["样式计算阶段"]
+
+    Sel --> Match["选择器与 DOM 元素匹配"]
+
+    DOM[("DOM 树")] --> Match
+
+    Match --> Computed
+
+    Decl --> Computed
+
+    Prop --> Computed
+
+    Nested --> Computed
+
+    Computed --> Cascade["级联 + 继承 + 优先级 + 层叠层 layer 仲裁"]
+
+    Cascade --> Used["生成 Computed / Used Style"]
+
+    Used --> RenderTree["Render Tree 渲染树 DOM 节点 + 可见样式"]
+
+    RenderTree --> Layout["Layout / Reflow 布局"]
+
+    Layout --> Paint["Paint 绘制 -> 合成上屏"]</pre>
+
+<p>CSS很多属性都会影响到浏览器渲染流程，比如transform会将渲染提升到合成层，这些会在后续的浏览器渲染流程中提到。</p>
+<p>两棵树都出来了，浏览器就会去合并两棵树为最终的渲染树，这里就很简单了，本质就是一个遍历DOM树的过程中找CSSOM树对应样式的过程，唯一需要注意的点是这个过程只会去寻找最终会被绘制出来的节点，像<code>script</code>这类非视觉节点和<code>display:none</code>这种被css样式隐藏的节点，都会被忽略。</p>
+<p>之后就是布局、绘制、合成三个熟悉的流程了。</p>
+<h3 id="布局（回流、重排）"><a href="#布局（回流、重排）" class="headerlink" title="布局（回流、重排）"></a>布局（回流、重排）</h3><p>布局要做的工作是在渲染树的基础上创建一棵布局树以及进行布局计算，而在初始渲染之后，后续的回流&#x2F;重排其实就是布局的重放，具体流程如下：</p>
+<pre class="mermaid">
+flowchart TD
+
+    Start(["Render Tree 就绪<br/>DOM 节点 + Computed Style"]) --> Build["构建布局对象树 LayoutObject Tree<br/>为每个可见节点生成 LayoutObject<br/>display:none 节点不产生布局对象"]
+
+    Build --> CB["确定包含块 Containing Block<br/>由父元素与定位上下文决定尺寸基准"]
+
+    CB --> Pref{"布局模式分流"}
+
+    Pref -->|"display:block 块级"| Block["块级布局<br/>撑满包含块宽度, 纵向堆叠<br/>建立 BFC 块格式化上下文"]
+
+    Pref -->|"display:inline 行内"| Inline["行内布局<br/>文本拆行 Fragment, 建立 IFC<br/>行盒 line box 容纳行内盒"]
+
+    Pref -->|"display:flex"| Flex["弹性布局<br/>沿主轴分配剩余空间<br/>flex-grow / shrink / basis"]
+
+    Pref -->|"display:grid"| Grid["网格布局<br/>行轨 / 列轨 + 单元格对齐<br/>隐式与显式轨道"]
+
+    Pref -->|"float"| Float["浮动布局<br/>脱离正常流贴边, 文字环绕<br/>触发父级 BFC"]
+
+    Pref -->|"position:absolute / fixed"| Abs["绝对定位布局<br/>以最近定位祖先为参照<br/>脱离正常流"]
+
+    Block --> Box["计算盒模型 Box Model<br/>content + padding + border + margin<br/>解析 width / height 与 box-sizing"]
+
+    Inline --> Box
+
+    Flex --> Box
+
+    Grid --> Box
+
+    Float --> Box
+
+    Abs --> Box
+
+    Box --> Solve{"尺寸是否依赖内容或父级?"}
+
+    Solve -->|是, 存在循环依赖| ReCalc["重新计算尺寸<br/>内容固有尺寸 与 包含块 互相约束"]
+
+    ReCalc --> Box
+
+    Solve -->|否| Geo["生成几何盒子 Geometry<br/>确定 x / y 坐标与宽高<br/>按设备像素比对齐取整"]
+
+    Geo --> Child{"是否还有子节点?"}
+
+    Child -->|递归处理| CB
+
+    Child -->|完成本层| Pos["应用定位与层叠<br/>position / z-index / stacking context<br/>确定绘制顺序"]
+
+    Pos --> Layer["分层 Layers / Compositing Layers<br/>合成器线程可独立处理的图层"]
+
+    Layer --> Out["布局树 Layout Tree<br/>每个盒子已有最终几何信息"]
+
+    Out --> Next["进入 Paint 绘制阶段<br/>生成 Display List 绘制记录"]
+
+    Change几何属性变化<br/>尺寸 / 位置 / 内容改变 -.->|"触发回流 Reflow"| Build
+
+    Change2仅颜色 / 背景变化<br/>不改几何 -.->|"仅重绘 Repaint"| Next
+
+    classDef stage fill:#EEF4FF,stroke:#3B6FE0,stroke-width:1px,color:#1B2A4A;
+
+    classDef warn fill:#FFF4E5,stroke:#E09B3B,color:#5A3A0B;
+
+    classDef tree fill:#EAF8EF,stroke:#2E9E5B,color:#134A28;
+
+    class Build,CB,Block,Inline,Flex,Grid,Float,Abs,Box,Geo,Pos,Child,Solve stage;
+
+    class ReCalc,Change,Change2 warn;
+
+    class Layer,Out,Next tree;</pre>
+<p>可以发现<strong>布局本质是元素图层和位置的计算</strong>，所以我们在这个流程需要思考的是CSS中影响元素位置、图层位置的样式，而影响元素位置的属性包括<code>display</code>，<code>position</code>这些布局、定位属性之外，也有元素本身长宽计算相关的属性，<code>height/width</code>和盒子模型属性<code>box-sizing</code>，图层位置主要就是会创建层叠上下文的一些属性了，最典型的就是<code>z-index</code>了。</p>
+<blockquote>
+<p>tips：以上都是常见的，本文的重心是带你了解这些流程作用是什么，跟哪些能串起来，所以不多赘述css相关的属性了。</p>
+</blockquote>
+<h3 id="绘制（重绘）"><a href="#绘制（重绘）" class="headerlink" title="绘制（重绘）"></a>绘制（重绘）</h3><p>布局只是知道了元素的位置和图层，具体怎么画还是在绘制流程，绘制，在初次渲染之后是重绘，具体流程如下：</p>
+<pre class="mermaid">flowchart TD
+    Start(["Layout Tree 就绪<br/>每个盒子已有最终几何"]) --> Walk["遍历布局树 Paint Walk<br/>按绘制顺序访问 LayoutObject"]
+
+    Walk --> Order["确定绘制顺序 Painting Order<br/>背景 / 边框 / 块级后景 / 浮动 / 行内 / 前景 / 轮廓"]
+
+    Order --> Stacking["按层叠上下文分组 Stacking Context<br/>z-index / opacity / transform 决定堆叠<br/>负层在后, 正层在前"]
+
+    Stacking --> Rec{"绘制记录 Display List 项"}
+    Rec -->|文字| DrawText["记录文字绘制<br/>字体 / 字形 / 颜色 / 行盒位置"]
+    Rec -->|图形| DrawShape["记录图形绘制<br/>矩形 / 边框 / 圆角 / 渐变 / 阴影"]
+    Rec -->|图片| DrawImage["记录图片绘制<br/>引用解码后的位图资源"]
+    Rec -->|裁剪| DrawClip["记录裁剪与遮罩<br/>clip-path / overflow 裁剪边界"]
+
+    DrawText --> DL["Display List 绘制列表<br/>有序绘制指令序列, 不含位图"]
+    DrawShape --> DL
+    DrawImage --> DL
+    DrawClip --> DL
+
+    Dirty外观属性变化<br/>颜色 / 背景 / 阴影 -.->|"重绘 Repaint 局部 Tile"| Walk
+    Dirty2几何属性变化<br/>尺寸 / 位置 -.->|"先回流再重绘"| Start
+
+    classDef stage fill:#EEF4FF,stroke:#3B6FE0,stroke-width:1px,color:#1B2A4A;
+    classDef warn fill:#FFF4E5,stroke:#E09B3B,color:#5A3A0B;
+    classDef tree fill:#EAF8EF,stroke:#2E9E5B,color:#134A28;
+    class Walk,Order,Stacking,Rec,DrawText,DrawShape,DrawImage,DrawClip,DL,Split,Raster stage;
+    class Dirty,Dirty2 warn;
+    class RTile,Texture,Commit,Next,CompOnly tree;</pre>
+
+<p>绘制本质是一个<strong>GPU绘制指令生产的过程</strong>，是浏览器主线程遍历布局树为每个图层生产绘制指令集的过程，并不会产生真正的像素点。</p>
+<p>如图，真正产生像素点的是在之后的合成过程。</p>
+<h3 id="合成"><a href="#合成" class="headerlink" title="合成"></a>合成</h3><pre class="mermaid">%%{init: {'flowchart': {'nodeSpacing': 30, 'rankSpacing': 45, 'padding': 8, 'useMaxWidth': false}}}%%
+flowchart TD
+    classDef stage fill:#EEF4FF,stroke:#3B6FE0,stroke-width:1px,color:#1B2A4A;
+    classDef warn fill:#FFF4E5,stroke:#E09B3B,color:#5A3A0B;
+    classDef tree fill:#EAF8EF,stroke:#2E9E5B,color:#134A28;
+
+    DL["Display List"] --> Split["按合成层拆分"]
+    Split --> Raster["切片 Tile"]
+    Raster --> Dirty{"Tile 是否脏"}
+    Dirty -->|脏| RTile["光栅线程池光栅化"]
+    Dirty -->|干净| Dirty2["复用已有纹理"]
+    RTile --> Texture["位图纹理"]
+    Texture --> Commit["提交合成器"]
+    Dirty2 --> Commit
+    Commit --> Next["合成线程合并图层"]
+    Next --> CompOnly["GPU 上屏"]
+
+    CompOnly -.->|transform/opacity 变化| Split
+
+    class Walk,Order,Stacking,Rec,DrawText,DrawShape,DrawImage,DrawClip,DL,Split,Raster stage;
+    class Dirty,Dirty2 warn;
+    class RTile,Texture,Commit,Next,CompOnly tree;</pre>
+<p>如图在合成之前其实还有分片和光栅化的过程，合成过程是真正像素渲染的过程，合成器最后只看位图和图层的变换信息。值得注意的是，合成器本身也具有四棵属性树变换树 Transform，裁剪树 Clip，特效树 Effect，滚动树 Scroll，是合成器可以直接改的，所以所谓的transform、opacity提升到合成层，或者页面卡死依旧能滚动，就是这个原因。</p>
+<p>以及合成本身也是维护的两棵树，主线程提交的新图层树先进 <code>pending tree</code>，栅格化完成后才和正在显示的 <code>active tree</code> 交换。这样主线程可以连续提交，而屏幕永远有一棵可用的树，不会因为新内容没画完就白屏。</p>
+<p>OK，到这你大致了解从一个url到最终页面渲染有哪些流程，下面我们正式介绍浏览器真正的渲染阶段。</p>
+<h1 id="二、第二章：浏览器主线程的渲染"><a href="#二、第二章：浏览器主线程的渲染" class="headerlink" title="二、第二章：浏览器主线程的渲染"></a>二、第二章：浏览器主线程的渲染</h1><blockquote>
+<p>这节会涉及到一些chromium的源码，但基本语义看英文命名就挺清晰，不会影响阅读，唯一需要解释的是Blink和viz，分别是渲染引擎和显示合成服务。</p>
+</blockquote>
+<p>大家很熟悉的浏览器的主线程一个事件循环机制：</p>
+<ul>
+<li>同步任务优先</li>
+<li>异步任务进入异步队列，分为宏任务和微任务</li>
+<li>微任务优先，每个宏任务执行完之后会优先清空微任务</li>
+</ul>
+<p>大家又知道第一章<a href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E6%B8%B2%E6%9F%93%E9%98%B6%E6%AE%B5">浏览器渲染阶段</a>中<a href="#%E5%B8%83%E5%B1%80%E5%9B%9E%E6%B5%81%E9%87%8D%E6%8E%92">布局</a>、<a href="#%E7%BB%98%E5%88%B6%E9%87%8D%E7%BB%98">绘制</a>也是在浏览器主线程执行的</p>
+<p>那么问题来了，浏览器主线程是怎么处理事件循环和渲染流程的分配的，又是什么时候去决定调度一次渲染阶段的，以及常提起的raf又是在哪一步执行的？</p>
+<h2 id="帧渲染"><a href="#帧渲染" class="headerlink" title="帧渲染"></a>帧渲染</h2><p>概括来讲，其实<strong>浏览器主线程的执行生命周期就是带优先级的消息循环</strong>（这个说法不是特别准确，要真了解，建议去了解源码），而事件循环+帧渲染是其中最核心的一部分，事件循环机制我们了解的很多了，所以我会先重点介绍帧渲染。</p>
+<h3 id="帧的概念"><a href="#帧的概念" class="headerlink" title="帧的概念"></a>帧的概念</h3><p>帧的概念其实大家都熟悉，<strong>一帧本质就是一张图片</strong>，我们熟知的所有视频、直播、游戏画面、电脑手机的渲染都是这么一帧一帧画面的快速播放，一些动态画面也是在人眼睛的视觉暂留机制下形成的一种脑补而已，这个视觉残留机制的时间大概在<strong>0.1s～0.4s</strong>。所以，浏览器渲染也是如此。</p>
+<p>而一帧的时间取决于刷新率，一般我们电脑的刷新率为<strong>60HZ&#x2F;60FPS</strong>，一帧的时间也就是1&#x2F;60 $\approx$ <strong>16.67ms</strong>，值得注意的是，如果设备支持可变刷新率，那么显示器就会根据一些游戏的设置去更改刷新率，常见的比如一些FPS游戏，可以把帧数设置到120FPS。不过后续我们的语境还是采用常见的60HZ。</p>
+<h3 id="帧渲染-1"><a href="#帧渲染-1" class="headerlink" title="帧渲染"></a>帧渲染</h3><p>在了解我们电脑是一帧一帧显示画面之后，那么帧渲染是什么就很好理解了，当页面没有样式变化时，浏览器不需要产生新帧，合成器直接复用上一帧画面即可。而一旦 DOM 或样式发生变化，页面就需要更新——此时浏览器必须在下一次显示器刷新（vsync）到来之前，完成新画面的生成与提交。如果赶不上，这一帧就会被丢弃，用户看到的就是画面卡顿，也就是常说的掉帧。这个”在有限时间内把旧画面过渡到新画面”的调度过程，就是帧渲染要解决的问题。</p>
+<p>而帧渲染具体干什么，很显然就是去跑<a href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E6%B8%B2%E6%9F%93%E9%98%B6%E6%AE%B5">浏览器渲染</a>的几个环节把新的画面生成出来，但具体的话分为以下流程：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">BeginMainFrame</span><br><span class="line">	|-&gt; requestAnimationFrame</span><br><span class="line">	|-&gt; 样式计算</span><br><span class="line">	|-&gt; 布局</span><br><span class="line">	|-&gt; ResizeObserver</span><br><span class="line">	|-&gt; 绘制</span><br><span class="line">	|-&gt; commit -&gt; 合成线程</span><br><span class="line">	|-&gt; requestIdleCallback</span><br></pre></td></tr></table></figure>
+<p>注意：</p>
+<ul>
+<li><code>requestAnimationFrame、ResizeObserver、requestIdleCallback</code>回调执行之后都有一个微任务检查点会去清空微任务队列，以及三者是在定义之后才会去执行。</li>
+<li><code>requestIdleCallback</code>只在当前帧有空闲时间才会去执行，也就是说16.67ms执行完前面的动作之后还有余留时间才会执行。</li>
+<li><code>ResizeObserver</code>如果有DOM操作，会触发同一帧的重复布局，处理不当可能会死循环。</li>
+<li>除了光栅化和合成在光栅化线程&#x2F;合成线程进行，其他都在主线程执行。<br>当然，以上流程并不完全会照着运行，也会有一些更细节的流程，我们在之后讲。</li>
+</ul>
+<h3 id="帧渲染的调度"><a href="#帧渲染的调度" class="headerlink" title="帧渲染的调度"></a>帧渲染的调度</h3><p>上面说到帧渲染是浏览器在显示器下一次刷新到来之前执行的新画面生成与提交的流程，那么如何判断是否需要更新呢？</p>
+<p>我们先介绍几个概念：</p>
+<table>
+<thead>
+<tr>
+<th align="left">概念</th>
+<th align="left">含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Display Frame</td>
+<td align="left">显示器最终呈现的一幅画面</td>
+</tr>
+<tr>
+<td align="left">Rendering Opportunity</td>
+<td align="left">浏览器认为可以更新画面的时机</td>
+</tr>
+<tr>
+<td align="left">BeginFrame</td>
+<td align="left">Chromium 中合成器帧调度提供准备新画面的机会</td>
+</tr>
+<tr>
+<td align="left">BeginMainFrame</td>
+<td align="left">请求 Renderer 主线程更新场景并提交</td>
+</tr>
+<tr>
+<td align="left">CompositorFrame</td>
+<td align="left">合成器生成的呈现数据</td>
+</tr>
+<tr>
+<td align="left"><code>BeginMainFrame</code>就是我们上面提到的<a href="#%E5%B8%A7%E6%B8%B2%E6%9F%93">帧渲染</a>流程，在含义上看，其调度显然取决于Rendering Opportunity和BeginFrame。那么这是怎么调度的呢？</td>
+<td align="left"></td>
+</tr>
+</tbody></table>
+<h4 id="更新必要条件"><a href="#更新必要条件" class="headerlink" title="更新必要条件"></a>更新必要条件</h4><p>首先，样式修改、布局修改、Canvas 绘制、rAF 注册以及部分动画，都会让页面产生视觉更新的需求。那么以一次样式修改为例，浏览器如何知道影响了什么？</p>
+<p>在源码中，这部分工作由Blink负责，Blink在应用新样式时，会通过<code>StyleDifference</code>去比较新旧样式，例如:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">StyleDifference diff;</span><br><span class="line">if (old_style) &#123;</span><br><span class="line">  diff = old_style-&gt;VisualInvalidationDiff(GetDocument(), new_style);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>新旧样式的差异，决定了：</p>
+<ul>
+<li>是否需要重新布局</li>
+<li>是否只需要重绘</li>
+<li>是否需要更新 paint properties</li>
+<li>是否需要更新合成层</li>
+</ul>
+<p>不同的层次会对应不同的“脏状态”，而不同的脏状态执行的帧渲染的步骤会有所不同，简单来说，就是不是每次更新都需要跑所有阶段，例如：</p>
+<ul>
+<li>修改 <code>color</code>，一般只需要样式和绘制更新；</li>
+<li>修改尺寸，可能就需要跑布局；</li>
+<li>合成器动画修改 transform，可能就直接合成线程解决了；</li>
+<li>没有产生视觉差异，甚至可能不需要生成新画面。</li>
+</ul>
+<p>所以真实渲染链路不是固定执行所有阶段，而是由当前脏状态和调度状态共同决定。</p>
+<blockquote>
+<p>tips: 补充一个渲染机制：浏览器不是每次修改都立即渲染的，如果同一个渲染机会之前连续修改十次样式，浏览器通常只需要处理最终状态。<br>所以会衍生一个问题：直接操作DOM，从0一直加到10000，用户能看到中间的数字吗？<br>这里作为一个思考题，大家可以先思考，我们在后续会解答。</p>
+</blockquote>
+<h4 id="BeginFrame和BeginMainFrame"><a href="#BeginFrame和BeginMainFrame" class="headerlink" title="BeginFrame和BeginMainFrame"></a>BeginFrame和BeginMainFrame</h4><p>有了脏状态，浏览器才会去请求一次<code>Rendering Opportunity</code>，这是由BeginFrame负责的，准确来说，是viz的BeginFrameSource按照vsync的节奏来下发。</p>
+<p>但注意的是，脏状态本质是通过Blink的<code>ScheduleVisualUpdate</code>去订阅下一次渲染机会，并且由上所说，其不会去真实产生一个<code>Rendering Opportunity</code>，这里是互相解耦的。</p>
+<p>所以：一方面，有脏状态时BeginFrame不一定会下发<code>Rendering Opportunity</code>；另一方面，即使没有脏状态，也有可能产生<code>Rendering Opportunity</code>。</p>
+<p>那什么时候才会下发<code>Rendering Opportunity</code>呢？这取决于Scheduler，<code>SchedulerStateMachine::NextAction()</code> 会根据当前状态选择一个动作，比如：</p>
+<ul>
+<li><code>SEND_BEGIN_MAIN_FRAME</code></li>
+<li><code>COMMIT</code></li>
+<li><code>ACTIVATE_SYNC_TREE</code></li>
+<li><code>DRAW_IF_POSSIBLE</code></li>
+<li><code>PREPARE_TILES</code><br>源码里大致如下：</li>
+</ul>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (<span class="built_in">ShouldSendBeginMainFrame</span>())</span><br><span class="line">  <span class="keyword">return</span> Action::SEND_BEGIN_MAIN_FRAME;</span><br><span class="line"><span class="keyword">if</span> (<span class="built_in">ShouldRunPostCommit</span>())</span><br><span class="line">  <span class="keyword">return</span> Action::POST_COMMIT;</span><br><span class="line"><span class="keyword">if</span> (<span class="built_in">ShouldActivateSyncTree</span>())</span><br><span class="line">  <span class="keyword">return</span> Action::ACTIVATE_SYNC_TREE;</span><br><span class="line"><span class="keyword">if</span> (<span class="built_in">ShouldCommit</span>())</span><br><span class="line">  <span class="keyword">return</span> Action::COMMIT;</span><br><span class="line"><span class="keyword">if</span> (<span class="built_in">ShouldDraw</span>()) &#123;</span><br><span class="line">  ...</span><br><span class="line">  <span class="keyword">return</span> Action::DRAW_IF_POSSIBLE;</span><br><span class="line">&#125;</span><br><span class="line">...</span><br><span class="line"><span class="keyword">return</span> Action::NONE;</span><br></pre></td></tr></table></figure>
+<p>分支条件如下：</p>
+<table>
+<thead>
+<tr>
+<th align="left">Action</th>
+<th align="left">含义</th>
+<th align="left">状态说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">SEND_BEGIN_MAIN_FRAME</td>
+<td align="left">ShouldSendBeginMainFrame() 为真才下发主线程</td>
+<td align="left">主线程登记了 needs_begin_frame、上一帧已 commit 回来、commit 未被 defer</td>
+</tr>
+<tr>
+<td align="left">POST_COMMIT</td>
+<td align="left">上一帧主线程 commit 已到达，做 commit 后处理（上报 BeginFrameAck、更新 deadline 等）</td>
+<td align="left">主线程已产出，收尾</td>
+</tr>
+<tr>
+<td align="left">ACTIVATE_SYNC_TREE</td>
+<td align="left">把 pending tree 激活为 active tree</td>
+<td align="left">主线程 commit 后、draw 前的树切换</td>
+</tr>
+<tr>
+<td align="left">COMMIT</td>
+<td align="left">主线程侧还有未完成的 commit 工作（如 COMMIT 是主线程在 compositor 线程上完成的提交动作）</td>
+<td align="left">主线程已跑完 lifecycle，把更新落到 pending tree</td>
+</tr>
+<tr>
+<td align="left">DRAW_IF_POSSIBLE</td>
+<td align="left">有 active tree 且有 damage 才 draw</td>
+<td align="left">即使没下发 BeginMainFrame，compositor 动画&#x2F;滚动产生的 damage 也会走这里</td>
+</tr>
+<tr>
+<td align="left">NONE</td>
+<td align="left">本帧无事可做</td>
+<td align="left">主线程没需求、忙、或被 defer</td>
+</tr>
+<tr>
+<td align="left">所以说，<code>Rendering Opportunity</code>其实本质就是指<code>BeginMainFrame</code>，因为只有派发<code>BeginMainFrame</code>之后，主线程才会开始参与新内容的生成。</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+</tbody></table>
+<h3 id="帧渲染的完整流程"><a href="#帧渲染的完整流程" class="headerlink" title="帧渲染的完整流程"></a>帧渲染的完整流程</h3><p>在上述阐释之后，我们知道，帧渲染的完整流程其实就是<code>BeginMainFrame</code>在主线程里的生命周期，主要进行以下工作</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">layer_tree_host_-&gt;<span class="built_in">ApplyMutatorEvents</span>(...);</span><br><span class="line">layer_tree_host_-&gt;<span class="built_in">WillBeginMainFrame</span>();</span><br><span class="line">layer_tree_host_-&gt;<span class="built_in">BeginMainFrame</span>(frame_args);</span><br><span class="line">layer_tree_host_-&gt;<span class="built_in">AnimateLayers</span>(frame_args.frame_time);</span><br><span class="line">layer_tree_host_-&gt;<span class="built_in">RequestMainFrameUpdate</span>(...);</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th align="left">调用</th>
+<th align="left">在哪一侧</th>
+<th align="left">干什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">ApplyMutatorEvents</td>
+<td align="left">cc 侧</td>
+<td align="left">应用 compositor 动画产生的 mutation events，不进 Blink</td>
+</tr>
+<tr>
+<td align="left">WillBeginMainFrame</td>
+<td align="left">进 Blink（通知）</td>
+<td align="left">调到 WidgetBaseClient::WillBeginMainFrame → WebFrameWidgetImpl::WillBeginMainFrame，只是帧开始的前置通知</td>
+</tr>
+<tr>
+<td align="left">BeginMainFrame(frame_args)</td>
+<td align="left">进 Blink（主入口）</td>
+<td align="left">LayerTreeHost 调 client 的 BeginMainFrame，即 WidgetBase::BeginMainFrame → client_-&gt;BeginMainFrame(args) → WebFrameWidgetImpl::BeginMainFrame</td>
+</tr>
+<tr>
+<td align="left">AnimateLayers</td>
+<td align="left">cc 侧</td>
+<td align="left">推进 cc 的动画系统（AnimationHost），不进 Blink</td>
+</tr>
+<tr>
+<td align="left">RequestMainFrameUpdate</td>
+<td align="left">进 Blink（生命周期）</td>
+<td align="left">触发 WidgetBase::UpdateVisualState → client_-&gt;UpdateLifecycle(kAll, kBeginMainFrame) → WebFrameWidgetImpl::UpdateLifecycle → Page::UpdateLifecycle</td>
+</tr>
+<tr>
+<td align="left">我们需要知道的主要是下面进入Blink后的生命周期</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+</tbody></table>
+<h4 id="1-requestAnimationFrame"><a href="#1-requestAnimationFrame" class="headerlink" title="1. requestAnimationFrame"></a>1. requestAnimationFrame</h4><p><a href="#%E5%B8%A7%E6%B8%B2%E6%9F%93">前面说了</a>，如果定义了raf回调，raf就会在一帧的开始调用，但rAF 的作用不是命令浏览器“立即绘制”，而是在一帧的开始去整合或者更新这一帧需要用到的更新状态，比如：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">requestAnimationFrame(() =&gt; &#123;</span><br><span class="line">  element.style.transform = &quot;translateX(100px)&quot;;</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+<p>所以我们可以用 rAF 来处理以下场景：</p>
+<ul>
+<li>在布局前提交最新状态；</li>
+<li>合并短时间内到达的多个 UI 更新；</li>
+<li>和显示刷新节奏对齐的视觉更新（常说的raf合帧就是这个应用）。</li>
+</ul>
+<h4 id="2-微任务检查点"><a href="#2-微任务检查点" class="headerlink" title="2. 微任务检查点"></a>2. 微任务检查点</h4><p>微任务检查点就是在上一个任务执行完之后去检查当前是否有微任务没有完成，如果有会先执行微任务。在浏览器线程中，微任务检查点的机制就是<strong>JS 调用栈清空时跑一次</strong>，即 JavaScript 执行栈清空之后，浏览器会处理微任务，所以在raf之后也会有一个微任务检查点。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">requestAnimationFrame</span>(<span class="title function_">async</span> () =&gt; &#123;</span><br><span class="line">  element.<span class="property">style</span>.<span class="property">width</span> = <span class="string">&quot;100px&quot;</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">await</span> <span class="title class_">Promise</span>.<span class="title function_">resolve</span>();  <span class="comment">//会在raf回调之后执行</span></span><br><span class="line"></span><br><span class="line">  element.<span class="property">style</span>.<span class="property">width</span> = <span class="string">&quot;200px&quot;</span>;</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+<p>不过注意的是，微任务检查点之后执行的 Style、Layout、Paint等并不是微任务，而是浏览器的原生生命周期步骤，不属于JavaScript的事件机制。</p>
+<h4 id="3-Style"><a href="#3-Style" class="headerlink" title="3. Style"></a>3. Style</h4><p>有样式失效时，Blink 会重新计算受影响元素的 computed style。</p>
+<p>样式计算不仅会更新最终属性值，还会继续判断：</p>
+<ul>
+<li>是否只需要更新 paint properties；</li>
+<li>是否需要触发布局；</li>
+<li>是否产生新的绘制失效；</li>
+<li>是否影响合成属性。</li>
+</ul>
+<h4 id="4-Layout"><a href="#4-Layout" class="headerlink" title="4. Layout"></a>4. Layout</h4><p>发生尺寸、位置、字体度量、盒模型等变化时，浏览器需要重新计算几何信息，流程就是<a href="#%E5%B8%83%E5%B1%80%E5%9B%9E%E6%B5%81%E9%87%8D%E6%8E%92">渲染阶段讲的那样</a>，在源码里由<code>LocalFrameView::UpdateLayout()</code> 执行，完成后会推进生命周期状态：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">PerformLayout();</span><br><span class="line">Lifecycle().AdvanceTo(DocumentLifecycle::kLayoutClean);</span><br></pre></td></tr></table></figure>
+<h4 id="5-ResizeObserver"><a href="#5-ResizeObserver" class="headerlink" title="5. ResizeObserver"></a>5. ResizeObserver</h4><p>如果注册了ResizeObserver回调，就会在布局之后执行，不过需要注意的是ResizeObserver 回调可能修改 DOM 或尺寸，所以ResizeObserver可能会重新触发前面的样式计算和布局，如下：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Layout</span><br><span class="line">→ ResizeObserver callback</span><br><span class="line">→ 修改尺寸</span><br><span class="line">→ 再次 Style / Layout</span><br><span class="line">→ 再次检查观察结果</span><br></pre></td></tr></table></figure>
+<p>虽然浏览器会设置循环上限，但在使用的时候还是需要注意不要造成死循环。</p>
+<h4 id="6-IntersectionObserver"><a href="#6-IntersectionObserver" class="headerlink" title="6. IntersectionObserver"></a>6. IntersectionObserver</h4><p>然后是IntersectionObserver回调，不过需要区分两个概念：</p>
+<ul>
+<li><strong>Intersection observation processing</strong></li>
+<li><strong>IntersectionObserver callback</strong></li>
+</ul>
+<p>前者是在布局之后，浏览器计算 target 和新视口之间的交集，生成 <code>IntersectionObserverEntry</code>，而某些 intersection observation 可能同步影响 <code>content-visibility</code> 的首次可见状态，就会导致当前生命周期重跑。</p>
+<p>而后者<code> IntersectionObserver callback</code> 仍通过独立的 task source 排队执行，不保证在当前 BeginMainFrame 内运行。</p>
+<p>总结来说，应该是下面这样的：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Layout </span><br><span class="line">→ [post-layout 步骤] 计算 intersection changes，生成 entries </span><br><span class="line">	├─ 影响 content-visibility 首次可见性的 → 弄脏状态，生命周期回退重跑 </span><br><span class="line">	└─ 普通观察 → post IO delivery task（kInternalIntersectionObserver 队列）</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>注意：按照<a href="#2-%E5%BE%AE%E4%BB%BB%E5%8A%A1%E6%A3%80%E6%9F%A5%E7%82%B9">微任务检查点</a>的机制，上面两个Observer回调之后也都有哦。</p>
+</blockquote>
+<h4 id="7-CompositingInputs-与-PrePaint"><a href="#7-CompositingInputs-与-PrePaint" class="headerlink" title="7. CompositingInputs 与 PrePaint"></a>7. CompositingInputs 与 PrePaint</h4><p>在布局之后、正式 Paint 之前，还有两个很容易被忽略的阶段，分别是<code>CompositingInputs</code>和<code>PrePaint</code>，作用分别如下：</p>
+<p><code>CompositingInputs</code> 会更新与层化、选择状态等有关的合成输入信息。源码中的 <code>RunCompositingInputsLifecyclePhase()</code> 会执行：</p>
+<ul>
+<li>pending selection 提交；</li>
+<li>descendant dependent flags 更新；</li>
+<li>合成输入相关状态清理。</li>
+</ul>
+<p>随后进入 <code>PrePaint</code>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">PrePaintTreeWalk().WalkTree(...)</span><br></pre></td></tr></table></figure>
+<p><code>PrePaint</code> 会处理：</p>
+<ul>
+<li>paint property trees；</li>
+<li>合成层判断；</li>
+<li>paint invalidation；</li>
+<li>绘制相关的上下文信息；</li>
+<li>后续 Paint 所需的状态。</li>
+</ul>
+<h4 id="8-Paint"><a href="#8-Paint" class="headerlink" title="8. Paint"></a>8. Paint</h4><p>Paint 阶段遍历布局树，生成绘制记录：</p>
+<ul>
+<li>Display List；</li>
+<li>Paint Artifact；</li>
+<li>DisplayItemList。<br>具体流程在<a href="#%E7%BB%98%E5%88%B6%E9%87%8D%E7%BB%98">浏览器渲染阶段</a>已经详细介绍了。</li>
+</ul>
+<h4 id="9-PushPaintArtifactToCompositor"><a href="#9-PushPaintArtifactToCompositor" class="headerlink" title="9. PushPaintArtifactToCompositor"></a>9. PushPaintArtifactToCompositor</h4><p>Paint 完成后，Blink 需要把绘制结果转换到 Chromium 合成树中，这一步由<code>PushPaintArtifactToCompositor()</code> 执行：</p>
+<ul>
+<li>PaintArtifact 层化；</li>
+<li>创建或更新 <code>cc::Layer</code>；</li>
+<li>更新 transform、clip、effect、scroll 等属性树；</li>
+<li>生成需要重新栅格化的区域；</li>
+<li>在条件允许时走 fast path，避免不必要的属性树重建。<br>到这里，主线程已经为 Commit 准备好了新的场景状态。</li>
+</ul>
+<h4 id="10-Commit"><a href="#10-Commit" class="headerlink" title="10. Commit"></a>10. Commit</h4><p><a href="#%E5%90%88%E6%88%90">第一章的合成部分</a>，我们已经把 <code>Display List → 合成层 → Tile → Raster → pending/active tree → GPU 上屏</code> 这条线串了一遍。这里就不再阐释重复部分，只说主线程和合成器真正交接的那一步。</p>
+<p>注意到<a href="#BeginFrame%E5%92%8CBeginMainFrame">前面 BeginFrame 的调度</a>提到过，<code>BeginMainFrame</code> 和 <code>Commit</code> 是两个独立动作，均由BeginFrame调度，而BeginMainFrame 只负责让主线程把这一轮的渲染更新跑完，也就是上面一到九的流程。</p>
+<p>所以Blink 生命周期结束，只代表主线程已经把新场景准备好了，不代表 Scheduler 会马上执行 Commit。主线程先回到事件循环，Scheduler 再根据当前帧状态、是否有 pending commit 以及当前调度时机决定什么时候提交。</p>
+<p>真正执行 Commit 时，主线程通过 <code>CommitTo</code> 把新场景交给 compositor impl 线程：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Renderer 主线程</span><br><span class="line">→ CommitTo</span><br><span class="line">→ Compositor impl 线程</span><br><span class="line">→ pending tree</span><br></pre></td></tr></table></figure>
+<p>这里主线程交出去的仍然不是 <code>CompositorFrame</code>，而是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">LayerTree</span><br><span class="line">+ property trees</span><br><span class="line">+ 绘制信息</span><br><span class="line">+ 合成层状态</span><br></pre></td></tr></table></figure>
+<p><code>CompositorFrame</code> 是后面合成器准备呈现时生成或更新的数据。Commit 只是把新场景放进 pending tree，告诉合成器哪些内容发生了变化、哪些区域需要重新光栅化，后续就是<a href="#%E5%90%88%E6%88%90">第一章介绍的合成</a>了。</p>
+<p>之后大致是这个个流程，可以跟之前的介绍结合来看：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Commit</span><br><span class="line">→ 合成器光栅化</span><br><span class="line">→ 激活新树</span><br><span class="line">→ Draw</span><br><span class="line">→ 提交给 Viz</span><br><span class="line">→ 最终上屏</span><br></pre></td></tr></table></figure>
+
+<h2 id="浏览器主线程的渲染"><a href="#浏览器主线程的渲染" class="headerlink" title="浏览器主线程的渲染"></a>浏览器主线程的渲染</h2><p>综上所述，我们终于可以得到一个简单的浏览器主线程完整渲染流程：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">DOM / CSS 修改</span><br><span class="line">→ 样式差异分析与脏标记</span><br><span class="line">→ 请求视觉更新</span><br><span class="line">→ BeginFrame 调度机会</span><br><span class="line">→ Scheduler 判断是否需要主线程更新</span><br><span class="line">→ BeginMainFrame</span><br><span class="line">→ rAF</span><br><span class="line">→ Style</span><br><span class="line">→ Layout</span><br><span class="line">→ ResizeObserver / post-layout observations</span><br><span class="line">→ CompositingInputs</span><br><span class="line">→ PrePaint</span><br><span class="line">→ Paint</span><br><span class="line">→ PushPaintArtifactToCompositor</span><br><span class="line">→ Commit 到 pending tree</span><br><span class="line">→ Raster</span><br><span class="line">→ Activate</span><br><span class="line">→ Draw</span><br><span class="line">→ Submit</span><br><span class="line">→ Viz 最终合成</span><br><span class="line">→ Present</span><br></pre></td></tr></table></figure>
+<h2 id="应用"><a href="#应用" class="headerlink" title="应用"></a>应用</h2><p>其实了解这个过程，在代码的能力上更多的是去了解raf的使用。</p>
+<h3 id="1-数字显示问题"><a href="#1-数字显示问题" class="headerlink" title="1. 数字显示问题"></a>1. 数字显示问题</h3><p>我们先回到<a href="#%E6%9B%B4%E6%96%B0%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6">之前到思考题</a>：</p>
+<blockquote>
+<p>直接操作DOM，从0一直加到10000，用户能看到中间的数字吗？ </p>
+</blockquote>
+<p>想要实验很简单：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;!doctype <span class="keyword">html</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">html</span> <span class="attr">lang</span>=<span class="string">&quot;en&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">head</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">meta</span> <span class="attr">charset</span>=<span class="string">&quot;UTF-8&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">meta</span> <span class="attr">name</span>=<span class="string">&quot;viewport&quot;</span> <span class="attr">content</span>=<span class="string">&quot;width=device-width, initial-scale=1.0&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">title</span>&gt;</span>Document<span class="tag">&lt;/<span class="name">title</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">style</span>&gt;</span><span class="language-css"></span></span><br><span class="line"><span class="language-css">      <span class="selector-class">.number</span> &#123;</span></span><br><span class="line"><span class="language-css">        <span class="attribute">width</span>: <span class="number">100px</span>;</span></span><br><span class="line"><span class="language-css">        <span class="attribute">height</span>: <span class="number">100px</span>;</span></span><br><span class="line"><span class="language-css">        <span class="attribute">background-color</span>: skyblue;</span></span><br><span class="line"><span class="language-css">      &#125;</span></span><br><span class="line"><span class="language-css"></span></span><br><span class="line"><span class="language-css">      <span class="selector-class">.btn</span> &#123;</span></span><br><span class="line"><span class="language-css">        <span class="attribute">width</span>: <span class="number">100px</span>;</span></span><br><span class="line"><span class="language-css">        <span class="attribute">height</span>: <span class="number">100px</span>;</span></span><br><span class="line"><span class="language-css">        <span class="attribute">background-color</span>: green;</span></span><br><span class="line"><span class="language-css">      &#125;</span></span><br><span class="line"><span class="language-css">    </span><span class="tag">&lt;/<span class="name">style</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">head</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">body</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">div</span> <span class="attr">class</span>=<span class="string">&quot;number&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">button</span> <span class="attr">class</span>=<span class="string">&quot;btn&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">button</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">body</span>&gt;</span></span><br><span class="line"></span><br><span class="line">  <span class="tag">&lt;<span class="name">script</span>&gt;</span><span class="language-javascript"></span></span><br><span class="line"><span class="language-javascript">    <span class="keyword">const</span> numberBox = <span class="variable language_">document</span>.<span class="title function_">querySelector</span>(<span class="string">&quot;.number&quot;</span>);</span></span><br><span class="line"><span class="language-javascript">    <span class="keyword">const</span> button = <span class="variable language_">document</span>.<span class="title function_">querySelector</span>(<span class="string">&quot;.btn&quot;</span>);</span></span><br><span class="line"><span class="language-javascript">    <span class="keyword">let</span> i = <span class="number">1</span>;</span></span><br><span class="line"><span class="language-javascript">    numberBox.<span class="property">textContent</span> = <span class="string">`<span class="subst">$&#123;i&#125;</span>`</span>;</span></span><br><span class="line"><span class="language-javascript">    button.<span class="title function_">addEventListener</span>(<span class="string">&quot;click&quot;</span>, <span class="function">() =&gt;</span> &#123;</span></span><br><span class="line"><span class="language-javascript">      <span class="keyword">for</span> (; i &lt;= <span class="number">10000</span>; i++) &#123;</span></span><br><span class="line"><span class="language-javascript">        numberBox.<span class="property">textContent</span> = <span class="string">`<span class="subst">$&#123;i&#125;</span>`</span>;</span></span><br><span class="line"><span class="language-javascript">      &#125;</span></span><br><span class="line"><span class="language-javascript">    &#125;);</span></span><br><span class="line"><span class="language-javascript">  </span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">html</span>&gt;</span></span><br></pre></td></tr></table></figure>
+<p>浏览器运行一下即可，会发现完全是看不到中间态的，这也印证了<a href="#%E6%9B%B4%E6%96%B0%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6">之前tips</a>里说的处理机制，同一批里只取终态。</p>
+<p>那么如何才能保证用户能看到变化过程呢，这里涉及到一个非常非常关键的思想：</p>
+<p><strong>让渡主线程给浏览器渲染周期</strong></p>
+<p>那么这里的修改思路就很明了了，当前代码里是js直接1加到10000，中间没有浏览器渲染生命周期能插入的机会，我们需要的是能够让浏览器插入，一个简单的思路就是每次执行+之后setTimeout一下让出主线程：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">button.<span class="title function_">addEventListener</span>(<span class="string">&quot;click&quot;</span>, <span class="function">() =&gt;</span> &#123;  </span><br><span class="line">	<span class="keyword">function</span> <span class="title function_">updateNumber</span>(<span class="params"></span>) &#123;  </span><br><span class="line">		<span class="keyword">if</span> (i &lt;= <span class="number">10000</span>) &#123;  </span><br><span class="line">			i++;  </span><br><span class="line">			numberBox.<span class="property">textContent</span> = <span class="string">`<span class="subst">$&#123;i&#125;</span>`</span>;  </span><br><span class="line">			<span class="built_in">setTimeout</span>(updateNumber, <span class="number">0</span>);  </span><br><span class="line">		&#125;  </span><br><span class="line">	&#125;  </span><br><span class="line">	<span class="title function_">updateNumber</span>();  </span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<p>思路打开，我们不是刚学了<a href="#1-requestAnimationFrame">requestAnimationFrame</a>吗，其是在每个渲染帧开始执行的，那我们只需保证每一帧只+1即可。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">button.<span class="title function_">addEventListener</span>(<span class="string">&quot;click&quot;</span>, <span class="function">() =&gt;</span> &#123;  </span><br><span class="line">	<span class="keyword">function</span> <span class="title function_">updateNumber</span>(<span class="params"></span>) &#123;  </span><br><span class="line">		<span class="keyword">if</span> (i &lt;= <span class="number">10000</span>) &#123;  </span><br><span class="line">			i++;  </span><br><span class="line">			numberBox.<span class="property">textContent</span> = <span class="string">`<span class="subst">$&#123;i&#125;</span>`</span>;  </span><br><span class="line">			<span class="title function_">requestAnimationFrame</span>(updateNumber);  </span><br><span class="line">		&#125;  </span><br><span class="line">	&#125;  </span><br><span class="line">	<span class="title function_">requestAnimationFrame</span>(updateNumber); </span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+<h3 id="2-大数据渲染优化"><a href="#2-大数据渲染优化" class="headerlink" title="2. 大数据渲染优化"></a>2. 大数据渲染优化</h3><p>接下来思考第二个问题：如果要一次性渲染10000个表格行，每行数据的计算会直接把浏览器主线程卡死，这种情况怎么处理？</p>
+<p>题意翻译成代码大概如下：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 模拟生成 10000 条复杂数据</span></span><br><span class="line"><span class="keyword">const</span> <span class="title function_">generateData</span> = (<span class="params">count</span>) =&gt; &#123;</span><br><span class="line">  <span class="keyword">return</span> <span class="title class_">Array</span>.<span class="title function_">from</span>(&#123; <span class="attr">length</span>: count &#125;, <span class="function">(<span class="params">_, i</span>) =&gt;</span> (&#123;</span><br><span class="line">    <span class="attr">id</span>: i + <span class="number">1</span>,</span><br><span class="line">    <span class="attr">name</span>: <span class="string">`用户_<span class="subst">$&#123;i + <span class="number">1</span>&#125;</span>`</span>,</span><br><span class="line">    <span class="comment">// 模拟一些需要计算的字段</span></span><br><span class="line">    <span class="attr">score</span>: <span class="title class_">Math</span>.<span class="title function_">floor</span>(<span class="title class_">Math</span>.<span class="title function_">random</span>() * <span class="number">100</span>),</span><br><span class="line">    <span class="attr">status</span>: i % <span class="number">2</span> === <span class="number">0</span> ? <span class="string">&#x27;Active&#x27;</span> : <span class="string">&#x27;Inactive&#x27;</span>,</span><br><span class="line">    <span class="comment">// 模拟较重的计算逻辑</span></span><br><span class="line">    <span class="attr">calculateExtra</span>: <span class="keyword">function</span>(<span class="params"></span>) &#123;</span><br><span class="line">      <span class="keyword">let</span> sum = <span class="number">0</span>;</span><br><span class="line">      <span class="keyword">for</span>(<span class="keyword">let</span> j = <span class="number">0</span>; j &lt; <span class="number">1000</span>; j++) sum += <span class="title class_">Math</span>.<span class="title function_">sqrt</span>(j); </span><br><span class="line">      <span class="keyword">return</span> sum;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 目标容器</span></span><br><span class="line"><span class="keyword">const</span> tableContainer = <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;table-container&#x27;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 【问题代码】一次性渲染 10000 行</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">renderTable</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> data = <span class="title function_">generateData</span>(<span class="number">10000</span>);</span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 创建一个文档片段（虽然用了片段，但计算和DOM构建依然在主线程一次性完成）</span></span><br><span class="line">  <span class="keyword">const</span> fragment = <span class="variable language_">document</span>.<span class="title function_">createDocumentFragment</span>();</span><br><span class="line"></span><br><span class="line">  <span class="variable language_">console</span>.<span class="title function_">time</span>(<span class="string">&#x27;渲染耗时&#x27;</span>);</span><br><span class="line"></span><br><span class="line">  data.<span class="title function_">forEach</span>(<span class="function"><span class="params">item</span> =&gt;</span> &#123;</span><br><span class="line">    <span class="comment">// 1. 执行耗时计算</span></span><br><span class="line">    <span class="keyword">const</span> extraValue = item.<span class="title function_">calculateExtra</span>();</span><br><span class="line">    </span><br><span class="line">    <span class="comment">// 2. 创建 DOM 节点</span></span><br><span class="line">    <span class="keyword">const</span> row = <span class="variable language_">document</span>.<span class="title function_">createElement</span>(<span class="string">&#x27;div&#x27;</span>);</span><br><span class="line">    row.<span class="property">className</span> = <span class="string">&#x27;table-row&#x27;</span>;</span><br><span class="line">    </span><br><span class="line">    <span class="comment">// 3. 填充内容</span></span><br><span class="line">    row.<span class="property">innerHTML</span> = <span class="string">`</span></span><br><span class="line"><span class="string">      &lt;span&gt;<span class="subst">$&#123;item.id&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">      &lt;span&gt;<span class="subst">$&#123;item.name&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">      &lt;span&gt;<span class="subst">$&#123;item.score&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">      &lt;span&gt;<span class="subst">$&#123;item.status&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">      &lt;span&gt;<span class="subst">$&#123;extraValue.toFixed(<span class="number">2</span>)&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">    `</span>;</span><br><span class="line">    </span><br><span class="line">    fragment.<span class="title function_">appendChild</span>(row);</span><br><span class="line">  &#125;);</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 4. 一次性插入 DOM</span></span><br><span class="line">  tableContainer.<span class="title function_">appendChild</span>(fragment);</span><br><span class="line">  </span><br><span class="line">  <span class="variable language_">console</span>.<span class="title function_">timeEnd</span>(<span class="string">&#x27;渲染耗时&#x27;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 绑定点击事件触发</span></span><br><span class="line"><span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;btn-render&#x27;</span>).<span class="title function_">addEventListener</span>(<span class="string">&#x27;click&#x27;</span>, renderTable);</span><br></pre></td></tr></table></figure>
+
+<p>首先我们要理解这里的卡死根本原因是什么，在上面<a href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E4%B8%BB%E7%BA%BF%E7%A8%8B%E7%9A%84%E6%B8%B2%E6%9F%93">浏览器渲染</a>的介绍中我们了解了，要更新画面就必须要执行浏览器渲染生命周期，但10000行数据的计算直接把主线程占满了，所以表现出来的就是画面不动卡死。那么我们还是一个思想：</p>
+<p><strong>让渡主线程给浏览器渲染周期</strong></p>
+<p>这里最核心的一点就是，如何在用户能够接受的情况下，分配每次主线程的计算量和渲染量，在浏览器性能优化的领域这对应的是INP，即<code>Interaction to Next Paint</code>，用户交互到下次渲染的时间，一个不影响用户体验的临界值是200ms。</p>
+<p>所以，我们的分配目标是每一批保证计算的时间加上渲染的时间在200ms以内，我们可以直接考虑帧，保证一帧200ms就行，那就是在<code>requestAnimationFrame</code>这一帧的开头限制数量，于是有：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">let</span> i = <span class="number">1</span>;  </span><br><span class="line">  </span><br><span class="line"><span class="comment">// 【问题代码】一次性渲染 10000 行  </span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">renderTable</span>(<span class="params"></span>) &#123;  </span><br><span class="line">	<span class="keyword">if</span> (i &gt; <span class="number">500</span>) <span class="keyword">return</span>;  </span><br><span class="line">	<span class="keyword">const</span> data = <span class="title function_">generateData</span>(<span class="number">20</span>);  </span><br><span class="line">	i++;  </span><br><span class="line">	  </span><br><span class="line">	<span class="comment">// 创建一个文档片段（虽然用了片段，但计算和DOM构建依然在主线程一次性完成）  </span></span><br><span class="line">	<span class="keyword">const</span> fragment = <span class="variable language_">document</span>.<span class="title function_">createDocumentFragment</span>();  </span><br><span class="line">	  </span><br><span class="line">	<span class="variable language_">console</span>.<span class="title function_">time</span>(<span class="string">&quot;渲染耗时&quot;</span>);  </span><br><span class="line">	  </span><br><span class="line">	data.<span class="title function_">forEach</span>(<span class="function">(<span class="params">item</span>) =&gt;</span> &#123;  </span><br><span class="line">		<span class="comment">// 1. 执行耗时计算  </span></span><br><span class="line">		<span class="keyword">const</span> extraValue = item.<span class="title function_">calculateExtra</span>();  </span><br><span class="line">		  </span><br><span class="line">		<span class="comment">// 2. 创建 DOM 节点  </span></span><br><span class="line">		<span class="keyword">const</span> row = <span class="variable language_">document</span>.<span class="title function_">createElement</span>(<span class="string">&quot;div&quot;</span>);  </span><br><span class="line">		row.<span class="property">className</span> = <span class="string">&quot;table-row&quot;</span>;  </span><br><span class="line">		  </span><br><span class="line">		<span class="comment">// 3. 填充内容  </span></span><br><span class="line">		row.<span class="property">innerHTML</span> = <span class="string">`  </span></span><br><span class="line"><span class="string">		&lt;span&gt;<span class="subst">$&#123;item.id&#125;</span>&lt;/span&gt;  </span></span><br><span class="line"><span class="string">		&lt;span&gt;<span class="subst">$&#123;item.name&#125;</span>&lt;/span&gt;  </span></span><br><span class="line"><span class="string">		&lt;span&gt;<span class="subst">$&#123;item.score&#125;</span>&lt;/span&gt;  </span></span><br><span class="line"><span class="string">		&lt;span&gt;<span class="subst">$&#123;item.status&#125;</span>&lt;/span&gt;  </span></span><br><span class="line"><span class="string">		&lt;span&gt;<span class="subst">$&#123;extraValue.toFixed(<span class="number">2</span>)&#125;</span>&lt;/span&gt;  </span></span><br><span class="line"><span class="string">		`</span>;  </span><br><span class="line">		  </span><br><span class="line">		fragment.<span class="title function_">appendChild</span>(row);  </span><br><span class="line">	&#125;);  </span><br><span class="line">	  </span><br><span class="line">	<span class="comment">// 4. 一次性插入 DOM  </span></span><br><span class="line">	tableContainer.<span class="title function_">appendChild</span>(fragment);  </span><br><span class="line">	  </span><br><span class="line">	<span class="variable language_">console</span>.<span class="title function_">timeEnd</span>(<span class="string">&quot;渲染耗时&quot;</span>);  </span><br><span class="line">	  </span><br><span class="line">	<span class="title function_">requestAnimationFrame</span>(renderTable);  </span><br><span class="line">&#125;  </span><br><span class="line">  </span><br><span class="line"><span class="comment">// 绑定点击事件触发  </span></span><br><span class="line"><span class="variable language_">document</span>  </span><br><span class="line">.<span class="title function_">getElementById</span>(<span class="string">&quot;btn-render&quot;</span>)  </span><br><span class="line">.<span class="title function_">addEventListener</span>(<span class="string">&quot;click&quot;</span>, <span class="function">() =&gt;</span> <span class="title function_">requestAnimationFrame</span>(renderTable));</span><br></pre></td></tr></table></figure>
+<p>在浏览器打印里，得到的效果就是一个比较大的渲染耗时数字变成了500个很小的渲染耗时数字。</p>
+<p>在真实场景如何去决定每一批的数量，就需要去评估用户体验、计算时间和渲染时间三个数字来保证了，不过，在纯计算耗时的问题上，我们还可以进一步引入worker线程，由worker线程负责计算，<code>requestAnimationFrame</code>只负责调度每次的渲染数量，本质上是让计算这个步骤与渲染并行化。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// main.js</span></span><br><span class="line"><span class="comment">// 目标容器</span></span><br><span class="line"><span class="keyword">const</span> tableContainer = <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;table-container&#x27;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 创建 Worker 实例</span></span><br><span class="line"><span class="keyword">const</span> worker = <span class="keyword">new</span> <span class="title class_">Worker</span>(<span class="string">&#x27;worker.js&#x27;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 渲染队列，存放 Worker 算好的数据</span></span><br><span class="line"><span class="keyword">let</span> renderQueue = [];</span><br><span class="line"><span class="keyword">let</span> isRendering = <span class="literal">false</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 监听 Worker 传回的数据</span></span><br><span class="line">worker.<span class="property">onmessage</span> = <span class="function">(<span class="params">e</span>) =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">const</span> &#123; type, data &#125; = e.<span class="property">data</span>;</span><br><span class="line">  <span class="keyword">if</span> (type === <span class="string">&#x27;CHUNK_READY&#x27;</span>) &#123;</span><br><span class="line">    <span class="comment">// 把算好的数据推入队列</span></span><br><span class="line">    renderQueue.<span class="title function_">push</span>(...data);</span><br><span class="line">    </span><br><span class="line">    <span class="comment">// 如果当前没在渲染，就启动 rAF 循环</span></span><br><span class="line">    <span class="keyword">if</span> (!isRendering) &#123;</span><br><span class="line">      isRendering = <span class="literal">true</span>;</span><br><span class="line">      <span class="title function_">requestAnimationFrame</span>(renderTable);</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">renderTable</span>(<span class="params"></span>) &#123;  </span><br><span class="line">  <span class="comment">// 每次取 20 条渲染</span></span><br><span class="line">  <span class="keyword">const</span> renderBatchSize = <span class="number">20</span>;</span><br><span class="line">  <span class="keyword">const</span> fragment = <span class="variable language_">document</span>.<span class="title function_">createDocumentFragment</span>();</span><br><span class="line">  </span><br><span class="line">  <span class="variable language_">console</span>.<span class="title function_">time</span>(<span class="string">&quot;渲染耗时&quot;</span>);  </span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 从队列里取数据，而不是自己生成和计算</span></span><br><span class="line">  <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; renderBatchSize &amp;&amp; renderQueue.<span class="property">length</span> &gt; <span class="number">0</span>; i++) &#123;</span><br><span class="line">    <span class="keyword">const</span> item = renderQueue.<span class="title function_">shift</span>(); <span class="comment">// 取出 Worker 算好的数据</span></span><br><span class="line">    </span><br><span class="line">    <span class="keyword">const</span> row = <span class="variable language_">document</span>.<span class="title function_">createElement</span>(<span class="string">&quot;div&quot;</span>);</span><br><span class="line">    row.<span class="property">className</span> = <span class="string">&quot;table-row&quot;</span>;</span><br><span class="line">    </span><br><span class="line">    row.<span class="property">innerHTML</span> = <span class="string">`</span></span><br><span class="line"><span class="string">    &lt;span&gt;<span class="subst">$&#123;item.id&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">    &lt;span&gt;<span class="subst">$&#123;item.name&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">    &lt;span&gt;<span class="subst">$&#123;item.score&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">    &lt;span&gt;<span class="subst">$&#123;item.status&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">    &lt;span&gt;<span class="subst">$&#123;item.extraValue&#125;</span>&lt;/span&gt;</span></span><br><span class="line"><span class="string">    `</span>;</span><br><span class="line">    </span><br><span class="line">    fragment.<span class="title function_">appendChild</span>(row);</span><br><span class="line">  &#125;</span><br><span class="line">  </span><br><span class="line">  tableContainer.<span class="title function_">appendChild</span>(fragment);</span><br><span class="line">  </span><br><span class="line">  <span class="variable language_">console</span>.<span class="title function_">timeEnd</span>(<span class="string">&quot;渲染耗时&quot;</span>);  </span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 队列还有数据，继续下一帧</span></span><br><span class="line">  <span class="keyword">if</span> (renderQueue.<span class="property">length</span> &gt; <span class="number">0</span>) &#123;</span><br><span class="line">    <span class="title function_">requestAnimationFrame</span>(renderTable);</span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    isRendering = <span class="literal">false</span>;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 绑定点击事件触发</span></span><br><span class="line"><span class="variable language_">document</span></span><br><span class="line">.<span class="title function_">getElementById</span>(<span class="string">&quot;btn-render&quot;</span>)</span><br><span class="line">.<span class="title function_">addEventListener</span>(<span class="string">&quot;click&quot;</span>, <span class="function">() =&gt;</span> &#123;</span><br><span class="line">  tableContainer.<span class="property">innerHTML</span> = <span class="string">&#x27;&#x27;</span>;</span><br><span class="line">  renderQueue = [];</span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 告诉 Worker 开始干活：生成 10000 条，每次传回 100 条</span></span><br><span class="line">  worker.<span class="title function_">postMessage</span>(&#123; <span class="attr">totalCount</span>: <span class="number">10000</span>, <span class="attr">chunkSize</span>: <span class="number">100</span> &#125;);</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<p>计算由worker线程承担：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// worker.js</span></span><br><span class="line"><span class="variable language_">self</span>.<span class="property">onmessage</span> = <span class="keyword">function</span>(<span class="params">e</span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> &#123; totalCount, chunkSize &#125; = e.<span class="property">data</span>;</span><br><span class="line">  <span class="keyword">let</span> processedCount = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">while</span> (processedCount &lt; totalCount) &#123;</span><br><span class="line">    <span class="keyword">const</span> currentChunkSize = <span class="title class_">Math</span>.<span class="title function_">min</span>(chunkSize, totalCount - processedCount);</span><br><span class="line">    <span class="keyword">const</span> chunkResults = [];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; currentChunkSize; i++) &#123;</span><br><span class="line">      <span class="keyword">const</span> id = processedCount + i + <span class="number">1</span>;</span><br><span class="line">      </span><br><span class="line">      <span class="comment">// 把原来主线程里的耗时计算搬到这里</span></span><br><span class="line">      <span class="keyword">let</span> sum = <span class="number">0</span>;</span><br><span class="line">      <span class="keyword">for</span>(<span class="keyword">let</span> j = <span class="number">0</span>; j &lt; <span class="number">1000</span>; j++) sum += <span class="title class_">Math</span>.<span class="title function_">sqrt</span>(j); </span><br><span class="line">      </span><br><span class="line">      chunkResults.<span class="title function_">push</span>(&#123;</span><br><span class="line">        <span class="attr">id</span>: id,</span><br><span class="line">        <span class="attr">name</span>: <span class="string">`用户_<span class="subst">$&#123;id&#125;</span>`</span>,</span><br><span class="line">        <span class="attr">score</span>: <span class="title class_">Math</span>.<span class="title function_">floor</span>(<span class="title class_">Math</span>.<span class="title function_">random</span>() * <span class="number">100</span>),</span><br><span class="line">        <span class="attr">status</span>: id % <span class="number">2</span> === <span class="number">0</span> ? <span class="string">&#x27;Active&#x27;</span> : <span class="string">&#x27;Inactive&#x27;</span>,</span><br><span class="line">        <span class="attr">extraValue</span>: sum.<span class="title function_">toFixed</span>(<span class="number">2</span>)</span><br><span class="line">      &#125;);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 分批传回主线程</span></span><br><span class="line">    <span class="variable language_">self</span>.<span class="title function_">postMessage</span>(&#123; <span class="attr">type</span>: <span class="string">&#x27;CHUNK_READY&#x27;</span>, <span class="attr">data</span>: chunkResults &#125;);</span><br><span class="line">    processedCount += currentChunkSize;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>这种方案如何去考虑每批的数量呢，在主线程我们只需要考虑通信时间和渲染时间，在worker线程我们考虑的是每批计算的时间，我们的目标是找到一个平衡点，在这点：</p>
+<ol>
+<li>为了保证用户体验，每次视觉上页面更新的时间（通信消耗&lt;主要是数据传输回主线程的反序列化时间&gt;+ 帧渲染的时间，后简称为更新时间）小于等于或者尽可能接近一帧16.67ms的时间。</li>
+<li>更新时间大于等于计算时间，这样每次更新完毕保证worker线程有新的数据到来，不会造成主线程空闲浪费。</li>
+</ol>
+<p>我们可以计算平均时间，则：</p>
+<ol>
+<li>平均反序列化时间sTimes</li>
+<li>平均渲染时间rTimes</li>
+<li>单个元素的计算时间记为computeTimes</li>
+</ol>
+<p>则对每批渲染的元素n，每批计算的元素m，回传的元素k，有：</p>
+<ol>
+<li><code>n * rTimes + k * sTimes &lt;= 16.67ms</code>或者尽量接近一帧16.67ms时间</li>
+<li><code>m * computeTimes &lt;= n * rTimes + k * sTimes</code></li>
+<li><code>k &gt;= n</code>，其实两者相等也比较好，因为比较好算，不过有虚拟列表的情况下大于也是完全没问题的。</li>
+<li><code>computeTimes &gt; sTimes</code>，小于还用worker就是负使用了。</li>
+</ol>
+<h3 id="3-合帧"><a href="#3-合帧" class="headerlink" title="3. 合帧"></a>3. 合帧</h3><p>最后一个问题，思想跟上面的不太一样，甚至是完全相反：如果一个120刷新率的电脑，vsync的调度是8ms一次，有一个常驻刷新的进程，比如live2d模型，会跟着8ms不断去更新，而live2d模型的渲染即占CPU又占GPU，而且这个live2d模型的动作设计是贴合60FPS的，比如直播场景。那么如何去解决这里的性能损耗和刷新率未对齐的问题？</p>
+<p>可以发现这个问题跟上面两个问题完全相反，上面两个是浏览器主线程没有刷新的机会，而这个问题则是刷新的机会“太多了”，超过了其需要。怎么解决呢？</p>
+<p>其实很简单，既然<a href="#1-requestAnimationFrame">requestAnimationFrame</a>是在每帧的一开始去调用，那我们就在这里去限制即可，依照题目的要求我们需要把两帧合为一帧，那么每两次调度执行一次即可：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">let</span> i = <span class="number">0</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">renderScheduler</span>(<span class="params"></span>) &#123;</span><br><span class="line">	<span class="keyword">if</span>(i % <span class="number">2</span> == <span class="number">0</span>) &#123;</span><br><span class="line">		<span class="title function_">render</span>();</span><br><span class="line">	&#125; </span><br><span class="line">	i++</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="title function_">requestAnimation</span>(<span class="function">() =&gt;</span> <span class="title function_">renderScheduler</span>())</span><br></pre></td></tr></table></figure>
+<p>不过上面这个代码主要是拿来理解其中的思想，真正的合帧最好用时间差实现，因为在真实浏览器环境中，一帧可能不止8ms。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">let</span> lastTime = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">const</span> targetFPS = <span class="number">60</span>; <span class="comment">// 需要对齐的帧率</span></span><br><span class="line"><span class="keyword">const</span> interval = <span class="number">1000</span> / targetFPS; <span class="comment">// 每一帧需要的间隔时间 (约16.66ms)</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">renderScheduler</span>(<span class="params">currentTime</span>) &#123;</span><br><span class="line">    <span class="comment">// 计算距离上一次渲染过去了多少毫秒</span></span><br><span class="line">    <span class="keyword">const</span> deltaTime = currentTime - lastTime;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 如果时间间隔足够，才执行渲染</span></span><br><span class="line">    <span class="keyword">if</span> (deltaTime &gt;= interval) &#123;</span><br><span class="line">        <span class="comment">// 执行 Live2D 更新和渲染</span></span><br><span class="line">        live2dModel.<span class="title function_">update</span>(deltaTime); <span class="comment">// 传入时间差，保证动作速度一致</span></span><br><span class="line">        renderer.<span class="title function_">render</span>();</span><br><span class="line">        </span><br><span class="line">        <span class="comment">// 更新上一次的时间戳</span></span><br><span class="line">        <span class="comment">// 这里使用 currentTime - (deltaTime % interval) 是为了消除累积误差，让动画更丝滑</span></span><br><span class="line">        lastTime = currentTime - (deltaTime % interval);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="title function_">requestAnimationFrame</span>(renderScheduler);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="title function_">requestAnimationFrame</span>(renderScheduler);</span><br></pre></td></tr></table></figure>
+
+<p>话说讲到这里，你能解释丢帧（浏览器卡顿）的原理吗(:</p>
+<p>未完待续…..</p>
+
+    </div>
+    <footer class="article-footer">
+      
+        <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E5%89%8D%E7%AB%AF/" rel="tag" title="前端">前端</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E6%B5%8F%E8%A7%88%E5%99%A8/" rel="tag" title="浏览器">浏览器</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E6%B5%8F%E8%A7%88%E5%99%A8%E6%B8%B2%E6%9F%93/" rel="tag" title="浏览器渲染">浏览器渲染</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E6%B8%B2%E6%9F%93/" rel="tag" title="渲染">渲染</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" rel="tag" title="计算机网络">计算机网络</a></li></ul>
+
+    </footer>
+  </div>
+    <nav id="article-nav" aria-label="Article navigation" data-aos="fade-up">
+    <div class="article-nav-link-wrap right">
+        <img data-src="/images/covers/cover1.jpg" data-sizes="auto" alt="A2A协议概览" class="lazyload">
+      <a href="/2026/02/06/A2A/" aria-label="Next: A2A协议概览"  title="Next: A2A协议概览"></a>
+      <div class="article-nav-caption">Next</div>
+      <h3 class="article-nav-title">
+          A2A协议概览
+      </h3>
+    </div>
+  </nav>
+
+</article>
+
+
+</section>
+        </div>
+        <footer id="footer" aria-label="Site footer">
+  <div style="width: 100%; overflow: hidden">
+    <div class="footer-line"></div>
+  </div>
+  <div id="footer-info">
+    <div>
+      <span class="icon-copyright"></span>
+        2020-2026
+        <span class="footer-info-sep rotate"></span>
+      Tu Yuheng
+    </div>
+      <div>
+        Powered by&nbsp;<a href="https://hexo.io/" rel="noopener nofollow noreferrer" target="_blank">Hexo</a>&nbsp;
+        Theme.<a href="https://github.com/D-Sketon/hexo-theme-reimu" rel="noopener nofollow noreferrer" target="_blank">Reimu</a>
+      </div>
+      <div>
+        <span class="icon-brush"></span>
+        123.2k
+        &nbsp;|&nbsp;
+        <span class="icon-coffee"></span>
+        09:08
+      </div>
+      <div>
+        <span class="icon-eye"></span>
+        <span id="busuanzi_container_site_pv">Number of visits&nbsp;<span id="busuanzi_value_site_pv"></span></span>
+        &nbsp;|&nbsp;
+        <span class="icon-user"></span>
+        <span id="busuanzi_container_site_uv">Number of visitors&nbsp;<span id="busuanzi_value_site_uv"></span></span>
+      </div>
+  </div>
+</footer>
+
+          <div class="sidebar-top">
+            <div class="sidebar-top-taichi rotate"></div>
+            <div class="arrow-up"></div>
+          </div>
+        <div id="mask" class="hide"></div>
+      </div>
+      <nav id="mobile-nav" aria-label="Mobile navigation">
+  <div class="sidebar-wrap">
+        <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E7%AC%AC%E4%B8%80%E7%AB%A0%EF%BC%9AURL%E5%85%A8%E5%AE%B6%E6%A1%B6"><span class="toc-number">1.</span> <span class="toc-text">一、第一章：URL全家桶</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#URL%E8%A7%A3%E6%9E%90"><span class="toc-number">1.1.</span> <span class="toc-text">URL解析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%93%E5%AD%98%E8%A7%A3%E6%9E%90"><span class="toc-number">1.2.</span> <span class="toc-text">缓存解析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6"><span class="toc-number">1.2.1.</span> <span class="toc-text">浏览器缓存机制</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E6%B5%81%E7%A8%8B%E2%80%94%E2%80%94%E5%87%86%E5%A4%87%E9%98%B6%E6%AE%B5"><span class="toc-number">1.3.</span> <span class="toc-text">网络流程——准备阶段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#DHCP%E2%80%94%E2%80%94%E6%BA%90IP"><span class="toc-number">1.3.1.</span> <span class="toc-text">DHCP——源IP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#DNS%E2%80%94%E2%80%94%E7%9B%AE%E6%A0%87IP"><span class="toc-number">1.3.2.</span> <span class="toc-text">DNS——目标IP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ARP%E2%80%94%E2%80%94%E6%8A%A5%E6%96%87%E4%B8%8B%E4%B8%80%E7%AB%99"><span class="toc-number">1.3.3.</span> <span class="toc-text">ARP——报文下一站</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%B0%81%E8%A3%85"><span class="toc-number">1.3.4.</span> <span class="toc-text">数据封装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E6%B5%81%E7%A8%8B%E2%80%94%E2%80%94%E8%B7%AF%E7%94%B1%E8%BD%AC%E5%8F%91%E9%98%B6%E6%AE%B5"><span class="toc-number">1.4.</span> <span class="toc-text">网络流程——路由转发阶段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B7%AF%E7%94%B1%E5%88%A4%E6%96%AD"><span class="toc-number">1.4.1.</span> <span class="toc-text">路由判断</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%90%E8%B7%B3%E8%BD%AC%E5%8F%91%E4%B8%8ETTL"><span class="toc-number">1.4.2.</span> <span class="toc-text">逐跳转发与TTL</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#NAT%E8%BD%AC%E6%8D%A2"><span class="toc-number">1.4.3.</span> <span class="toc-text">NAT转换</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E6%B5%81%E7%A8%8B%E2%80%94%E2%80%94%E6%8F%A1%E6%89%8B%E9%98%B6%E6%AE%B5"><span class="toc-number">1.5.</span> <span class="toc-text">网络流程——握手阶段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#TCP%E6%8F%A1%E6%89%8B"><span class="toc-number">1.5.1.</span> <span class="toc-text">TCP握手</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TLS%E6%8F%A1%E6%89%8B"><span class="toc-number">1.5.2.</span> <span class="toc-text">TLS握手</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E6%B8%B2%E6%9F%93%E9%98%B6%E6%AE%B5"><span class="toc-number">1.6.</span> <span class="toc-text">浏览器渲染阶段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%B2%E6%9F%93%E6%A0%91%E6%9E%84%E5%BB%BA"><span class="toc-number">1.6.1.</span> <span class="toc-text">渲染树构建</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#DOM%E6%A0%91%E7%9A%84%E6%9E%84%E5%BB%BA"><span class="toc-number">1.6.1.1.</span> <span class="toc-text">DOM树的构建</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#CSSOM%E6%A0%91%E7%9A%84%E6%9E%84%E5%BB%BA"><span class="toc-number">1.6.1.2.</span> <span class="toc-text">CSSOM树的构建</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%83%E5%B1%80%EF%BC%88%E5%9B%9E%E6%B5%81%E3%80%81%E9%87%8D%E6%8E%92%EF%BC%89"><span class="toc-number">1.6.2.</span> <span class="toc-text">布局（回流、重排）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%98%E5%88%B6%EF%BC%88%E9%87%8D%E7%BB%98%EF%BC%89"><span class="toc-number">1.6.3.</span> <span class="toc-text">绘制（重绘）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%88%E6%88%90"><span class="toc-number">1.6.4.</span> <span class="toc-text">合成</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E7%AC%AC%E4%BA%8C%E7%AB%A0%EF%BC%9A%E6%B5%8F%E8%A7%88%E5%99%A8%E4%B8%BB%E7%BA%BF%E7%A8%8B%E7%9A%84%E6%B8%B2%E6%9F%93"><span class="toc-number">2.</span> <span class="toc-text">二、第二章：浏览器主线程的渲染</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%A7%E6%B8%B2%E6%9F%93"><span class="toc-number">2.1.</span> <span class="toc-text">帧渲染</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A7%E7%9A%84%E6%A6%82%E5%BF%B5"><span class="toc-number">2.1.1.</span> <span class="toc-text">帧的概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A7%E6%B8%B2%E6%9F%93-1"><span class="toc-number">2.1.2.</span> <span class="toc-text">帧渲染</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A7%E6%B8%B2%E6%9F%93%E7%9A%84%E8%B0%83%E5%BA%A6"><span class="toc-number">2.1.3.</span> <span class="toc-text">帧渲染的调度</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6"><span class="toc-number">2.1.3.1.</span> <span class="toc-text">更新必要条件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#BeginFrame%E5%92%8CBeginMainFrame"><span class="toc-number">2.1.3.2.</span> <span class="toc-text">BeginFrame和BeginMainFrame</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A7%E6%B8%B2%E6%9F%93%E7%9A%84%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B"><span class="toc-number">2.1.4.</span> <span class="toc-text">帧渲染的完整流程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-requestAnimationFrame"><span class="toc-number">2.1.4.1.</span> <span class="toc-text">1. requestAnimationFrame</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E5%BE%AE%E4%BB%BB%E5%8A%A1%E6%A3%80%E6%9F%A5%E7%82%B9"><span class="toc-number">2.1.4.2.</span> <span class="toc-text">2. 微任务检查点</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-Style"><span class="toc-number">2.1.4.3.</span> <span class="toc-text">3. Style</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-Layout"><span class="toc-number">2.1.4.4.</span> <span class="toc-text">4. Layout</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-ResizeObserver"><span class="toc-number">2.1.4.5.</span> <span class="toc-text">5. ResizeObserver</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-IntersectionObserver"><span class="toc-number">2.1.4.6.</span> <span class="toc-text">6. IntersectionObserver</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-CompositingInputs-%E4%B8%8E-PrePaint"><span class="toc-number">2.1.4.7.</span> <span class="toc-text">7. CompositingInputs 与 PrePaint</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#8-Paint"><span class="toc-number">2.1.4.8.</span> <span class="toc-text">8. Paint</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#9-PushPaintArtifactToCompositor"><span class="toc-number">2.1.4.9.</span> <span class="toc-text">9. PushPaintArtifactToCompositor</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#10-Commit"><span class="toc-number">2.1.4.10.</span> <span class="toc-text">10. Commit</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E4%B8%BB%E7%BA%BF%E7%A8%8B%E7%9A%84%E6%B8%B2%E6%9F%93"><span class="toc-number">2.2.</span> <span class="toc-text">浏览器主线程的渲染</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8"><span class="toc-number">2.3.</span> <span class="toc-text">应用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%95%B0%E5%AD%97%E6%98%BE%E7%A4%BA%E9%97%AE%E9%A2%98"><span class="toc-number">2.3.1.</span> <span class="toc-text">1. 数字显示问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%B8%B2%E6%9F%93%E4%BC%98%E5%8C%96"><span class="toc-number">2.3.2.</span> <span class="toc-text">2. 大数据渲染优化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%90%88%E5%B8%A7"><span class="toc-number">2.3.3.</span> <span class="toc-text">3. 合帧</span></a></li></ol></li></ol></li></ol>
+</div>
+</div>
+        <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">27</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+  </div>
+      <div class="sidebar-btn-wrapper">
+        <div class="sidebar-toc-btn current"></div>
+        <div class="sidebar-common-btn"></div>
+      </div>
+</nav>
+
+    </div>
+    
+<script src="https://npm.webcache.cn/lazysizes@5.3.2/lazysizes.min.js" integrity="sha384-3gT&#x2F;vsepWkfz&#x2F;ff7PpWNUeMzeWoH3cDhm&#x2F;A8jM7ouoAK0&#x2F;fP&#x2F;9bcHHR5kHq2nf+e" crossorigin="anonymous"></script>
+
+
+<script src="https://npm.webcache.cn/clipboard@2.0.11/dist/clipboard.min.js" integrity="sha384-J08i8An&#x2F;QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+  
+<script src="/js/aos.js"></script>
+
+  <script>
+    var aosInit = () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', aosInit);
+    } else {
+      aosInit();
+    }
+  </script>
+
+
+<script src="/js/pjax_script.js" data-pjax></script>
+
+
+
+
+  <script>
+    var setupFirework = () => {
+      if (!false || !window.matchMedia('(max-width: 768px)').matches) {
+        window.firework && window.firework(JSON.parse('{"excludeElements":["a","button"],"particles":[{"shape":"circle","move":["emit"],"easing":"easeOutExpo","colors":["var(--red-1)","var(--red-2)","var(--red-3)","var(--red-4)"],"number":20,"duration":[1200,1800],"shapeOptions":{"radius":[16,32],"alpha":[0.3,0.5]}},{"shape":"circle","move":["diffuse"],"easing":"easeOutExpo","colors":["var(--red-0)"],"number":1,"duration":[1200,1800],"shapeOptions":{"radius":20,"alpha":[0.2,0.5],"lineWidth":6}}]}'));
+      }
+    }
+  </script>
+  
+<script src="https://npm.webcache.cn/mouse-firework@0.2.0/dist/index.umd.js" integrity="sha384-qi9WggRt19tv8Vc7pCHW3ulMNLwrn515zaLEWZjl1px07vz8+pUoWX8n1rgq282T" crossorigin="anonymous" onload="setupFirework()" defer></script>
+
+
+
+
+
+
+<div id="lazy-script">
+  <div>
+      
+      
+      <script data-pjax>
+        window.REIMU_POST = {
+          author: "Tu Yuheng",
+          title: "浏览器圣经",
+          url: "https://fupingyezi.github.io/2026/12/08/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/",
+          excerpt: "",
+          description: "",
+          stripContent: " 前言：在历经26年的27届秋招之后，我顿悟了，于是写下这篇浏览器圣经，又名：url+缓存+计算机网络+前端性能优化+浏览器事件循环机制+浏览器渲染机制全方位解析  一、第一章：URL全家桶 万变不离其宗好吧，在了解细节之前，一个全局视野是非常重要的。  URL解析我们常讲的URL通常会被划分为四个部分协议://域名:端口/资源路径，一般面试也只需要记这四部分也行，因为着四部分决定了渲染主要需要的信息，完整的如下： 这里常被忽略的是在解析之后，浏览器会去校验url是否合法，被判定为url如果有缺",
+          date: "Tue Dec 08 2026 00:00:00 GMT+0800",
+          updated: "Tue Dec 08 2026 23:00:15 GMT+0800",
+          cover: "/images/covers/browser-bible.webp",
+        };
+      </script>
+      
+<script src="https://npm.webcache.cn/mermaid@11.16.0/dist/mermaid.min.js" integrity="sha384-T&#x2F;0lMUdJpd2S1ZHtRiofG3htU3xPCrFVeAQ1UUE2TJwlEJSV5NUwn30kP28n238E" crossorigin="anonymous" data-pjax></script>
+
+      
+<script src="https://npm.webcache.cn/dompurify@3.2.6/dist/purify.min.js" integrity="sha384-JEyTNhjM6R1ElGoJns4U2Ln4ofPcqzSsynQkmEc&#x2F;KGy6336qAZl70tDLufbkla+3" crossorigin="anonymous"></script>
+
+      <script data-pjax>
+        if (window.mermaid) {
+          // https://github.com/mermaid-js/mermaid/issues/1945
+          const elementCode = '.mermaid'
+          const processElements = (callback) => {
+            const els = _$$(elementCode);
+            if (!els.length) return Promise.resolve();
+            
+            return new Promise((resolve, reject) => {
+              try {
+                els.forEach(callback);
+                resolve();
+              } catch (error) {
+                reject(error);
+              }
+            });
+          };
+          const saveOriginalData = () => processElements(el => {
+            if (!el.getAttribute('data-original-code')) {
+              el.setAttribute('data-original-code', el.innerHTML);
+            }
+          });
+
+          const resetProcessed = () => processElements(el => {
+            const originalCode = el.getAttribute('data-original-code');
+            if (originalCode) {
+              el.removeAttribute('data-processed');
+              el.innerHTML = DOMPurify.sanitize(originalCode);
+            }
+          });
+          const loadMermaid = async (theme) => {
+            window.mermaid.initialize({theme, startOnLoad: false})
+            await window.mermaid.run({querySelector: elementCode, suppressErrors: true})
+            if (window.svgPanZoom) {
+              window.__panZoomList?.forEach(panZoom => {try {panZoom.destroy()} catch {}});
+              window.__panZoomList = [];
+              _$$('.mermaid > svg').forEach(el => {
+                const bbox = el.getBBox();
+                el.setAttribute('height', Math.max(bbox.height, 80));
+                window.__panZoomList.push(window.svgPanZoom(el, {
+                  zoomEnabled: true,
+                  controlIconsEnabled: true,
+                  fit: true,
+                  center: true
+                }));
+              });
+              if (window.__resizeMermaidSvg) {
+                window.removeEventListener('resize', window.__resizeMermaidSvg);
+              }
+              window.__resizeMermaidSvg = () => {
+                try {
+                  window.__panZoomList.forEach(panZoom => {
+                    panZoom.resize();
+                    panZoom.fit();
+                    panZoom.center();
+                  });
+                } catch {
+                  window.removeEventListener('resize', window.__resizeMermaidSvg);
+                  window.__panZoomList = [];
+                }
+              }
+              window.addEventListener('resize', window.__resizeMermaidSvg);
+            }
+          }
+          const initMermaid = async (theme) => {
+            try {
+              await saveOriginalData();
+              await resetProcessed();
+              await loadMermaid(theme);
+            } catch (error) {
+              console.error(error);
+            }
+          };
+          
+          document.body.addEventListener('reimu:theme-set', (e) => {
+            const isDark = e.detail.isDark;
+            initMermaid(isDark ? 'dark' : 'default');
+          });
+
+          const mode = localStorage.getItem('dark_mode');
+          if (mode === 'auto') {
+            const osMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            initMermaid(osMode ? 'dark' : 'default');
+          } else {
+            initMermaid(mode === 'true' ? 'dark' : 'default');
+          }
+        }
+      </script>
+        
+<script src="/js/insert_highlight.js" data-pjax></script>
+
+      
+<script src="/js/tabs.js" data-pjax defer></script>
+
+      <script type="module" data-pjax>
+        (async () => {
+          const PhotoSwipeLightbox = (await safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js", "sha384-DiL6M/gG+wmTxmCRZyD1zee6lIhawn5TGvED0FOh7fXcN9B0aZ9dexSF/N6lrZi/")).default;
+          const initPswp = (gallery, children) => {
+            if (_$$(`${gallery} ${children}`).length > 0) {
+              new PhotoSwipeLightbox({
+                gallery,
+                children,
+                pswpModule: () => safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.esm.min.js", "sha384-WkkO3GCmgkC3VQWpaV8DqhKJqpzpF9JoByxDmnV8+oTJ7m3DfYEWX1fu1scuS4+s")
+              }).init();
+            }
+          }
+          const pswp = () => {
+            initPswp('.article-entry', 'a.article-gallery-item');
+            initPswp('.article-gallery', 'a.article-gallery-item');
+          }
+          pswp();
+        })();
+      </script>
+        
+
+
+  </div>
+</div>
+
+
+  <script>
+    console.log(String.raw`%c 
+ ______     ______     __     __    __     __  __    
+/\  == \   /\  ___\   /\ \   /\ "-./  \   /\ \/\ \   
+\ \  __<   \ \  __\   \ \ \  \ \ \-./\ \  \ \ \_\ \  
+ \ \_\ \_\  \ \_____\  \ \_\  \ \_\ \ \_\  \ \_____\ 
+  \/_/ /_/   \/_____/   \/_/   \/_/  \/_/   \/_____/ 
+                                                  
+`,'color: #ff5252;')
+    console.log('%c Theme.Reimu v' + '1.12.6' + ' %c https://github.com/D-Sketon/hexo-theme-reimu ', 'color: white; background: #ff5252; padding:5px 0;', 'padding:4px;border:1px solid #ff5252;')
+  </script>
+  
+
+
+  
+<script src="https://npm.webcache.cn/busuanzi@2.3.0/bsz.pure.mini.js" integrity="sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S" crossorigin="anonymous" async></script>
+
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((registrations) => {
+      for (let registration of registrations) {
+        registration.unregister();
+      }
+    });
+  }
+</script>
+
+
+
+
+  </body>
+  </html>

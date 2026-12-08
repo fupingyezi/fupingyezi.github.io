@@ -1,0 +1,731 @@
+  <!DOCTYPE html>
+  <html lang="en"  data-theme-mode="auto">
+  <head>
+  <meta charset="utf-8">
+  
+  
+  
+  <script>window.REIMU_CONFIG = {};window.REIMU_CONFIG.icon_font = '4552607_ex15nbittbh';window.REIMU_CONFIG.clipboard_tips = {"success":{"en":"Copy successfully (*^▽^*)"},"fail":{"en":"Copy failed (ﾟ⊿ﾟ)ﾂ"},"copyright":{"enable":false,"count":50,"license_type":"by-nc-sa"}};window.REIMU_CONFIG.clipboard_tips.copyright.content = 'All articles on this blog are licensed under the BY-NC-SA license agreement unless otherwise stated. Please indicate the source when reprinting!';window.REIMU_CONFIG.code_block = {"expand":true};window.REIMU_CONFIG.base = 'https://fupingyezi.github.io';window.REIMU_CONFIG.relative = '/';window.REIMU_CONFIG.dark_mode = {"button":true,"mode":"auto"};</script>
+  <title>
+    深入浅出 React Hooks | Tu Yuheng&#39;s Blog
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" href="//at.alicdn.com/t/c/font_4552607_ex15nbittbh.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    
+<link rel="stylesheet" href="/css/loader.css">
+
+    <meta name="description" content="一、React Hooks初识基本概念 什么是React Hooks？  Hook即钩子，我们一般称React Hooks为钩子函数，这类函数一般以use，开头，因此我们自定义React Hooks时也使用use开头。  为什么要使用React Hooks？  在Hooks出现之前(React 16.8之前)，React的组件一般通过类组件实现。而我们现在一般都是以函数组件书写一个组件，所以为了让">
+<meta property="og:type" content="article">
+<meta property="og:title" content="深入浅出 React Hooks">
+<meta property="og:url" content="https://fupingyezi.github.io/2024/11/29/React%20Hooks/index.html">
+<meta property="og:site_name" content="Tu Yuheng&#39;s Blog">
+<meta property="og:description" content="一、React Hooks初识基本概念 什么是React Hooks？  Hook即钩子，我们一般称React Hooks为钩子函数，这类函数一般以use，开头，因此我们自定义React Hooks时也使用use开头。  为什么要使用React Hooks？  在Hooks出现之前(React 16.8之前)，React的组件一般通过类组件实现。而我们现在一般都是以函数组件书写一个组件，所以为了让">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2024-11-28T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-08T14:42:25.547Z">
+<meta property="article:author" content="Tu Yuheng">
+<meta name="twitter:card" content="summary">
+    <link rel="alternate" href="/atom.xml" title="Tu Yuheng's Blog" type="application/atom+xml">
+    <link rel="shortcut icon" href="/images/favicon.ico">
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.css" integrity="sha384-IfxC36XL/toUyJ939C73PcgMuRzAZuIzZxE38drsmO5p6jD7ei+Zx/1oA/0l8ysE" crossorigin="anonymous">
+    
+<script src="https://npm.webcache.cn/pace-js@1.2.4/pace.min.js" integrity="sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8" crossorigin="anonymous"></script>
+
+    
+<link rel="stylesheet" href="https://npm.webcache.cn/@reimujs/aos@0.1.3/dist/aos.css" integrity="sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa" crossorigin="anonymous">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body>
+      <div id='loader'>
+    <div class="loading-left-bg loading-bg"></div>
+    <div class="loading-right-bg loading-bg"></div>
+    <div class="spinner-box">
+      <div class="loading-taichi rotate">
+          <svg width="150" height="150" viewBox="0 0 1024 1024" class="icon" version="1.1" xmlns="https://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+            <path d="M303.5 432A80 80 0 0 1 291.5 592A80 80 0 0 1 303.5 432z" fill="var(--red-1, #ff5252)" />
+            <path d="M512 65A447 447 0 0 1 512 959L512 929A417 417 0 0 0 512 95A417 417 0 0 0 512 929L512 959A447 447 0 0 1 512 65z 
+           M512 95A417 417 0 0 1 929 512A208.5 208.5 0 0 1 720.5 720.5L720.5 592A80 80 0 0 0 720.5 432A80 80 0 0 0 720.5 592L720.5 720.5A208.5 208.5 0 0 1 512 512A208.5 208.5 0 0 0 303.5 303.5A208.5 208.5 0 0 0 95 512A417 417 0 0 1 512 95z" fill="var(--red-1, #ff5252)" />
+          </svg>
+      </div>
+      <div class="loading-word">Loading...</div>
+    </div>
+  </div>
+  <script>
+    var time = null;
+    var loaderEl = document.getElementById('loader');
+    var startLoading = () => {
+      time = Date.now();
+      loaderEl.classList.remove("loading");
+    }
+    var hideLoader = () => {
+      document.body.style.overflow = 'auto';
+      loader.classList.add('loading');
+    };
+
+    var endLoading = () => {
+      if (!time) {
+        hideLoader();
+      } else {
+        if (Date.now() - time > 500) {
+          time = null;
+          hideLoader();
+        } else {
+          setTimeout(endLoading, 500 - (Date.now() - time));
+          time = null;
+        }
+      }
+    }
+    window.addEventListener('DOMContentLoaded', endLoading);
+    loaderEl.addEventListener('click', endLoading);
+  </script>
+<div id="copy-tooltip"></div>
+<div id="heatmap-tooltip"></div>
+
+
+    <div id="container">
+      <div id="wrap">
+        <div id="header-nav">
+  <nav id="main-nav" aria-label="Primary navigation">
+        <a class="main-nav-link-wrap" href="/">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Home</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/archives">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Archives</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/about">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">About</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/friend">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Friend</span>
+        </a>
+    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button"></a>
+  </nav>
+  <nav id="sub-nav" aria-label="Secondary navigation">
+      <a id="nav-rss-link" class="nav-icon" href="/atom.xml" title="RSS Feed" aria-label="RSS Feed" target="_blank"></a>
+  </nav>
+</div>
+<header id="header" aria-label="Site header">
+        <picture>
+                <source media="(max-width: 479px)" srcset="/images/banner-600w.webp">
+                <source media="(max-width: 799px)" srcset="/images/banner-800w.webp">
+                <source media="(min-width: 800px)" srcset="/images/banner.webp">
+            <img  fetchpriority="high" src="/images/banner.webp" alt="深入浅出 React Hooks">
+        </picture>
+          <img alt="深入浅出 React Hooks" style="visibility: hidden;">
+  <div id="header-outer">
+    <div id="header-title">
+          <span id="logo">
+            <h1 data-aos="slide-up">深入浅出 React Hooks</h1>
+          </span>
+        <h2 id="subtitle-wrap" data-aos="slide-down">
+        </h2>
+    </div>
+  </div>
+</header>
+
+        <div id="content" aria-label="Page content"  class="sidebar-right" >
+          <aside id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-wrapper-container sticky">
+  <div class="sidebar-wrapper">
+    <div class="sidebar-wrap" data-aos="fade-up">
+          <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80%E3%80%81React-Hooks%E5%88%9D%E8%AF%86"><span class="toc-number">1.</span> <span class="toc-text">一、React Hooks初识</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-number">1.1.</span> <span class="toc-text">基本概念</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8Hooks"><span class="toc-number">1.2.</span> <span class="toc-text">常用Hooks</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C%E3%80%81React-Hooks%E8%AF%A6%E8%A7%A3"><span class="toc-number">2.</span> <span class="toc-text">二、React Hooks详解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-useState"><span class="toc-number">2.1.</span> <span class="toc-text">1.useState</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E5%8A%9F%E8%83%BD"><span class="toc-number">2.1.1.</span> <span class="toc-text">1.1.功能</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E8%AF%AD%E6%B3%95%E5%8F%8A%E4%BD%BF%E7%94%A8"><span class="toc-number">2.1.2.</span> <span class="toc-text">1.2.语法及使用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E6%89%B9%E5%A4%84%E7%90%86%E6%9C%BA%E5%88%B6%E4%BB%A5%E5%8F%8A%E7%8A%B6%E6%80%81%E6%9B%B4%E6%96%B0%E5%87%BD%E6%95%B0"><span class="toc-number">2.1.3.</span> <span class="toc-text">1.3.批处理机制以及状态更新函数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-useEffect"><span class="toc-number">2.2.</span> <span class="toc-text">2.useEffect</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-useEffect%E5%A3%B0%E6%98%8EEffect"><span class="toc-number">2.2.1.</span> <span class="toc-text">2.1.useEffect声明Effect</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#useEffect%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6"><span class="toc-number">2.2.1.1.</span> <span class="toc-text">useEffect运行机制</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%AD%E6%B3%95"><span class="toc-number">2.2.2.</span> <span class="toc-text">语法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E4%BE%9D%E8%B5%96%E9%A1%B9%E2%80%94%E2%80%94%E5%93%8D%E5%BA%94%E5%BC%8FEffect%E7%9A%84%E5%93%8D%E5%BA%94%E5%80%BC"><span class="toc-number">2.2.3.</span> <span class="toc-text">2.2.依赖项——响应式Effect的响应值</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E6%B8%85%E9%99%A4%E5%87%BD%E6%95%B0"><span class="toc-number">2.2.4.</span> <span class="toc-text">2.3.清除函数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-useReducer"><span class="toc-number">2.3.</span> <span class="toc-text">3.useReducer</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-reducer"><span class="toc-number">2.3.1.</span> <span class="toc-text">3.1.reducer</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E5%AE%9A%E4%B9%89dispatch%E7%9A%84action"><span class="toc-number">2.3.2.</span> <span class="toc-text">3.2.定义dispatch的action</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E5%AE%9A%E4%B9%89reducer"><span class="toc-number">2.3.3.</span> <span class="toc-text">3.3.定义reducer</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-useReducer%E8%81%94%E7%B3%BB%E4%BD%BF%E7%94%A8"><span class="toc-number">2.3.4.</span> <span class="toc-text">3.4.useReducer联系使用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-useContext"><span class="toc-number">2.4.</span> <span class="toc-text">4.useContext</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#4-1-context"><span class="toc-number">2.4.1.</span> <span class="toc-text">4.1.context</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-2-useContext"><span class="toc-number">2.4.2.</span> <span class="toc-text">4.2.useContext</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-useRef"><span class="toc-number">2.5.</span> <span class="toc-text">5.useRef</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-1-%E4%BD%BF%E7%94%A8"><span class="toc-number">2.5.1.</span> <span class="toc-text">5.1.使用</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-2-Ref%E6%93%8D%E4%BD%9CDOM"><span class="toc-number">2.5.2.</span> <span class="toc-text">5.2.Ref操作DOM</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-3-forwardRef"><span class="toc-number">2.5.3.</span> <span class="toc-text">5.3.forwardRef</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%AF%AD%E6%B3%95-1"><span class="toc-number">2.5.3.1.</span> <span class="toc-text">语法</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%A1%88%E4%BE%8B"><span class="toc-number">2.5.3.2.</span> <span class="toc-text">使用案例</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-4-useImperativeHandle"><span class="toc-number">2.5.4.</span> <span class="toc-text">5.4.useImperativeHandle</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%AF%AD%E6%B3%95-2"><span class="toc-number">2.5.4.1.</span> <span class="toc-text">语法</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%A1%88%E4%BE%8B-1"><span class="toc-number">2.5.4.2.</span> <span class="toc-text">使用案例</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-Memo%E3%80%81useCallBack%E3%80%81useMemo"><span class="toc-number">2.6.</span> <span class="toc-text">6.Memo、useCallBack、useMemo</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E5%AE%9A%E4%B9%89Hook"><span class="toc-number">2.7.</span> <span class="toc-text">7.定义Hook</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A"><span class="toc-number">3.</span> <span class="toc-text">作业</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E4%B8%80%EF%BC%9A%E8%AE%A1%E6%95%B0%E5%99%A8%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91"><span class="toc-number">3.1.</span> <span class="toc-text">作业一：计数器应用开发</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E4%BA%8C%EF%BC%9A%E4%B8%BB%E9%A2%98%E5%88%87%E6%8D%A2%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91"><span class="toc-number">3.2.</span> <span class="toc-text">作业二：主题切换应用开发</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E4%B8%89%EF%BC%9A%E7%AE%80%E6%98%93TodoList"><span class="toc-number">3.3.</span> <span class="toc-text">作业三：简易TodoList</span></a></li></ol></li></ol>
+</div>
+</div>
+          <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">27</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+          <div class="sidebar-btn-wrapper" style="position:static">
+            <div class="sidebar-toc-btn current"></div>
+            <div class="sidebar-common-btn"></div>
+          </div>
+    </div>
+  </div>
+  <div class="sidebar-widget">
+  </div>
+  </div>
+</aside>
+
+          <section id="main" aria-label="Main content"><article id="post-React Hooks" class="h-entry article" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-inner" data-aos="fade-up">
+    <div class="article-meta">
+      <div class="article-date">
+  <span class="article-date-link icon-calendar" data-aos="zoom-in">
+    <time datetime="2024-11-28T16:00:00.000Z" itemprop="datePublished">2024-11-29</time>
+    <time style="display: none;" id="post-update-time">2026-12-08</time>
+  </span>
+</div>
+
+    </div>
+    
+    <div class="hr-line"></div>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+        <h1 id="一、React-Hooks初识"><a href="#一、React-Hooks初识" class="headerlink" title="一、React Hooks初识"></a>一、React Hooks初识</h1><h2 id="基本概念"><a href="#基本概念" class="headerlink" title="基本概念"></a>基本概念</h2><blockquote>
+<p>什么是React Hooks？</p>
+</blockquote>
+<p>Hook即钩子，我们一般称React Hooks为钩子函数，这类函数一般以<code>use</code>，开头，因此我们自定义React Hooks时也使用use开头。</p>
+<blockquote>
+<p>为什么要使用React Hooks？</p>
+</blockquote>
+<p>在Hooks出现之前(React 16.8之前)，React的组件一般通过类组件实现。而我们现在一般都是以函数组件书写一个组件，所以为了让函数组件实现类组件中状态state，属性props，副作用等功能，就用钩子把外部代码”钩”进来。这就是钩子函数的作用。</p>
+<blockquote>
+<p>怎么使用React Hooks？</p>
+</blockquote>
+<p>使用React Hooks一定要牢记两点：</p>
+<ul>
+<li>只能在组件中或者其他自定义Hook函数中调用</li>
+<li>只能在组件的顶层调用，不能嵌套在if、for、其它的函数中</li>
+</ul>
+<h2 id="常用Hooks"><a href="#常用Hooks" class="headerlink" title="常用Hooks"></a>常用Hooks</h2><ol>
+<li><code>useState</code>：用于自定义并管理组件内的state。</li>
+<li><code>useEffect</code>：用于在组件初次渲染后或依赖项改变时执行副作用。</li>
+<li><code>useRef</code>：用于持久化引用一个值或者操作DOM元素。</li>
+<li><code>useContext</code>：用于跨层级传递context。</li>
+<li><code>useReducer</code>：本质上与State一样都是用于自定义并管理组件内的state，但useReducer更加系统模块化。</li>
+<li><code>useCallback</code>：用于缓存一个函数的状态(即引用值)，只有在依赖项改变时才会重新实例化，优化props渲染。</li>
+<li><code>useMemo</code>：用于缓存一个计算值，只有在依赖项改变时才会重新计算。</li>
+</ol>
+<h1 id="二、React-Hooks详解"><a href="#二、React-Hooks详解" class="headerlink" title="二、React Hooks详解"></a>二、React Hooks详解</h1><h2 id="1-useState"><a href="#1-useState" class="headerlink" title="1.useState"></a>1.useState</h2><blockquote>
+<p>state是作为组件的状态记忆的关键，而useState可以自定义state并管理这些状态。</p>
+</blockquote>
+<h3 id="1-1-功能"><a href="#1-1-功能" class="headerlink" title="1.1.功能"></a>1.1.功能</h3><p><code>useState</code>提供了关键的两个功能：</p>
+<ul>
+<li><strong>State 变量</strong> 用于保存渲染间的数据。</li>
+<li><strong>State setter 函数</strong> 更新变量并触发 React 再次渲染组件。</li>
+</ul>
+<h3 id="1-2-语法及使用"><a href="#1-2-语法及使用" class="headerlink" title="1.2.语法及使用"></a>1.2.语法及使用</h3><ul>
+<li>语法</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; useState &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>  </span><br><span class="line">​  </span><br><span class="line">fuction <span class="title class_">App</span> () &#123;  </span><br><span class="line"> <span class="keyword">const</span> [state, setState] = <span class="title function_">useState</span>(initialState);  </span><br><span class="line"> ...  </span><br><span class="line"> <span class="keyword">return</span> ...  </span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>简单使用例子</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; useState &#125; <span class="keyword">from</span><span class="string">&#x27;react&#x27;</span>;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">function</span> <span class="title function_">App</span>(<span class="params"></span>) &#123;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">const</span> [index, setIndex] = <span class="title function_">useState</span>(<span class="number">0</span>);  </span><br><span class="line"><span class="keyword">function</span> <span class="title function_">handleClick</span> (<span class="params"></span>) &#123;  </span><br><span class="line"> <span class="title function_">setIndex</span>(index + <span class="number">1</span>);  </span><br><span class="line"> <span class="variable language_">console</span>.<span class="title function_">log</span>(index);  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">return</span> (  </span><br><span class="line"> <span class="language-xml"><span class="tag">&lt;<span class="name">div</span> <span class="attr">className</span>=<span class="string">&quot;App&quot;</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;<span class="name">button</span> <span class="attr">onClick</span>=<span class="string">&#123;handleClick&#125;</span>&gt;</span>click me<span class="tag">&lt;/<span class="name">button</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;<span class="name">p</span>&gt;</span>You clicked &#123;index&#125; times<span class="tag">&lt;/<span class="name">p</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml"> <span class="tag">&lt;/<span class="name">div</span>&gt;</span></span>  </span><br><span class="line">);  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> <span class="title class_">App</span>;</span><br></pre></td></tr></table></figure>
+<h3 id="1-3-批处理机制以及状态更新函数"><a href="#1-3-批处理机制以及状态更新函数" class="headerlink" title="1.3.批处理机制以及状态更新函数"></a>1.3.批处理机制以及状态更新函数</h3><p>思考一下，以下代码点击按钮后会打印输出什么，屏幕显示什么？</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; useState &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> <span class="keyword">function</span> <span class="title function_">Counter</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> [<span class="built_in">number</span>, setNumber] = <span class="title function_">useState</span>(<span class="number">0</span>);</span><br><span class="line">  <span class="keyword">const</span> <span class="title function_">handleClick</span> = (<span class="params"></span>) =&gt; &#123;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="built_in">number</span>);</span><br><span class="line">    <span class="title function_">setNumber</span>(<span class="built_in">number</span> + <span class="number">1</span>);</span><br><span class="line">    <span class="title function_">setNumber</span>(<span class="built_in">number</span> + <span class="number">1</span>);</span><br><span class="line">    <span class="title function_">setNumber</span>(<span class="built_in">number</span> + <span class="number">1</span>);</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="built_in">number</span>);</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> (</span><br><span class="line">    <span class="language-xml"><span class="tag">&lt;&gt;</span></span></span><br><span class="line"><span class="language-xml">      <span class="tag">&lt;<span class="name">h1</span>&gt;</span>&#123;number&#125;<span class="tag">&lt;/<span class="name">h1</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">      <span class="tag">&lt;<span class="name">button</span> <span class="attr">onClick</span>=<span class="string">&#123;()</span> =&gt;</span> handleClick()&#125;&gt;+3<span class="tag">&lt;/<span class="name">button</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">    <span class="tag">&lt;/&gt;</span></span></span><br><span class="line">  )</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>初学React的你可能会以为打印0 3，点击后屏幕会显示3。</p>
+<p>但实际上打印出来的会是0 0，屏幕会显示1。<br>为什么呢？<br>简单来说，就是每次更新，React会将调度范围内setState集中在一起批量更新，对同一个state只会更新一次。也就是说，React会将上面三个set集中在一起以当前状态的number进行加1，所以是3个0+1，并且两个console都是打印的当前状态的0而非下个状态更新后的1。</p>
+<p>那我们如果想在一次更新中实现+1，+1，+1呢？<br>React提供了状态更新函数帮助我们实现这个功能，具体如下：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">setState</span>(<span class="function"><span class="params">currentState</span> =&gt;</span> &#123;...&#125;)</span><br><span class="line"></span><br><span class="line"><span class="comment">//栗子</span></span><br><span class="line"><span class="keyword">import</span> &#123; useState &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> <span class="keyword">function</span> <span class="title function_">Counter</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> [<span class="built_in">number</span>, setNumber] = <span class="title function_">useState</span>(<span class="number">0</span>);</span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> (</span><br><span class="line">    <span class="language-xml"><span class="tag">&lt;&gt;</span></span></span><br><span class="line"><span class="language-xml">      <span class="tag">&lt;<span class="name">h1</span>&gt;</span>&#123;number&#125;<span class="tag">&lt;/<span class="name">h1</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">      <span class="tag">&lt;<span class="name">button</span> <span class="attr">onClick</span>=<span class="string">&#123;()</span> =&gt;</span> &#123;</span></span><br><span class="line"><span class="language-xml">        setNumber(n =&gt; n + 1);</span></span><br><span class="line"><span class="language-xml">      	setNumber(n =&gt; n + 1);</span></span><br><span class="line"><span class="language-xml">      	setNumber(n =&gt; n + 1);</span></span><br><span class="line"><span class="language-xml">      &#125;&#125;&gt;增加数字<span class="tag">&lt;/<span class="name">button</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">    <span class="tag">&lt;/&gt;</span></span></span><br><span class="line">  )</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>与之前不同的就是下一个n是基于上一个n+1，而n的初始值为当前状态的number，所以最后会加3次1，增加为3.</p>
+<h2 id="2-useEffect"><a href="#2-useEffect" class="headerlink" title="2.useEffect"></a>2.useEffect</h2><blockquote>
+<p>在React中<code>Effect</code> 的专有定义——<strong>由渲染引起的副作用</strong>。</p>
+</blockquote>
+<h3 id="2-1-useEffect声明Effect"><a href="#2-1-useEffect声明Effect" class="headerlink" title="2.1.useEffect声明Effect"></a>2.1.useEffect声明Effect</h3><blockquote>
+<p><code>useEffect</code> 是一个 React Hook，它允许你 <code>将组件与外部系统同步</code>。</p>
+</blockquote>
+<h4 id="useEffect运行机制"><a href="#useEffect运行机制" class="headerlink" title="useEffect运行机制"></a>useEffect运行机制</h4><ol>
+<li><code>useEffect</code> 允许你在组件渲染后执行代码，这些代码可以是任何副作用操作，比如数据获取、订阅外部数据源、与浏览器API交互等。</li>
+<li><code>useEffect</code> 可以接受一个依赖项数组作为第二个参数。当依赖项数组中的任何值发生变化时，<code>useEffect</code> 内的代码会重新执行。</li>
+<li><code>useEffect</code> 在组件挂载后执行，并且在每次更新后重新执行（如果依赖项发生变化）。在组件卸载时，<code>useEffect</code> 返回一个<strong>清理函数</strong>，用于执行必要的清理操作。</li>
+<li><code>useEffect</code> 支持异步操作，这意味着你可以在 <code>useEffect</code> 内部使用 <code>async/await</code> 或 Promise 来处理异步数据获取或与外部系统的交互。</li>
+</ol>
+<h3 id="语法"><a href="#语法" class="headerlink" title="语法"></a>语法</h3><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; useEffect &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>  </span><br><span class="line">​  </span><br><span class="line"><span class="title function_">useEffect</span>(setup, dependencies?)  </span><br><span class="line">​  </span><br><span class="line"><span class="comment">//栗子  </span></span><br><span class="line"><span class="keyword">import</span> &#123; useEffect &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;  </span><br><span class="line"><span class="keyword">import</span> &#123; createConnection &#125; <span class="keyword">from</span> <span class="string">&#x27;./chat.js&#x27;</span>;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">function</span> <span class="title function_">ChatRoom</span>(<span class="params">&#123; roomId &#125;</span>) &#123;  </span><br><span class="line"> <span class="keyword">const</span> [serverUrl, setServerUrl] = <span class="title function_">useState</span>(<span class="string">&#x27;https://localhost:1234&#x27;</span>);  </span><br><span class="line">​  </span><br><span class="line"> <span class="title function_">useEffect</span>(<span class="function">() =&gt;</span> &#123;  </span><br><span class="line">   <span class="keyword">const</span> connection = <span class="title function_">createConnection</span>(serverUrl, roomId);  </span><br><span class="line">   connection.<span class="title function_">connect</span>();  </span><br><span class="line">   <span class="keyword">return</span> <span class="function">() =&gt;</span> &#123;  </span><br><span class="line">     connection.<span class="title function_">disconnect</span>();  </span><br><span class="line">   &#125;;  </span><br><span class="line">  &#125;, [serverUrl, roomId]);  </span><br><span class="line"> <span class="comment">// ...  </span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-依赖项——响应式Effect的响应值"><a href="#2-2-依赖项——响应式Effect的响应值" class="headerlink" title="2.2.依赖项——响应式Effect的响应值"></a>2.2.依赖项——响应式Effect的响应值</h3><blockquote>
+<p>React正常组件的生命周期是挂载、更新和卸载，但useEffect的生命周期更像是<strong>伴随着响应值同步，更新同步（断开同步，同步），断开同步。</strong></p>
+<p>依赖项通常就会列出响应值，<strong>响应值具体为会随着渲染而产生变化的值</strong>，比如state、props等等。</p>
+</blockquote>
+<p><strong>注意：</strong></p>
+<ol>
+<li>空依赖<code>[]</code>表示useEffect在组件渲染后只会执行一次。</li>
+<li>如果useEffect的set函数里存在响应值，而依赖项没有响应值，是会报错的。</li>
+</ol>
+<h3 id="2-3-清除函数"><a href="#2-3-清除函数" class="headerlink" title="2.3.清除函数"></a>2.3.清除函数</h3><blockquote>
+<p>set函数会选择性地返回一个清除函数，用于在<strong>组件卸载时和重新渲染</strong>后使用。每次使用的时候<strong>都是用的旧值</strong>。</p>
+</blockquote>
+<p>一般我们定义一个计时器就会用的useEffect以及清除函数。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="title class_">React</span>, &#123; useState, useEffect &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">Timer</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="comment">// 定义一个状态变量来存储计时器的值</span></span><br><span class="line">  <span class="keyword">const</span> [count, setCount] = <span class="title function_">useState</span>(<span class="number">0</span>);</span><br><span class="line"></span><br><span class="line">  <span class="title function_">useEffect</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">    <span class="comment">// 创建一个定时器，每秒更新一次计时器的值</span></span><br><span class="line">    <span class="keyword">const</span> timerId = <span class="built_in">setInterval</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">      <span class="title function_">setCount</span>(<span class="function">(<span class="params">prevCount</span>) =&gt;</span> prevCount + <span class="number">1</span>);</span><br><span class="line">    &#125;, <span class="number">1000</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 返回一个清除函数，当组件卸载或依赖项变化时执行</span></span><br><span class="line">    <span class="keyword">return</span> <span class="function">() =&gt;</span> &#123;</span><br><span class="line">      <span class="built_in">clearInterval</span>(timerId); <span class="comment">// 清除定时器</span></span><br><span class="line">    &#125;;</span><br><span class="line">  &#125;, []); <span class="comment">// 空依赖数组表示这个effect只会在组件挂载和卸载时执行</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> (</span><br><span class="line">    <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">      <span class="tag">&lt;<span class="name">h1</span>&gt;</span>Timer: &#123;count&#125;<span class="tag">&lt;/<span class="name">h1</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">    <span class="tag">&lt;/<span class="name">div</span>&gt;</span></span></span><br><span class="line">  );</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> <span class="title class_">Timer</span>;</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-useReducer"><a href="#3-useReducer" class="headerlink" title="3.useReducer"></a>3.useReducer</h2><blockquote>
+<p>当对State的更新操作总是建立在同一个State上的时候，并且操作方式比较多样的话，可以考虑使用reducer模块化管理。</p>
+</blockquote>
+<h3 id="3-1-reducer"><a href="#3-1-reducer" class="headerlink" title="3.1.reducer"></a>3.1.reducer</h3><blockquote>
+<p>reducer这个概念其实是从数组的<code>.reduce()</code>方法延伸过来的。</p>
+</blockquote>
+<p>先看官方的一个例子</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; useState &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;  </span><br><span class="line"><span class="keyword">import</span> <span class="title class_">AddTask</span> <span class="keyword">from</span> <span class="string">&#x27;./AddTask.js&#x27;</span>;  </span><br><span class="line"><span class="keyword">import</span> <span class="title class_">TaskList</span> <span class="keyword">from</span> <span class="string">&#x27;./TaskList.js&#x27;</span>;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> <span class="keyword">function</span> <span class="title function_">TaskApp</span>(<span class="params"></span>) &#123;  </span><br><span class="line"> <span class="keyword">const</span> [tasks, setTasks] = <span class="title function_">useState</span>(initialTasks);  </span><br><span class="line">​  </span><br><span class="line"> <span class="keyword">function</span> <span class="title function_">handleAddTask</span>(<span class="params">text</span>) &#123;  </span><br><span class="line">   <span class="title function_">setTasks</span>([  </span><br><span class="line">     ...tasks,  </span><br><span class="line">     &#123;  </span><br><span class="line">       <span class="attr">id</span>: nextId++,  </span><br><span class="line">       <span class="attr">text</span>: text,  </span><br><span class="line">       <span class="attr">done</span>: <span class="literal">false</span>,  </span><br><span class="line">     &#125;,  </span><br><span class="line">   ]);  </span><br><span class="line">  &#125;  </span><br><span class="line">​  </span><br><span class="line"> <span class="keyword">function</span> <span class="title function_">handleChangeTask</span>(<span class="params">task</span>) &#123;  </span><br><span class="line">   <span class="title function_">setTasks</span>(  </span><br><span class="line">     tasks.<span class="title function_">map</span>(<span class="function">(<span class="params">t</span>) =&gt;</span> &#123;  </span><br><span class="line">       <span class="keyword">if</span> (t.<span class="property">id</span> === task.<span class="property">id</span>) &#123;  </span><br><span class="line">         <span class="keyword">return</span> task;  </span><br><span class="line">       &#125; <span class="keyword">else</span> &#123;  </span><br><span class="line">         <span class="keyword">return</span> t;  </span><br><span class="line">       &#125;  </span><br><span class="line">     &#125;)  </span><br><span class="line">   );  </span><br><span class="line">  &#125;  </span><br><span class="line">​  </span><br><span class="line"> <span class="keyword">function</span> <span class="title function_">handleDeleteTask</span>(<span class="params">taskId</span>) &#123;  </span><br><span class="line">   <span class="title function_">setTasks</span>(tasks.<span class="title function_">filter</span>(<span class="function">(<span class="params">t</span>) =&gt;</span> t.<span class="property">id</span> !== taskId));  </span><br><span class="line">  &#125;  </span><br><span class="line">​  </span><br><span class="line"> <span class="keyword">return</span> (  </span><br><span class="line">   <span class="language-xml"><span class="tag">&lt;&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">h1</span>&gt;</span>布拉格的行程安排<span class="tag">&lt;/<span class="name">h1</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">AddTask</span> <span class="attr">onAddTask</span>=<span class="string">&#123;handleAddTask&#125;</span> /&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">TaskList</span>  </span></span></span><br><span class="line"><span class="tag"><span class="language-xml">       <span class="attr">tasks</span>=<span class="string">&#123;tasks&#125;</span>  </span></span></span><br><span class="line"><span class="tag"><span class="language-xml">       <span class="attr">onChangeTask</span>=<span class="string">&#123;handleChangeTask&#125;</span>  </span></span></span><br><span class="line"><span class="tag"><span class="language-xml">       <span class="attr">onDeleteTask</span>=<span class="string">&#123;handleDeleteTask&#125;</span>  </span></span></span><br><span class="line"><span class="tag"><span class="language-xml">     /&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;/&gt;</span></span>  </span><br><span class="line">  );  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">let</span> nextId = <span class="number">3</span>;  </span><br><span class="line"><span class="keyword">const</span> initialTasks = [  </span><br><span class="line">  &#123;<span class="attr">id</span>: <span class="number">0</span>, <span class="attr">text</span>: <span class="string">&#x27;参观卡夫卡博物馆&#x27;</span>, <span class="attr">done</span>: <span class="literal">true</span>&#125;,  </span><br><span class="line">  &#123;<span class="attr">id</span>: <span class="number">1</span>, <span class="attr">text</span>: <span class="string">&#x27;看木偶戏&#x27;</span>, <span class="attr">done</span>: <span class="literal">false</span>&#125;,  </span><br><span class="line">  &#123;<span class="attr">id</span>: <span class="number">2</span>, <span class="attr">text</span>: <span class="string">&#x27;打卡列侬墙&#x27;</span>, <span class="attr">done</span>: <span class="literal">false</span>&#125;,  </span><br><span class="line">];  </span><br><span class="line">​</span><br></pre></td></tr></table></figure>
+<p>可以看到上述都是围绕一个tasks状态进行操作，分为了添加task，改变task和删除task。下面开始阐述如何书写reducer。</p>
+<h3 id="3-2-定义dispatch的action"><a href="#3-2-定义dispatch的action" class="headerlink" title="3.2.定义dispatch的action"></a>3.2.定义dispatch的action</h3><blockquote>
+<p>将所有的逻辑操作各定义为一个action对象，传入一个dispatch函数中。</p>
+</blockquote>
+<p>上述一共三个操作，所以三个action对象。</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">handleAddTask</span>(<span class="params">text</span>) &#123;  </span><br><span class="line"> <span class="title function_">dispatch</span>(&#123;  </span><br><span class="line">   <span class="attr">type</span>: <span class="string">&#x27;added&#x27;</span>,  </span><br><span class="line">   <span class="attr">id</span>: nextId++,  </span><br><span class="line">   <span class="attr">text</span>: text,  </span><br><span class="line">  &#125;);  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">function</span> <span class="title function_">handleChangeTask</span>(<span class="params">task</span>) &#123;  </span><br><span class="line"> <span class="title function_">dispatch</span>(&#123;  </span><br><span class="line">   <span class="attr">type</span>: <span class="string">&#x27;changed&#x27;</span>,  </span><br><span class="line">   <span class="attr">task</span>: task,  </span><br><span class="line">  &#125;);  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">function</span> <span class="title function_">handleDeleteTask</span>(<span class="params">taskId</span>) &#123;  </span><br><span class="line"> <span class="title function_">dispatch</span>(&#123;  </span><br><span class="line">   <span class="attr">type</span>: <span class="string">&#x27;deleted&#x27;</span>,  </span><br><span class="line">   <span class="attr">id</span>: taskId,  </span><br><span class="line">  &#125;);  </span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<p><strong>注意</strong>：<code>action对象</code>的<code>type</code>属性是必须的，它制定了该action是做什么操作的，其他的由这个操作需要用到什么决定。</p>
+<h3 id="3-3-定义reducer"><a href="#3-3-定义reducer" class="headerlink" title="3.3.定义reducer"></a>3.3.定义reducer</h3><blockquote>
+<p>reducer函数接受两个参数，<code>当前状态和要对状态做的action</code>。</p>
+</blockquote>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">tasksReducer</span>(<span class="params">tasks, action</span>) &#123;  </span><br><span class="line"> <span class="keyword">if</span> (action.<span class="property">type</span> === <span class="string">&#x27;added&#x27;</span>) &#123;  </span><br><span class="line">   <span class="keyword">return</span> [  </span><br><span class="line">     ...tasks,  </span><br><span class="line">     &#123;  </span><br><span class="line">       <span class="attr">id</span>: action.<span class="property">id</span>,  </span><br><span class="line">       <span class="attr">text</span>: action.<span class="property">text</span>,  </span><br><span class="line">       <span class="attr">done</span>: <span class="literal">false</span>,  </span><br><span class="line">     &#125;,  </span><br><span class="line">   ];  </span><br><span class="line">  &#125; <span class="keyword">else</span> <span class="keyword">if</span> (action.<span class="property">type</span> === <span class="string">&#x27;changed&#x27;</span>) &#123;  </span><br><span class="line">   <span class="keyword">return</span> tasks.<span class="title function_">map</span>(<span class="function">(<span class="params">t</span>) =&gt;</span> &#123;  </span><br><span class="line">     <span class="keyword">if</span> (t.<span class="property">id</span> === action.<span class="property">task</span>.<span class="property">id</span>) &#123;  </span><br><span class="line">       <span class="keyword">return</span> action.<span class="property">task</span>;  </span><br><span class="line">     &#125; <span class="keyword">else</span> &#123;  </span><br><span class="line">       <span class="keyword">return</span> t;  </span><br><span class="line">     &#125;  </span><br><span class="line">   &#125;);  </span><br><span class="line">  &#125; <span class="keyword">else</span> <span class="keyword">if</span> (action.<span class="property">type</span> === <span class="string">&#x27;deleted&#x27;</span>) &#123;  </span><br><span class="line">   <span class="keyword">return</span> tasks.<span class="title function_">filter</span>(<span class="function">(<span class="params">t</span>) =&gt;</span> t.<span class="property">id</span> !== action.<span class="property">id</span>);  </span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;  </span><br><span class="line">   <span class="keyword">throw</span> <span class="title class_">Error</span>(<span class="string">&#x27;未知 action: &#x27;</span> + action.<span class="property">type</span>);  </span><br><span class="line">  &#125;  </span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<p>以上是使用if…else if… else写的，其实结构并不特别清晰，一般用switch写比较好</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">tasksReducer</span>(<span class="params">tasks, action</span>) &#123;  </span><br><span class="line"> <span class="keyword">switch</span> (action.<span class="property">type</span>) &#123;  </span><br><span class="line">   <span class="keyword">case</span> <span class="string">&#x27;added&#x27;</span>: &#123;  </span><br><span class="line">     <span class="keyword">return</span> [  </span><br><span class="line">       ...tasks,  </span><br><span class="line">       &#123;  </span><br><span class="line">         <span class="attr">id</span>: action.<span class="property">id</span>,  </span><br><span class="line">         <span class="attr">text</span>: action.<span class="property">text</span>,  </span><br><span class="line">         <span class="attr">done</span>: <span class="literal">false</span>,  </span><br><span class="line">       &#125;,  </span><br><span class="line">     ];  </span><br><span class="line">   &#125;  </span><br><span class="line">   <span class="keyword">case</span> <span class="string">&#x27;changed&#x27;</span>: &#123;  </span><br><span class="line">     <span class="keyword">return</span> tasks.<span class="title function_">map</span>(<span class="function">(<span class="params">t</span>) =&gt;</span> &#123;  </span><br><span class="line">       <span class="keyword">if</span> (t.<span class="property">id</span> === action.<span class="property">task</span>.<span class="property">id</span>) &#123;  </span><br><span class="line">         <span class="keyword">return</span> action.<span class="property">task</span>;  </span><br><span class="line">       &#125; <span class="keyword">else</span> &#123;  </span><br><span class="line">         <span class="keyword">return</span> t;  </span><br><span class="line">       &#125;  </span><br><span class="line">     &#125;);  </span><br><span class="line">   &#125;  </span><br><span class="line">   <span class="keyword">case</span> <span class="string">&#x27;deleted&#x27;</span>: &#123;  </span><br><span class="line">     <span class="keyword">return</span> tasks.<span class="title function_">filter</span>(<span class="function">(<span class="params">t</span>) =&gt;</span> t.<span class="property">id</span> !== action.<span class="property">id</span>);  </span><br><span class="line">   &#125;  </span><br><span class="line">   <span class="attr">default</span>: &#123;  </span><br><span class="line">     <span class="keyword">throw</span> <span class="title class_">Error</span>(<span class="string">&#x27;未知 action: &#x27;</span> + action.<span class="property">type</span>);  </span><br><span class="line">   &#125;  </span><br><span class="line">  &#125;  </span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<h3 id="3-4-useReducer联系使用"><a href="#3-4-useReducer联系使用" class="headerlink" title="3.4.useReducer联系使用"></a>3.4.useReducer联系使用</h3><blockquote>
+<p>当定义了action和reducer后，通过<code>useReducer</code>联系并使用。</p>
+</blockquote>
+<p>语法</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; useRudecer &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">function</span> <span class="title function_">App</span> (<span class="params"></span>) &#123;  </span><br><span class="line">   <span class="keyword">const</span> [ tasks, dispatch ] = <span class="title function_">useReducer</span>(taskReducer, initialTasks);  </span><br><span class="line">   ...  </span><br><span class="line">   <span class="keyword">return</span> ...  </span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>选择<br>useState和useReducer干的事本质上是一样的，怎么用看个人喜好。不过模块化编程用useReducer较好，代码逻辑更清晰，而且useReducer也可以用Redux进一步模块化。</p>
+<h2 id="4-useContext"><a href="#4-useContext" class="headerlink" title="4.useContext"></a>4.useContext</h2><blockquote>
+<p>寻常通过props传递，只能通过父传子一级一级传下去，当级数过多就会很难调试，但<code>context(上下文)</code>可以解决这个问题。</p>
+<p>React规定： <strong>Context</strong> 允许父组件向其下层无论多深的任何组件提供信息，而无需通过 props 显式传递。</p>
+</blockquote>
+<h4 id="4-1-context"><a href="#4-1-context" class="headerlink" title="4.1.context"></a>4.1.context</h4><blockquote>
+<p>Context 让父组件可以为它下面的<strong>整个组件树</strong>提供数据。</p>
+</blockquote>
+<p><strong>创建：</strong></p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; createContext &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">const</span> <span class="title class_">MsgContext</span> = <span class="title function_">createContext</span>([text]); </span><br></pre></td></tr></table></figure>
+<p><strong>绑定</strong></p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">App</span> (<span class="params"></span>) &#123;  </span><br><span class="line"> <span class="keyword">const</span> msg = <span class="string">&#x27;this is app msg&#x27;</span>  </span><br><span class="line"> <span class="keyword">return</span> (  </span><br><span class="line">   <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     &#123;/* 通过Provider组件提供数据，这里是成对标签写法 */&#125;  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">MsgContext.Provider</span> <span class="attr">value</span>=<span class="string">&#123;msg&#125;</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">       this is App  </span></span><br><span class="line"><span class="language-xml">       <span class="tag">&lt;<span class="name">A</span> /&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;/<span class="name">MsgContext.Provider</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;/<span class="name">div</span>&gt;</span></span>  </span><br><span class="line">  )  </span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h4 id="4-2-useContext"><a href="#4-2-useContext" class="headerlink" title="4.2.useContext"></a>4.2.useContext</h4><blockquote>
+<p>子组件通过useContext从传递的文本中读取数据。</p>
+</blockquote>
+<p><strong>整体例子</strong></p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// App -&gt; A -&gt; B  </span></span><br><span class="line">​  </span><br><span class="line"><span class="comment">//导入createContext和useContext  </span></span><br><span class="line"><span class="keyword">import</span> &#123; createContext, useContext &#125; <span class="keyword">from</span> <span class="string">&quot;react&quot;</span>  </span><br><span class="line">​  </span><br><span class="line"><span class="comment">// 1. createContext方法创建一个上下文对象  </span></span><br><span class="line"><span class="keyword">const</span> <span class="title class_">MsgContext</span> = <span class="title function_">createContext</span>()  </span><br><span class="line">​  </span><br><span class="line"><span class="comment">//中间组件  </span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">A</span> (<span class="params">&#123;&#125;</span>) &#123;  </span><br><span class="line"> <span class="keyword">return</span> (  </span><br><span class="line">   <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     this is A component  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">B</span> /&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;/<span class="name">div</span>&gt;</span></span>  </span><br><span class="line">  )  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="comment">//底层组件  </span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">B</span> (<span class="params"></span>) &#123;  </span><br><span class="line"> <span class="comment">// 3. 在底层组件 通过useContext钩子函数使用数据  </span></span><br><span class="line"> <span class="keyword">const</span> msg = <span class="title function_">useContext</span>(<span class="title class_">MsgContext</span>)  </span><br><span class="line"> <span class="keyword">return</span> (  </span><br><span class="line">   <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     this is B compnent,&#123;msg&#125;  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;/<span class="name">div</span>&gt;</span></span>  </span><br><span class="line">  )  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="comment">//顶层组件  </span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">App</span> (<span class="params"></span>) &#123;  </span><br><span class="line"> <span class="keyword">const</span> msg = <span class="string">&#x27;this is app msg&#x27;</span>  </span><br><span class="line"> <span class="keyword">return</span> (  </span><br><span class="line">   <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     &#123;/* 2. 在顶层组件 通过Provider组件提供数据，这里是成对标签写法 */&#125;  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">MsgContext.Provider</span> <span class="attr">value</span>=<span class="string">&#123;msg&#125;</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">       this is App  </span></span><br><span class="line"><span class="language-xml">       <span class="tag">&lt;<span class="name">A</span> &#123;&#125;/&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;/<span class="name">MsgContext.Provider</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;/<span class="name">div</span>&gt;</span></span>  </span><br><span class="line">  )  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> <span class="title class_">App</span></span><br></pre></td></tr></table></figure>
+<h2 id="5-useRef"><a href="#5-useRef" class="headerlink" title="5.useRef"></a>5.useRef</h2><blockquote>
+<p>当你希望组件“记住”某些信息，但又不想让这些信息 <strong>触发新的渲染</strong>时，你可以使用 <code>ref</code> 。<br><code>ref</code>可以存储 timeout ID、DOM 元素和其他不影响组件渲染输出的对象。<br>与 state 一样，React 会在每次重新渲染之间保留 ref。但是，设置 state 会重新渲染组件，更改 ref 不会。</p>
+</blockquote>
+<blockquote>
+<p>通常通过从 React 导入 <code>useRef</code> Hook 来为组件添加一个 ref。</p>
+</blockquote>
+<h4 id="5-1-使用"><a href="#5-1-使用" class="headerlink" title="5.1.使用"></a>5.1.使用</h4><p>在你的组件内，调用 <code>useRef</code> Hook 并传入你想要引用的初始值作为唯一参数</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; useRef &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">function</span> <span class="title function_">App</span>(<span class="params"></span>) &#123;  </span><br><span class="line">   <span class="keyword">const</span> ref = <span class="title function_">useRef</span>(<span class="number">0</span>);  </span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>比如上述代码就传入了0作为初始引用。 </p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&#123;  </span><br><span class="line">   <span class="attr">current</span>: <span class="number">0</span>  </span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>可以看见useRef<strong>返回的是一个对象</strong>，对象的<strong>current属性</strong>存储了当前ref的引用值。</p>
+<p>你可以用 <code>ref.current</code> 属性访问该 ref 的当前值。这个值是有意被设置为可变的，意味着你既可以读取它也可以写入它。具体还有些其他东西。<br>![](&#x2F;images&#x2F;React Hooks&#x2F;Pasted-image-20250630185407.png)</p>
+<h4 id="5-2-Ref操作DOM"><a href="#5-2-Ref操作DOM" class="headerlink" title="5.2.Ref操作DOM"></a>5.2.Ref操作DOM</h4><p><strong>步骤</strong>：</p>
+<ol>
+<li>组件绑定ref属性，将创建的ref对象传入实现绑定</li>
+<li>使用ref的current属性进行操作。</li>
+</ol>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">App</span>(<span class="params"></span>)&#123;  </span><br><span class="line"><span class="comment">//利用useRef生成ref对象  </span></span><br><span class="line"><span class="keyword">const</span> inputRef = <span class="title function_">useRef</span>(<span class="literal">null</span>)  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">const</span> <span class="title function_">onChange</span> = (<span class="params"></span>)=&gt;&#123;  </span><br><span class="line">   <span class="comment">//inputRef.current获取对象  </span></span><br><span class="line"> <span class="variable language_">console</span>.<span class="title function_">log</span>(inputRef.<span class="property">current</span>.<span class="property">value</span>)  </span><br><span class="line">&#125;  </span><br><span class="line"> </span><br><span class="line"><span class="keyword">return</span> (  </span><br><span class="line">  <span class="comment">//绑定  </span></span><br><span class="line"> <span class="language-xml"><span class="tag">&lt;<span class="name">input</span> <span class="attr">type</span>=<span class="string">&quot;text&quot;</span> <span class="attr">ref</span>=<span class="string">&#123;inputRef&#125;</span> <span class="attr">onChange</span>=<span class="string">&#123;onChange&#125;/</span>&gt;</span></span>  </span><br><span class="line">)  </span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>![](&#x2F;images&#x2F;React Hooks&#x2F;Pasted-image-20250630185423.png)<br>不过目前只能操作自己的当前组件的DOM元素，<strong>其他组件甚至自己的子组件中的DOM元素都无法获取引用</strong>。</p>
+<h4 id="5-3-forwardRef"><a href="#5-3-forwardRef" class="headerlink" title="5.3.forwardRef"></a>5.3.forwardRef</h4><blockquote>
+<p><code>forwardRef</code> 允许组件使用<code>ref</code>将 DOM 节点暴露给父组件。</p>
+</blockquote>
+<h5 id="语法-1"><a href="#语法-1" class="headerlink" title="语法"></a>语法</h5><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; forwardRef &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;  </span><br><span class="line"><span class="keyword">const</span> <span class="title class_">SomeComponent</span> = <span class="title function_">forwardRef</span>(render函数)  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">const</span> <span class="title class_">MyInput</span> = <span class="title function_">forwardRef</span>(<span class="keyword">function</span> <span class="title function_">MyInput</span>(<span class="params">props, ref</span>) &#123;  </span><br><span class="line"><span class="comment">// ...  </span></span><br><span class="line">&#125;);  </span><br><span class="line">​  </span><br><span class="line"><span class="comment">//栗子  </span></span><br><span class="line"><span class="keyword">const</span> <span class="title class_">MyInput</span> = <span class="title function_">forwardRef</span>(<span class="keyword">function</span> <span class="title function_">MyInput</span>(<span class="params">props, ref</span>) &#123;  </span><br><span class="line"><span class="keyword">return</span> (  </span><br><span class="line"> <span class="language-xml"><span class="tag">&lt;<span class="name">label</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   &#123;props.label&#125;  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;<span class="name">input</span> <span class="attr">ref</span>=<span class="string">&#123;ref&#125;</span> /&gt;</span>  </span></span><br><span class="line"><span class="language-xml"> <span class="tag">&lt;/<span class="name">label</span>&gt;</span></span>  </span><br><span class="line">);  </span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+<h5 id="使用案例"><a href="#使用案例" class="headerlink" title="使用案例"></a>使用案例</h5><p>给要暴露的DOM绑上父组件传来的ref</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; forwardRef &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">const</span> <span class="title class_">MyInput</span> = <span class="title function_">forwardRef</span>(<span class="keyword">function</span> <span class="title function_">MyInput</span>(<span class="params">props, ref</span>) &#123;  </span><br><span class="line"> <span class="keyword">const</span> &#123; label, ...otherProps &#125; = props;  </span><br><span class="line"> <span class="keyword">return</span> (  </span><br><span class="line">   <span class="language-xml"><span class="tag">&lt;<span class="name">label</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     &#123;label&#125;  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">input</span> &#123;<span class="attr">...otherProps</span>&#125; <span class="attr">ref</span>=<span class="string">&#123;ref&#125;</span> /&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;/<span class="name">label</span>&gt;</span></span>  </span><br><span class="line">  );  </span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+<p>然后就可以在父组件使用了</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">Form</span>(<span class="params"></span>) &#123;  </span><br><span class="line"><span class="keyword">const</span> ref = <span class="title function_">useRef</span>(<span class="literal">null</span>);  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">function</span> <span class="title function_">handleClick</span>(<span class="params"></span>) &#123;  </span><br><span class="line"> ref.<span class="property">current</span>.<span class="title function_">focus</span>();  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">return</span> (  </span><br><span class="line"> <span class="language-xml"><span class="tag">&lt;<span class="name">form</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;<span class="name">MyInput</span> <span class="attr">label</span>=<span class="string">&quot;Enter your name:&quot;</span> <span class="attr">ref</span>=<span class="string">&#123;ref&#125;</span> /&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;<span class="name">button</span> <span class="attr">type</span>=<span class="string">&quot;button&quot;</span> <span class="attr">onClick</span>=<span class="string">&#123;handleClick&#125;</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">	 编辑  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;/<span class="name">button</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml"> <span class="tag">&lt;/<span class="name">form</span>&gt;</span></span>  </span><br><span class="line">);  </span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<ul>
+<li><code>ref</code>：父组件传递的 <code>ref</code> 属性。<code>ref</code> 可以是一个对象或函数。如果父组件没有传递一个 ref，那么它将会是 <code>null</code>。你应该将接收到的 <code>ref</code> 转发给另一个组件，或者将其传递给 <code>useImperativeHandle</code>。</li>
+</ul>
+<h4 id="5-4-useImperativeHandle"><a href="#5-4-useImperativeHandle" class="headerlink" title="5.4.useImperativeHandle"></a>5.4.useImperativeHandle</h4><blockquote>
+<p><code>useImperativeHandle</code> 是 React 中的一个 Hook，它能让你自定义由 ref 暴露出来的句柄。</p>
+<p>一般是和<code>forwardRef</code>一起用的。</p>
+</blockquote>
+<h5 id="语法-2"><a href="#语法-2" class="headerlink" title="语法"></a>语法</h5><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; useImperativeHandle &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>  </span><br><span class="line">​  </span><br><span class="line"><span class="title function_">useImperativeHandle</span>(ref, createHandle, dependencies?)  </span><br><span class="line">				   </span><br><span class="line"><span class="comment">//栗子  </span></span><br><span class="line"><span class="keyword">const</span> <span class="title class_">MyInput</span> = <span class="title function_">forwardRef</span>(<span class="keyword">function</span> <span class="title function_">MyInput</span>(<span class="params">props, ref</span>) &#123;  </span><br><span class="line"><span class="title function_">useImperativeHandle</span>(ref, <span class="function">() =&gt;</span> &#123;  </span><br><span class="line"> <span class="keyword">return</span> &#123;  </span><br><span class="line">   <span class="comment">// ... 你的方法 ...  </span></span><br><span class="line"> &#125;;  </span><br><span class="line">&#125;, []);  </span><br><span class="line"><span class="comment">// ...</span></span><br></pre></td></tr></table></figure>
+<p>使用 <code>useImperativeHandle</code> 来暴露一个句柄，它只返回你想要父组件去调用的方法</p>
+<h5 id="使用案例-1"><a href="#使用案例-1" class="headerlink" title="使用案例"></a>使用案例</h5><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">//子  </span></span><br><span class="line"><span class="keyword">import</span> &#123; forwardRef, useRef, useImperativeHandle &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">const</span> <span class="title class_">MyInput</span> = <span class="title function_">forwardRef</span>(<span class="keyword">function</span> <span class="title function_">MyInput</span>(<span class="params">props, ref</span>) &#123;  </span><br><span class="line"> <span class="keyword">const</span> inputRef = <span class="title function_">useRef</span>(<span class="literal">null</span>);  </span><br><span class="line">​  </span><br><span class="line"> <span class="title function_">useImperativeHandle</span>(ref, <span class="function">() =&gt;</span> &#123;  </span><br><span class="line">   <span class="keyword">return</span> &#123;  </span><br><span class="line">     <span class="title function_">focus</span>(<span class="params"></span>) &#123;  </span><br><span class="line">       inputRef.<span class="property">current</span>.<span class="title function_">focus</span>();  </span><br><span class="line">     &#125;,  </span><br><span class="line">     <span class="title function_">scrollIntoView</span>(<span class="params"></span>) &#123;  </span><br><span class="line">       inputRef.<span class="property">current</span>.<span class="title function_">scrollIntoView</span>();  </span><br><span class="line">     &#125;,  </span><br><span class="line">   &#125;;  </span><br><span class="line">  &#125;, []);  </span><br><span class="line">​  </span><br><span class="line"> <span class="keyword">return</span> <span class="language-xml"><span class="tag">&lt;<span class="name">input</span> &#123;<span class="attr">...props</span>&#125; <span class="attr">ref</span>=<span class="string">&#123;inputRef&#125;</span> /&gt;</span></span>;  </span><br><span class="line">&#125;);  </span><br><span class="line">​  </span><br><span class="line">​  </span><br><span class="line"><span class="comment">//父  </span></span><br><span class="line"><span class="keyword">import</span> &#123; useRef &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;  </span><br><span class="line"><span class="keyword">import</span> <span class="title class_">MyInput</span> <span class="keyword">from</span> <span class="string">&#x27;./MyInput.js&#x27;</span>;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> <span class="keyword">function</span> <span class="title function_">Form</span>(<span class="params"></span>) &#123;  </span><br><span class="line"> <span class="keyword">const</span> ref = <span class="title function_">useRef</span>(<span class="literal">null</span>);  </span><br><span class="line">​  </span><br><span class="line"> <span class="keyword">function</span> <span class="title function_">handleClick</span>(<span class="params"></span>) &#123;  </span><br><span class="line">   ref.<span class="property">current</span>.<span class="title function_">focus</span>();  </span><br><span class="line">   <span class="comment">// 下方代码不起作用，因为 DOM 节点并未被暴露出来：  </span></span><br><span class="line">   <span class="comment">// ref.current.style.opacity = 0.5;  </span></span><br><span class="line">  &#125;  </span><br><span class="line">​  </span><br><span class="line"> <span class="keyword">return</span> (  </span><br><span class="line">   <span class="language-xml"><span class="tag">&lt;<span class="name">form</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">MyInput</span> <span class="attr">placeholder</span>=<span class="string">&quot;Enter your name&quot;</span> <span class="attr">ref</span>=<span class="string">&#123;ref&#125;</span> /&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">button</span> <span class="attr">type</span>=<span class="string">&quot;button&quot;</span> <span class="attr">onClick</span>=<span class="string">&#123;handleClick&#125;</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">       Edit  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;/<span class="name">button</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;/<span class="name">form</span>&gt;</span></span>  </span><br><span class="line">  );  </span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p><strong>注意：</strong> 通过命令式句柄暴露出来的方法不一定需要完全匹配 DOM 节点的方法。可以自定义一些方法传出去。</p>
+<h2 id="6-Memo、useCallBack、useMemo"><a href="#6-Memo、useCallBack、useMemo" class="headerlink" title="6.Memo、useCallBack、useMemo"></a>6.Memo、useCallBack、useMemo</h2><blockquote>
+<p><code>React.memo</code>用于优化组件性能避免重复渲染，<code>useCallback</code>缓存函数避免重复创建，<code>useMemo</code>缓存计算结果避免重复计算。</p>
+</blockquote>
+<h2 id="7-定义Hook"><a href="#7-定义Hook" class="headerlink" title="7.定义Hook"></a>7.定义Hook</h2><blockquote>
+<p>概念：自定义Hook是以 <code>use打头的函数</code>，通过自定义Hook函数可以用来<code>实现逻辑的封装和复用</code></p>
+</blockquote>
+<p>![](&#x2F;images&#x2F;React Hooks&#x2F;Pasted-image-20250630185322.png)</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 封装自定义Hook  </span></span><br><span class="line"><span class="comment">// 问题: 布尔切换的逻辑 当前组件耦合在一起的 不方便复用  </span></span><br><span class="line"><span class="comment">// 解决思路: 自定义hook  </span></span><br><span class="line">​  </span><br><span class="line"><span class="keyword">import</span> &#123; useState &#125; <span class="keyword">from</span> <span class="string">&quot;react&quot;</span>  </span><br><span class="line">​  </span><br><span class="line"><span class="comment">//自定义hook-useToggle  </span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">useToggle</span> (<span class="params"></span>) &#123;  </span><br><span class="line"> <span class="comment">// 可复用的逻辑代码  </span></span><br><span class="line"> <span class="keyword">const</span> [value, setValue] = <span class="title function_">useState</span>(<span class="literal">true</span>)  </span><br><span class="line">​  </span><br><span class="line"> <span class="keyword">const</span> <span class="title function_">toggle</span> = (<span class="params"></span>) =&gt; <span class="title function_">setValue</span>(!value)  </span><br><span class="line">​  </span><br><span class="line"> <span class="comment">// 哪些状态和回调函数需要在其他组件中使用 return  </span></span><br><span class="line"> <span class="keyword">return</span> &#123;  </span><br><span class="line">   value,  </span><br><span class="line">   toggle  </span><br><span class="line">  &#125;  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">function</span> <span class="title function_">App</span> (<span class="params"></span>) &#123;  </span><br><span class="line"> <span class="comment">//解构出来useToggle里的状态和回调函数  </span></span><br><span class="line"> <span class="keyword">const</span> &#123; value, toggle &#125; = <span class="title function_">useToggle</span>()  </span><br><span class="line"> <span class="keyword">return</span> (  </span><br><span class="line">   <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">     &#123;value &amp;&amp; <span class="tag">&lt;<span class="name">div</span>&gt;</span>this is div<span class="tag">&lt;/<span class="name">div</span>&gt;</span>&#125;  </span></span><br><span class="line"><span class="language-xml">     <span class="tag">&lt;<span class="name">button</span> <span class="attr">onClick</span>=<span class="string">&#123;toggle&#125;</span>&gt;</span>toggle<span class="tag">&lt;/<span class="name">button</span>&gt;</span>  </span></span><br><span class="line"><span class="language-xml">   <span class="tag">&lt;/<span class="name">div</span>&gt;</span></span>  </span><br><span class="line">  )  </span><br><span class="line">&#125;  </span><br><span class="line">​  </span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> <span class="title class_">App</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<p>封装自定义hook通用思路：</p>
+<ol>
+<li>声明一个以use打头的函数。</li>
+<li>在函数体内封装可复用的逻辑（只要是可复用的逻辑）。</li>
+<li>把组件中用到的状态或者回调return出去（以对象或者数组）。</li>
+<li>在哪个组件中要用到这个逻辑，就执行这个函数，解构出来状态和回调进行使用。</li>
+</ol>
+<h1 id="作业"><a href="#作业" class="headerlink" title="作业"></a>作业</h1><h2 id="作业一：计数器应用开发"><a href="#作业一：计数器应用开发" class="headerlink" title="作业一：计数器应用开发"></a>作业一：计数器应用开发</h2><p><strong>要求</strong>：</p>
+<ol>
+<li>使用React Hooks实现以下功能：<ul>
+<li>计数器显示：页面中央显示当前计数值</li>
+<li>增加计数：点击”➕ 增加”按钮实现数值递增</li>
+<li>减少计数：点击”➖ 减少”按钮实现数值递减 </li>
+<li>重置计数：点击”🔄 重置”按钮恢复初始值</li>
+</ul>
+</li>
+<li>技术规范：<ul>
+<li>使用自定义Hook <code>useCounter</code> 封装计数器逻辑（状态管理和方法）</li>
+<li>使用<code>useState</code>管理计数值状态</li>
+<li>使用<code>useEffect</code>在数值变化时打印控制台日志</li>
+<li>使用<code>useCallback</code>优化事件处理函数</li>
+</ul>
+</li>
+<li>组件要求：<ul>
+<li>主组件通过<code>useCounter</code>获取状态和方法</li>
+<li>按钮样式使用CSS实现交互效果</li>
+</ul>
+</li>
+</ol>
+<h2 id="作业二：主题切换应用开发"><a href="#作业二：主题切换应用开发" class="headerlink" title="作业二：主题切换应用开发"></a>作业二：主题切换应用开发</h2><p><strong>要求</strong>：</p>
+<ol>
+<li>使用React Context实现以下功能：<ul>
+<li>主题显示：页面根据当前主题显示对应配色方案</li>
+<li>主题切换：点击”🎨 切换主题”按钮切换亮&#x2F;暗模式</li>
+<li>状态同步：主题状态全局共享</li>
+</ul>
+</li>
+<li>技术规范：<ul>
+<li>使用自定义Hook <code>useTheme</code> 封装主题逻辑</li>
+<li>创建<code>ThemeContext</code>提供全局状态</li>
+<li>使用<code>useContext</code>获取主题状态</li>
+<li>使用<code>useEffect</code>同步body背景色变化</li>
+</ul>
+</li>
+<li>组件要求：<ul>
+<li>实现主题卡片组件展示当前主题</li>
+<li>主组件为ThemeAPP，提供context，定义一个ThemeCard和ThemeButton子组件获取状态。</li>
+</ul>
+</li>
+</ol>
+<h2 id="作业三：简易TodoList"><a href="#作业三：简易TodoList" class="headerlink" title="作业三：简易TodoList"></a>作业三：简易TodoList</h2><p><strong>任务描述</strong>： 创建一个简单的Todo List应用，使用React Hooks来实现以下功能：</p>
+<ol>
+<li><strong>添加Todo</strong>：用户可以在输入框中输入任务内容，点击“添加”按钮后将任务添加到列表中。</li>
+<li><strong>删除Todo</strong>：每个任务旁边有一个“删除”按钮，点击后可以从列表中删除该任务。</li>
+<li><strong>完成Todo</strong>：每个任务旁边有一个复选框，点击后可以标记任务为已完成或未完成。</li>
+<li><strong>全局状态管理</strong>：使用<code>useContext</code>和<code>useReducer</code>来管理Todo列表的状态，允许在应用的任何地方访问和修改Todo列表。</li>
+<li><strong>优化性能</strong>：使用<code>useMemo</code>来优化列表的渲染性能，避免不必要的重复渲染。</li>
+</ol>
+<p><strong>要求</strong>：</p>
+<ul>
+<li>使用<code>useReducer</code>和<code>useContext</code>管理Todo列表的状态。</li>
+<li>使用<code>useEffect</code>在组件挂载时打印一条消息“Todo List已加载”。</li>
+<li>使用<code>useMemo</code>优化列表渲染。</li>
+<li>使用<code>useRef</code>获取输入框的引用，方便在添加任务时清空输入框，可以与<code>useState</code>管理值进行对比，<code>useRef</code>管理称为非受控组件，<code>useState</code>管理称为受控组件。</li>
+</ul>
+
+    </div>
+    <footer class="article-footer">
+      
+      
+    </footer>
+  </div>
+    <nav id="article-nav" aria-label="Article navigation" data-aos="fade-up">
+      <div class="article-nav-link-wrap left">
+            <img data-src="/covers/六花.jpg" data-sizes="auto" alt="深入C++封装、继承、多态" class="lazyload">
+        <a href="/2024/12/05/%E5%B0%81%E8%A3%85%E3%80%81%E7%BB%A7%E6%89%BF%E3%80%81%E5%A4%9A%E6%80%81/" aria-label="Prev: 深入C++封装、继承、多态" title="Prev: 深入C++封装、继承、多态"></a>
+        <div class="article-nav-caption">Prev</div>
+        <h3 class="article-nav-title">
+            深入C++封装、继承、多态
+        </h3>
+      </div>
+    <div class="article-nav-link-wrap right">
+          <img data-src="/covers/cover6.jpg" data-sizes="auto" alt="Hello World" class="lazyload">
+      <a href="/2024/10/30/hello-world/" aria-label="Next: Hello World"  title="Next: Hello World"></a>
+      <div class="article-nav-caption">Next</div>
+      <h3 class="article-nav-title">
+          Hello World
+      </h3>
+    </div>
+  </nav>
+
+</article>
+
+
+</section>
+        </div>
+        <footer id="footer" aria-label="Site footer">
+  <div style="width: 100%; overflow: hidden">
+    <div class="footer-line"></div>
+  </div>
+  <div id="footer-info">
+    <div>
+      <span class="icon-copyright"></span>
+        2020-2026
+        <span class="footer-info-sep rotate"></span>
+      Tu Yuheng
+    </div>
+      <div>
+        Powered by&nbsp;<a href="https://hexo.io/" rel="noopener nofollow noreferrer" target="_blank">Hexo</a>&nbsp;
+        Theme.<a href="https://github.com/D-Sketon/hexo-theme-reimu" rel="noopener nofollow noreferrer" target="_blank">Reimu</a>
+      </div>
+      <div>
+        <span class="icon-brush"></span>
+        123.2k
+        &nbsp;|&nbsp;
+        <span class="icon-coffee"></span>
+        09:08
+      </div>
+      <div>
+        <span class="icon-eye"></span>
+        <span id="busuanzi_container_site_pv">Number of visits&nbsp;<span id="busuanzi_value_site_pv"></span></span>
+        &nbsp;|&nbsp;
+        <span class="icon-user"></span>
+        <span id="busuanzi_container_site_uv">Number of visitors&nbsp;<span id="busuanzi_value_site_uv"></span></span>
+      </div>
+  </div>
+</footer>
+
+          <div class="sidebar-top">
+            <div class="sidebar-top-taichi rotate"></div>
+            <div class="arrow-up"></div>
+          </div>
+        <div id="mask" class="hide"></div>
+      </div>
+      <nav id="mobile-nav" aria-label="Mobile navigation">
+  <div class="sidebar-wrap">
+        <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80%E3%80%81React-Hooks%E5%88%9D%E8%AF%86"><span class="toc-number">1.</span> <span class="toc-text">一、React Hooks初识</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-number">1.1.</span> <span class="toc-text">基本概念</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8Hooks"><span class="toc-number">1.2.</span> <span class="toc-text">常用Hooks</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C%E3%80%81React-Hooks%E8%AF%A6%E8%A7%A3"><span class="toc-number">2.</span> <span class="toc-text">二、React Hooks详解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-useState"><span class="toc-number">2.1.</span> <span class="toc-text">1.useState</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E5%8A%9F%E8%83%BD"><span class="toc-number">2.1.1.</span> <span class="toc-text">1.1.功能</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E8%AF%AD%E6%B3%95%E5%8F%8A%E4%BD%BF%E7%94%A8"><span class="toc-number">2.1.2.</span> <span class="toc-text">1.2.语法及使用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E6%89%B9%E5%A4%84%E7%90%86%E6%9C%BA%E5%88%B6%E4%BB%A5%E5%8F%8A%E7%8A%B6%E6%80%81%E6%9B%B4%E6%96%B0%E5%87%BD%E6%95%B0"><span class="toc-number">2.1.3.</span> <span class="toc-text">1.3.批处理机制以及状态更新函数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-useEffect"><span class="toc-number">2.2.</span> <span class="toc-text">2.useEffect</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-useEffect%E5%A3%B0%E6%98%8EEffect"><span class="toc-number">2.2.1.</span> <span class="toc-text">2.1.useEffect声明Effect</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#useEffect%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6"><span class="toc-number">2.2.1.1.</span> <span class="toc-text">useEffect运行机制</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%AD%E6%B3%95"><span class="toc-number">2.2.2.</span> <span class="toc-text">语法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E4%BE%9D%E8%B5%96%E9%A1%B9%E2%80%94%E2%80%94%E5%93%8D%E5%BA%94%E5%BC%8FEffect%E7%9A%84%E5%93%8D%E5%BA%94%E5%80%BC"><span class="toc-number">2.2.3.</span> <span class="toc-text">2.2.依赖项——响应式Effect的响应值</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E6%B8%85%E9%99%A4%E5%87%BD%E6%95%B0"><span class="toc-number">2.2.4.</span> <span class="toc-text">2.3.清除函数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-useReducer"><span class="toc-number">2.3.</span> <span class="toc-text">3.useReducer</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-reducer"><span class="toc-number">2.3.1.</span> <span class="toc-text">3.1.reducer</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E5%AE%9A%E4%B9%89dispatch%E7%9A%84action"><span class="toc-number">2.3.2.</span> <span class="toc-text">3.2.定义dispatch的action</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E5%AE%9A%E4%B9%89reducer"><span class="toc-number">2.3.3.</span> <span class="toc-text">3.3.定义reducer</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-useReducer%E8%81%94%E7%B3%BB%E4%BD%BF%E7%94%A8"><span class="toc-number">2.3.4.</span> <span class="toc-text">3.4.useReducer联系使用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-useContext"><span class="toc-number">2.4.</span> <span class="toc-text">4.useContext</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#4-1-context"><span class="toc-number">2.4.1.</span> <span class="toc-text">4.1.context</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-2-useContext"><span class="toc-number">2.4.2.</span> <span class="toc-text">4.2.useContext</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-useRef"><span class="toc-number">2.5.</span> <span class="toc-text">5.useRef</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-1-%E4%BD%BF%E7%94%A8"><span class="toc-number">2.5.1.</span> <span class="toc-text">5.1.使用</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-2-Ref%E6%93%8D%E4%BD%9CDOM"><span class="toc-number">2.5.2.</span> <span class="toc-text">5.2.Ref操作DOM</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-3-forwardRef"><span class="toc-number">2.5.3.</span> <span class="toc-text">5.3.forwardRef</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%AF%AD%E6%B3%95-1"><span class="toc-number">2.5.3.1.</span> <span class="toc-text">语法</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%A1%88%E4%BE%8B"><span class="toc-number">2.5.3.2.</span> <span class="toc-text">使用案例</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-4-useImperativeHandle"><span class="toc-number">2.5.4.</span> <span class="toc-text">5.4.useImperativeHandle</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%AF%AD%E6%B3%95-2"><span class="toc-number">2.5.4.1.</span> <span class="toc-text">语法</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%A1%88%E4%BE%8B-1"><span class="toc-number">2.5.4.2.</span> <span class="toc-text">使用案例</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-Memo%E3%80%81useCallBack%E3%80%81useMemo"><span class="toc-number">2.6.</span> <span class="toc-text">6.Memo、useCallBack、useMemo</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E5%AE%9A%E4%B9%89Hook"><span class="toc-number">2.7.</span> <span class="toc-text">7.定义Hook</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A"><span class="toc-number">3.</span> <span class="toc-text">作业</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E4%B8%80%EF%BC%9A%E8%AE%A1%E6%95%B0%E5%99%A8%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91"><span class="toc-number">3.1.</span> <span class="toc-text">作业一：计数器应用开发</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E4%BA%8C%EF%BC%9A%E4%B8%BB%E9%A2%98%E5%88%87%E6%8D%A2%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91"><span class="toc-number">3.2.</span> <span class="toc-text">作业二：主题切换应用开发</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E4%B8%89%EF%BC%9A%E7%AE%80%E6%98%93TodoList"><span class="toc-number">3.3.</span> <span class="toc-text">作业三：简易TodoList</span></a></li></ol></li></ol>
+</div>
+</div>
+        <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">27</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+  </div>
+      <div class="sidebar-btn-wrapper">
+        <div class="sidebar-toc-btn current"></div>
+        <div class="sidebar-common-btn"></div>
+      </div>
+</nav>
+
+    </div>
+    
+<script src="https://npm.webcache.cn/lazysizes@5.3.2/lazysizes.min.js" integrity="sha384-3gT&#x2F;vsepWkfz&#x2F;ff7PpWNUeMzeWoH3cDhm&#x2F;A8jM7ouoAK0&#x2F;fP&#x2F;9bcHHR5kHq2nf+e" crossorigin="anonymous"></script>
+
+
+<script src="https://npm.webcache.cn/clipboard@2.0.11/dist/clipboard.min.js" integrity="sha384-J08i8An&#x2F;QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+  
+<script src="/js/aos.js"></script>
+
+  <script>
+    var aosInit = () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', aosInit);
+    } else {
+      aosInit();
+    }
+  </script>
+
+
+<script src="/js/pjax_script.js" data-pjax></script>
+
+
+
+
+  <script>
+    var setupFirework = () => {
+      if (!false || !window.matchMedia('(max-width: 768px)').matches) {
+        window.firework && window.firework(JSON.parse('{"excludeElements":["a","button"],"particles":[{"shape":"circle","move":["emit"],"easing":"easeOutExpo","colors":["var(--red-1)","var(--red-2)","var(--red-3)","var(--red-4)"],"number":20,"duration":[1200,1800],"shapeOptions":{"radius":[16,32],"alpha":[0.3,0.5]}},{"shape":"circle","move":["diffuse"],"easing":"easeOutExpo","colors":["var(--red-0)"],"number":1,"duration":[1200,1800],"shapeOptions":{"radius":20,"alpha":[0.2,0.5],"lineWidth":6}}]}'));
+      }
+    }
+  </script>
+  
+<script src="https://npm.webcache.cn/mouse-firework@0.2.0/dist/index.umd.js" integrity="sha384-qi9WggRt19tv8Vc7pCHW3ulMNLwrn515zaLEWZjl1px07vz8+pUoWX8n1rgq282T" crossorigin="anonymous" onload="setupFirework()" defer></script>
+
+
+
+
+
+
+<div id="lazy-script">
+  <div>
+      
+      
+      <script data-pjax>
+        window.REIMU_POST = {
+          author: "Tu Yuheng",
+          title: "深入浅出 React Hooks",
+          url: "https://fupingyezi.github.io/2024/11/29/React%20Hooks/",
+          excerpt: "",
+          description: "",
+          stripContent: "一、React Hooks初识基本概念 什么是React Hooks？  Hook即钩子，我们一般称React Hooks为钩子函数，这类函数一般以use，开头，因此我们自定义React Hooks时也使用use开头。  为什么要使用React Hooks？  在Hooks出现之前(React 16.8之前)，React的组件一般通过类组件实现。而我们现在一般都是以函数组件书写一个组件，所以为了让函数组件实现类组件中状态state，属性props，副作用等功能，就用钩子把外部代码”钩”进来。这就",
+          date: "Fri Nov 29 2024 00:00:00 GMT+0800",
+          updated: "Tue Dec 08 2026 22:42:25 GMT+0800",
+          cover: "/images/banner.webp",
+        };
+      </script>
+        
+<script src="/js/insert_highlight.js" data-pjax></script>
+
+      
+<script src="/js/tabs.js" data-pjax defer></script>
+
+      <script type="module" data-pjax>
+        (async () => {
+          const PhotoSwipeLightbox = (await safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js", "sha384-DiL6M/gG+wmTxmCRZyD1zee6lIhawn5TGvED0FOh7fXcN9B0aZ9dexSF/N6lrZi/")).default;
+          const initPswp = (gallery, children) => {
+            if (_$$(`${gallery} ${children}`).length > 0) {
+              new PhotoSwipeLightbox({
+                gallery,
+                children,
+                pswpModule: () => safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.esm.min.js", "sha384-WkkO3GCmgkC3VQWpaV8DqhKJqpzpF9JoByxDmnV8+oTJ7m3DfYEWX1fu1scuS4+s")
+              }).init();
+            }
+          }
+          const pswp = () => {
+            initPswp('.article-entry', 'a.article-gallery-item');
+            initPswp('.article-gallery', 'a.article-gallery-item');
+          }
+          pswp();
+        })();
+      </script>
+        
+
+
+  </div>
+</div>
+
+
+  <script>
+    console.log(String.raw`%c 
+ ______     ______     __     __    __     __  __    
+/\  == \   /\  ___\   /\ \   /\ "-./  \   /\ \/\ \   
+\ \  __<   \ \  __\   \ \ \  \ \ \-./\ \  \ \ \_\ \  
+ \ \_\ \_\  \ \_____\  \ \_\  \ \_\ \ \_\  \ \_____\ 
+  \/_/ /_/   \/_____/   \/_/   \/_/  \/_/   \/_____/ 
+                                                  
+`,'color: #ff5252;')
+    console.log('%c Theme.Reimu v' + '1.12.6' + ' %c https://github.com/D-Sketon/hexo-theme-reimu ', 'color: white; background: #ff5252; padding:5px 0;', 'padding:4px;border:1px solid #ff5252;')
+  </script>
+  
+
+
+  
+<script src="https://npm.webcache.cn/busuanzi@2.3.0/bsz.pure.mini.js" integrity="sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S" crossorigin="anonymous" async></script>
+
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((registrations) => {
+      for (let registration of registrations) {
+        registration.unregister();
+      }
+    });
+  }
+</script>
+
+
+
+
+  </body>
+  </html>
