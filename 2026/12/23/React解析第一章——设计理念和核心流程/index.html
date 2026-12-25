@@ -1,0 +1,1346 @@
+  <!DOCTYPE html>
+  <html lang="en"  data-theme-mode="auto">
+  <head>
+  <meta charset="utf-8">
+  
+  
+  
+  <script>window.REIMU_CONFIG = {};window.REIMU_CONFIG.icon_font = '4552607_ex15nbittbh';window.REIMU_CONFIG.clipboard_tips = {"success":{"en":"Copy successfully (*^▽^*)"},"fail":{"en":"Copy failed (ﾟ⊿ﾟ)ﾂ"},"copyright":{"enable":false,"count":50,"license_type":"by-nc-sa"}};window.REIMU_CONFIG.clipboard_tips.copyright.content = 'All articles on this blog are licensed under the BY-NC-SA license agreement unless otherwise stated. Please indicate the source when reprinting!';window.REIMU_CONFIG.code_block = {"expand":true};window.REIMU_CONFIG.base = 'https://fupingyezi.github.io';window.REIMU_CONFIG.relative = '/';window.REIMU_CONFIG.dark_mode = {"button":true,"mode":"auto"};</script>
+  <title>
+    React解析第一章——设计理念和核心流程 | Tu Yuheng&#39;s Blog
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Mulish:400,400italic,700,700italic|Noto Serif SC:400,400italic,700,700italic&display=swap" media="print" onload="this.media='all'">
+    <link rel="preload" href="//at.alicdn.com/t/c/font_4552607_ex15nbittbh.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    
+<link rel="stylesheet" href="/css/loader.css">
+
+    <meta name="description" content="前言：说实话，React的源码解读其实有很多很多，但基本上都是上来就甩几个流程图、几个概念，告诉你React实现了什么，然后大家知道了，哦，这个流程是这样实现的，就没后文了。或许有几个面经会让你背为什么要用fiber替换栈，但也是浅尝辄止，当自己去读源码的时候，依旧一头雾水，找不到重 点，不知道怎么读。但我的朋友，纠结单行代码的时代已经过去了，我们读代码，可能已经不再是去纠结这行代码该怎么写，而">
+<meta property="og:type" content="article">
+<meta property="og:title" content="React解析第一章——设计理念和核心流程">
+<meta property="og:url" content="https://fupingyezi.github.io/2026/12/23/React%E8%A7%A3%E6%9E%90%E7%AC%AC%E4%B8%80%E7%AB%A0%E2%80%94%E2%80%94%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5%E5%92%8C%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B/index.html">
+<meta property="og:site_name" content="Tu Yuheng&#39;s Blog">
+<meta property="og:description" content="前言：说实话，React的源码解读其实有很多很多，但基本上都是上来就甩几个流程图、几个概念，告诉你React实现了什么，然后大家知道了，哦，这个流程是这样实现的，就没后文了。或许有几个面经会让你背为什么要用fiber替换栈，但也是浅尝辄止，当自己去读源码的时候，依旧一头雾水，找不到重 点，不知道怎么读。但我的朋友，纠结单行代码的时代已经过去了，我们读代码，可能已经不再是去纠结这行代码该怎么写，而">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://fupingyezi.github.io/images/React%E8%A7%A3%E6%9E%90%E7%AC%AC%E4%B8%80%E7%AB%A0%E2%80%94%E2%80%94%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5%E5%92%8C%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B/getNextLanes-%E6%B5%81%E7%A8%8B%E5%9B%BE.svg">
+<meta property="og:image" content="https://fupingyezi.github.io/images/React%E8%A7%A3%E6%9E%90%E7%AC%AC%E4%B8%80%E7%AB%A0%E2%80%94%E2%80%94%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5%E5%92%8C%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B/Pasted-image-20261225133438.png">
+<meta property="article:published_time" content="2026-12-22T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T06:54:07.868Z">
+<meta property="article:author" content="Tu Yuheng">
+<meta property="article:tag" content="React">
+<meta property="article:tag" content="前端">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://fupingyezi.github.io/images/React%E8%A7%A3%E6%9E%90%E7%AC%AC%E4%B8%80%E7%AB%A0%E2%80%94%E2%80%94%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5%E5%92%8C%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B/getNextLanes-%E6%B5%81%E7%A8%8B%E5%9B%BE.svg">
+    <link rel="alternate" href="/atom.xml" title="Tu Yuheng's Blog" type="application/atom+xml">
+    <link rel="shortcut icon" href="/images/favicon.ico">
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.css" integrity="sha384-IfxC36XL/toUyJ939C73PcgMuRzAZuIzZxE38drsmO5p6jD7ei+Zx/1oA/0l8ysE" crossorigin="anonymous">
+    
+<script src="https://npm.webcache.cn/pace-js@1.2.4/pace.min.js" integrity="sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8" crossorigin="anonymous"></script>
+
+    
+<link rel="stylesheet" href="https://npm.webcache.cn/@reimujs/aos@0.1.3/dist/aos.css" integrity="sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa" crossorigin="anonymous">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+  <body>
+      <div id='loader'>
+    <div class="loading-left-bg loading-bg"></div>
+    <div class="loading-right-bg loading-bg"></div>
+    <div class="spinner-box">
+      <div class="loading-taichi rotate">
+          <svg width="150" height="150" viewBox="0 0 1024 1024" class="icon" version="1.1" xmlns="https://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+            <path d="M303.5 432A80 80 0 0 1 291.5 592A80 80 0 0 1 303.5 432z" fill="var(--red-1, #ff5252)" />
+            <path d="M512 65A447 447 0 0 1 512 959L512 929A417 417 0 0 0 512 95A417 417 0 0 0 512 929L512 959A447 447 0 0 1 512 65z 
+           M512 95A417 417 0 0 1 929 512A208.5 208.5 0 0 1 720.5 720.5L720.5 592A80 80 0 0 0 720.5 432A80 80 0 0 0 720.5 592L720.5 720.5A208.5 208.5 0 0 1 512 512A208.5 208.5 0 0 0 303.5 303.5A208.5 208.5 0 0 0 95 512A417 417 0 0 1 512 95z" fill="var(--red-1, #ff5252)" />
+          </svg>
+      </div>
+      <div class="loading-word">Loading...</div>
+    </div>
+  </div>
+  <script>
+    var time = null;
+    var loaderEl = document.getElementById('loader');
+    var startLoading = () => {
+      time = Date.now();
+      loaderEl.classList.remove("loading");
+    }
+    var hideLoader = () => {
+      document.body.style.overflow = 'auto';
+      loader.classList.add('loading');
+    };
+
+    var endLoading = () => {
+      if (!time) {
+        hideLoader();
+      } else {
+        if (Date.now() - time > 500) {
+          time = null;
+          hideLoader();
+        } else {
+          setTimeout(endLoading, 500 - (Date.now() - time));
+          time = null;
+        }
+      }
+    }
+    window.addEventListener('DOMContentLoaded', endLoading);
+    loaderEl.addEventListener('click', endLoading);
+  </script>
+<div id="copy-tooltip"></div>
+<div id="heatmap-tooltip"></div>
+
+
+    <div id="container">
+      <div id="wrap">
+        <div id="header-nav">
+  <nav id="main-nav" aria-label="Primary navigation">
+        <a class="main-nav-link-wrap" href="/">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Home</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/archives">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Archives</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/about">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">About</span>
+        </a>
+        <a class="main-nav-link-wrap" href="/friend">
+            <div class="main-nav-icon icon rotate">
+                &#xe62b;
+            </div>
+          <span class="main-nav-link">Friend</span>
+        </a>
+    <a id="main-nav-toggle" class="nav-icon" aria-label="Toggle navigation" role="button"></a>
+  </nav>
+  <nav id="sub-nav" aria-label="Secondary navigation">
+      <a id="nav-rss-link" class="nav-icon" href="/atom.xml" title="RSS Feed" aria-label="RSS Feed" target="_blank"></a>
+  </nav>
+</div>
+<header id="header" aria-label="Site header">
+    <picture></picture>
+    <img  fetchpriority="high" src="/images/covers/react-chapter1.webp" alt="React解析第一章——设计理念和核心流程">
+  <div id="header-outer">
+    <div id="header-title">
+          <span id="logo">
+            <h1 data-aos="slide-up">React解析第一章——设计理念和核心流程</h1>
+          </span>
+        <h2 id="subtitle-wrap" data-aos="slide-down">
+        </h2>
+    </div>
+  </div>
+</header>
+
+        <div id="content" aria-label="Page content"  class="sidebar-right" >
+          <aside id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-wrapper-container sticky">
+  <div class="sidebar-wrapper">
+    <div class="sidebar-wrap" data-aos="fade-up">
+          <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80%E3%80%81React%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5"><span class="toc-number">1.</span> <span class="toc-text">一、React设计理念</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A3%B0%E6%98%8E%E5%BC%8F%E7%BC%96%E7%A8%8B"><span class="toc-number">1.1.</span> <span class="toc-text">声明式编程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#React%E7%9A%84%E5%85%A5%E5%8F%A3"><span class="toc-number">1.2.</span> <span class="toc-text">React的入口</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C%E3%80%81React%E7%9A%84%E6%9B%B4%E6%96%B0%E8%B0%83%E5%BA%A6%E7%AD%96%E7%95%A5"><span class="toc-number">2.</span> <span class="toc-text">二、React的更新调度策略</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%8F%E8%B0%83%E5%99%A8%E7%9A%84%E5%85%A5%E5%8F%A3"><span class="toc-number">2.1.</span> <span class="toc-text">协调器的入口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Fiber%E2%80%94%E2%80%94%E5%8D%8F%E8%B0%83%E5%99%A8%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8D%95%E5%85%83"><span class="toc-number">2.1.1.</span> <span class="toc-text">Fiber——协调器的工作单元</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Lanes%E2%80%94%E2%80%94%E8%8A%82%E7%82%B9%E8%B0%83%E5%BA%A6%E7%9A%84%E4%BC%98%E5%85%88%E7%BA%A7"><span class="toc-number">2.1.2.</span> <span class="toc-text">Lanes——节点调度的优先级</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#WIP%E2%80%94%E2%80%94%E5%8F%8C%E7%BC%93%E5%86%B2"><span class="toc-number">2.1.3.</span> <span class="toc-text">WIP——双缓冲</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E5%BA%A6%E5%99%A8%E7%9A%84%E5%85%A5%E5%8F%A3"><span class="toc-number">2.2.</span> <span class="toc-text">调度器的入口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Task%E2%80%94%E2%80%94%E8%B0%83%E5%BA%A6%E5%99%A8%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8D%95%E5%85%83"><span class="toc-number">2.2.1.</span> <span class="toc-text">Task——调度器的工作单元</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Render"><span class="toc-number">2.3.</span> <span class="toc-text">Render</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Scheduler%E2%80%94%E2%80%94%E4%BB%A5Task%E4%B8%BA%E6%A0%B8%E5%BF%83%E7%9A%84%E5%8D%8F%E4%BD%9C%E5%BC%8F%E6%97%B6%E9%97%B4%E7%89%87"><span class="toc-number">2.3.1.</span> <span class="toc-text">Scheduler——以Task为核心的协作式时间片</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%B0%83%E5%BA%A6%E7%AE%97%E6%B3%95%E7%9A%84%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-number">2.3.1.1.</span> <span class="toc-text">调度算法的核心数据结构</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%97%B6%E9%97%B4%E7%89%87%E8%B0%83%E5%BA%A6"><span class="toc-number">2.3.1.2.</span> <span class="toc-text">时间片调度</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BC%98%E5%85%88%E7%BA%A7%E3%80%81%E8%B6%85%E6%97%B6%E4%B8%8E%E4%BB%BB%E5%8A%A1%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-number">2.3.1.3.</span> <span class="toc-text">优先级、超时与任务生命周期</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Reconciler%E2%80%94%E2%80%94%E4%BB%A5-Fiber-%E4%B8%BA%E5%8D%95%E4%BD%8D%E3%80%81Lane-%E4%B8%BA%E4%BC%98%E5%85%88%E7%BA%A7%E7%9A%84%E8%B0%83%E5%BA%A6"><span class="toc-number">2.3.2.</span> <span class="toc-text">Reconciler——以 Fiber 为单位、Lane 为优先级的调度</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E9%98%B6%E6%AE%B5%EF%BC%9A%E8%8E%B7%E5%8F%96lanes%EF%BC%8C%E5%AE%89%E6%8E%92%E5%BE%AE%E4%BB%BB%E5%8A%A1"><span class="toc-number">2.3.2.1.</span> <span class="toc-text">第一阶段：获取lanes，安排微任务</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%EF%BC%9A%E5%86%B3%E7%AD%96lanes%EF%BC%8C%E6%8E%92%E4%BB%BB%E5%8A%A1"><span class="toc-number">2.3.2.2.</span> <span class="toc-text">第二阶段：决策lanes，排任务</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E9%98%B6%E6%AE%B5%EF%BC%9A%E6%89%A7%E8%A1%8C%E4%BB%BB%E5%8A%A1"><span class="toc-number">2.3.2.3.</span> <span class="toc-text">第三阶段：执行任务</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Fiber-Diff%E2%80%94%E2%80%94%E5%8F%8C%E7%BC%93%E5%86%B2%E3%80%81%E8%BF%AD%E4%BB%A3-DFS"><span class="toc-number">2.3.3.</span> <span class="toc-text">Fiber Diff——双缓冲、迭代 DFS</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%AD%E4%BB%A3DFS"><span class="toc-number">2.3.3.1.</span> <span class="toc-text">迭代DFS</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#diff%E8%AE%A1%E7%AE%97"><span class="toc-number">2.3.3.2.</span> <span class="toc-text">diff计算</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%89%AF%E4%BD%9C%E7%94%A8%E4%B8%8ECommit"><span class="toc-number">3.</span> <span class="toc-text">三、副作用与Commit</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Flag%E5%89%AF%E4%BD%9C%E7%94%A8"><span class="toc-number">3.1.</span> <span class="toc-text">Flag副作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Commit"><span class="toc-number">3.2.</span> <span class="toc-text">Commit</span></a></li></ol></li></ol>
+</div>
+</div>
+          <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">28</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+          <div class="sidebar-btn-wrapper" style="position:static">
+            <div class="sidebar-toc-btn current"></div>
+            <div class="sidebar-common-btn"></div>
+          </div>
+    </div>
+  </div>
+  <div class="sidebar-widget">
+  </div>
+  </div>
+</aside>
+
+          <section id="main" aria-label="Main content"><article id="post-React解析第一章——设计理念和核心流程" class="h-entry article" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-inner" data-aos="fade-up">
+    <div class="article-meta">
+      <div class="article-date">
+  <span class="article-date-link icon-calendar" data-aos="zoom-in">
+    <time datetime="2026-12-22T16:00:00.000Z" itemprop="datePublished">2026-12-23</time>
+    <time style="display: none;" id="post-update-time">2026-12-25</time>
+  </span>
+</div>
+
+    </div>
+    
+    <div class="hr-line"></div>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+        <blockquote>
+<p>前言：说实话，React的源码解读其实有很多很多，但基本上都是上来就甩几个流程图、几个概念，告诉你React实现了什么，然后大家知道了，哦，这个流程是这样实现的，就没后文了。<br>或许有几个面经会让你背为什么要用fiber替换栈，但也是浅尝辄止，当自己去读源码的时候，依旧一头雾水，找不到重 点，不知道怎么读。<br>但我的朋友，纠结单行代码的时代已经过去了，我们读代码，可能已经不再是去纠结这行代码该怎么写，而是理解为什么这里为什么写这样的代码，我们需要知其然，但更需要知其所以然。</p>
+</blockquote>
+<h1 id="一、React设计理念"><a href="#一、React设计理念" class="headerlink" title="一、React设计理念"></a>一、React设计理念</h1><h2 id="声明式编程"><a href="#声明式编程" class="headerlink" title="声明式编程"></a>声明式编程</h2><p>在真正去了解React框架之前，我们需要去深入React的核心设计理念：声明式编程<code>UI=f(state)</code>。</p>
+<p>这个概念大家应该很熟悉，但声明式编程究竟解决了什么问题，与原生编程到底差在哪，你可能下意识会去说虚拟DOM优化性能，但这绝不是React诞生的原因，我们以一个简单的点赞例子看看两者有什么区别：</p>
+<p>原生编程：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// index.html 中有: &lt;button id=&quot;likeBtn&quot;&gt;点赞 (0)&lt;/button&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">let</span> count = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">const</span> <span class="variable constant_">MAX</span> = <span class="number">10</span>;</span><br><span class="line"><span class="keyword">const</span> btn = <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;likeBtn&#x27;</span>);</span><br><span class="line"></span><br><span class="line">btn.<span class="title function_">addEventListener</span>(<span class="string">&#x27;click&#x27;</span>, <span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">if</span> (count &lt; <span class="variable constant_">MAX</span>) &#123;</span><br><span class="line">    count++; <span class="comment">// 1. 手动管理状态</span></span><br><span class="line">    </span><br><span class="line">    <span class="comment">// 2. 手动操作 DOM 更新视图</span></span><br><span class="line">    btn.<span class="property">textContent</span> = <span class="string">`点赞 (<span class="subst">$&#123;count&#125;</span>)`</span>; </span><br><span class="line">    </span><br><span class="line">    <span class="comment">// 3. 手动处理边界逻辑</span></span><br><span class="line">    <span class="keyword">if</span> (count === <span class="variable constant_">MAX</span>) &#123;</span><br><span class="line">      btn.<span class="property">disabled</span> = <span class="literal">true</span>;</span><br><span class="line">      btn.<span class="property">style</span>.<span class="property">color</span> = <span class="string">&#x27;gray&#x27;</span>;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<p>React编程：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="title class_">React</span>, &#123; useState &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">LikeButton</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> [count, setCount] = <span class="title function_">useState</span>(<span class="number">0</span>); <span class="comment">// 1. 声明状态</span></span><br><span class="line">  <span class="keyword">const</span> <span class="variable constant_">MAX</span> = <span class="number">10</span>;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 2. 声明 UI 应该长什么样 (UI = f(state))</span></span><br><span class="line">  <span class="keyword">return</span> (</span><br><span class="line">    <span class="language-xml"><span class="tag">&lt;<span class="name">button</span> </span></span></span><br><span class="line"><span class="tag"><span class="language-xml">      <span class="attr">onClick</span>=<span class="string">&#123;()</span> =&gt;</span> count &lt; MAX &amp;&amp; setCount(count + 1)&#125;</span></span><br><span class="line"><span class="language-xml">      disabled=&#123;count === MAX&#125;</span></span><br><span class="line"><span class="language-xml">      style=&#123;&#123; color: count === MAX ? &#x27;gray&#x27; : &#x27;black&#x27; &#125;&#125;</span></span><br><span class="line"><span class="language-xml">    &gt;</span></span><br><span class="line"><span class="language-xml">      点赞 (&#123;count&#125;)</span></span><br><span class="line"><span class="language-xml">    <span class="tag">&lt;/<span class="name">button</span>&gt;</span></span></span><br><span class="line">  );</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>对比两者我们能发现其中的关键区别：在代码编写层面，我们从手动操纵DOM变成了只需操纵函数里的一个状态变量，因此我们无需关注DOM操作里的一堆api，无需自己去规划各种DOM指令的批操作，更无需在一个复杂的HTML里为了改一个地方的值，而去先筛一遍各种可能会影响的地方，再获取一堆DOM元素，操作来操作去。</p>
+<p>所以说，这才是关键，至于虚拟DOM，React内部的性能优化，都是在此基础上去设计的进一步的优化，React自己设计也可以去说一个更改就直接去操作DOM，但为什么后续采用了双缓冲树，为什么采用了虚拟DOM的形式，那是进一步关于性能优化的思考，也是React为什么能成为前端权威框架的一大原因，毕竟声明式编程只是一个立项点，如果性能依托，也走不远。</p>
+<h2 id="React的入口"><a href="#React的入口" class="headerlink" title="React的入口"></a>React的入口</h2><p>当我们理解了其设计理念之后，你觉得React的入口是什么？</p>
+<p>没错，就是<code>f(state)</code>，这是原生编程和声明式编程的链接点，也是我们眼中的原生DOM到React内部数据结构的桥梁。也就是说，我们首先得知道，上面那段React编程代码其实应该长什么样，这点我们可以通过<code>babel</code>编译得到：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; useState &#125; <span class="keyword">from</span> <span class="string">&#x27;react&#x27;</span>;</span><br><span class="line"><span class="comment">// Babel 编译器自动注入底层入口，开发者无需手写</span></span><br><span class="line"><span class="keyword">import</span> &#123; jsx <span class="keyword">as</span> _jsx &#125; <span class="keyword">from</span> <span class="string">&#x27;react/jsx-runtime&#x27;</span>; </span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">LikeButton</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> [count, setCount] = <span class="title function_">useState</span>(<span class="number">0</span>); </span><br><span class="line">  <span class="keyword">const</span> <span class="variable constant_">MAX</span> = <span class="number">10</span>;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// /*#__PURE__*/ 是给 Terser/Rollup 等压缩工具的标记，表示该函数无副作用，可被 Tree-shaking</span></span><br><span class="line">  <span class="keyword">return</span> <span class="comment">/*#__PURE__*/</span> <span class="title function_">_jsx</span>(<span class="string">&quot;button&quot;</span>, &#123;</span><br><span class="line">    <span class="attr">onClick</span>: <span class="function">() =&gt;</span> count &lt; <span class="variable constant_">MAX</span> &amp;&amp; <span class="title function_">setCount</span>(count + <span class="number">1</span>),</span><br><span class="line">    <span class="attr">disabled</span>: count === <span class="variable constant_">MAX</span>,</span><br><span class="line">    <span class="attr">style</span>: &#123; <span class="attr">color</span>: count === <span class="variable constant_">MAX</span> ? <span class="string">&#x27;gray&#x27;</span> : <span class="string">&#x27;black&#x27;</span> &#125;,</span><br><span class="line">    <span class="attr">children</span>: [<span class="string">&quot;点赞 (&quot;</span>, count, <span class="string">&quot;)&quot;</span>] <span class="comment">// 多个子节点被收敛为数组</span></span><br><span class="line">  &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<blockquote>
+<p>在老版或者一些模式下，这里是React.createElement</p>
+</blockquote>
+<p>而<code>_jsx</code>最终会落到<code>ReactElement工厂函数</code>去创建<code>VNode</code>，也就是我们所说的虚拟DOM，虽然React代码里没这个概念，但方便称呼，之后都用这个昵称。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// packages/react/src/jsx/ReactJSXElement.js</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">jsxProd</span>(<span class="params">type, config, maybeKey</span>) &#123;</span><br><span class="line">  <span class="keyword">let</span> key = <span class="literal">null</span>;</span><br><span class="line">  <span class="keyword">if</span> (maybeKey !== <span class="literal">undefined</span>) key = <span class="string">&#x27;&#x27;</span> + maybeKey;      <span class="comment">// 第三个参数</span></span><br><span class="line">  <span class="keyword">if</span> (<span class="title function_">hasValidKey</span>(config)) key = <span class="string">&#x27;&#x27;</span> + config.<span class="property">key</span>;       <span class="comment">// 或藏在 props 里</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">let</span> props;</span><br><span class="line">  <span class="keyword">if</span> (!(<span class="string">&#x27;key&#x27;</span> <span class="keyword">in</span> config)) &#123;</span><br><span class="line">    props = config;            <span class="comment">// 直接复用！不拷贝</span></span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    props = &#123;&#125;;                <span class="comment">// 只有 key 被 spread 进来才新建对象</span></span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">const</span> propName <span class="keyword">in</span> config) &#123;</span><br><span class="line">      <span class="keyword">if</span> (propName !== <span class="string">&#x27;key&#x27;</span>) props[propName] = config[propName];</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">return</span> <span class="title class_">ReactElement</span>(type, key, props, <span class="title function_">getOwner</span>(), <span class="literal">undefined</span>, <span class="literal">undefined</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>ReactElement</code>就是<code>VNode的诞生地</code>：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">ReactElement</span>(<span class="params">type, key, props, owner, debugStack, debugTask</span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> ref = props.<span class="property">ref</span> !== <span class="literal">undefined</span> ? props.<span class="property">ref</span> : <span class="literal">null</span>;</span><br><span class="line">  <span class="keyword">let</span> element;</span><br><span class="line">  <span class="keyword">if</span> (__DEV__) &#123;</span><br><span class="line">    element = &#123;</span><br><span class="line">      <span class="attr">$$typeof</span>: <span class="variable constant_">REACT_ELEMENT_TYPE</span>,</span><br><span class="line">      type,</span><br><span class="line">      key,</span><br><span class="line">      props,</span><br><span class="line">      <span class="attr">_owner</span>: owner,</span><br><span class="line">    &#125;;</span><br><span class="line">    <span class="keyword">if</span> (ref !== <span class="literal">null</span>) &#123;</span><br><span class="line">      <span class="title class_">Object</span>.<span class="title function_">defineProperty</span>(element, <span class="string">&#x27;ref&#x27;</span>, &#123;</span><br><span class="line">        <span class="attr">enumerable</span>: <span class="literal">false</span>,</span><br><span class="line">        <span class="attr">get</span>: elementRefGetterWithDeprecationWarning,</span><br><span class="line">      &#125;);</span><br><span class="line">    &#125;</span><br><span class="line">    ...</span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    element = &#123; <span class="attr">$$typeof</span>: <span class="variable constant_">REACT_ELEMENT_TYPE</span>, type, key, ref, props &#125;;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">if</span> (<span class="title class_">Object</span>.<span class="property">freeze</span>) &#123;</span><br><span class="line">    <span class="title class_">Object</span>.<span class="title function_">freeze</span>(element); <span class="comment">// 开发环境冻结</span></span><br><span class="line">    <span class="title class_">Object</span>.<span class="title function_">freeze</span>(element.<span class="property">props</span>);</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">return</span> element;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>现在你应该理解你在react编程里的一个函数组件里创建了什么了吧，一系列<code>VNode</code>，每个<code>VNode</code>主要携带着这个函数组件里与之有关的状态和函数，关键包含<code>chilren</code>、<code>props</code>、<code>ref</code>和<code>key</code>，以及其标签类型<code>type</code>，创建这个组件的函数<code>owner</code>，也就是<code>jsx</code>的调用者。</p>
+<p>接下来，react除去commit阶段基本都是在操纵这个<code>VNode</code>，至于<code>ReactElement</code>这一步创建的为什么是<code>VNode</code>而不是真实DOM，大家应该听的也多了，这里就不赘述了。</p>
+<h1 id="二、React的更新调度策略"><a href="#二、React的更新调度策略" class="headerlink" title="二、React的更新调度策略"></a>二、React的更新调度策略</h1><p>在知道我们写的函数式组件最终会转化为<code>VNode</code>之后，显然我们可以推测之后都操作都是围绕如何去处理VNode来的，包括初始化和后续事件触发导致的更新，而完成这部分的，主要就是协调器reconciler和调度器scheduler的工作，也就是我们接下来的重点（其实就是常说的render阶段）。</p>
+<h2 id="协调器的入口"><a href="#协调器的入口" class="headerlink" title="协调器的入口"></a>协调器的入口</h2><h3 id="Fiber——协调器的工作单元"><a href="#Fiber——协调器的工作单元" class="headerlink" title="Fiber——协调器的工作单元"></a>Fiber——协调器的工作单元</h3><p><code>reconciler</code>的核心处理数据结构就是大家熟知的<code>Fiber</code>树了，所以创建<code>VNode</code>阶段的<code>ReactElement</code>在这阶段需要转化成<code>Fiber</code>，但并不是所有的都会转换（ <code>null</code>、<code>undefined</code>、<code>boolean</code> 和空字符串 <code>&#39;&#39;</code>），这点我们需要了解<code>Fiber</code>本质是干什么的，首先我们看一下Fiber的数据结构长啥样：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">FiberNode</span>(<span class="params">tag, pendingProps, key, mode</span>) &#123;</span><br><span class="line">  <span class="comment">// Instance：这一层「是什么」</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">tag</span> = tag;               <span class="comment">// 节点类型：FunctionComponent / HostComponent / ClassComponent / SuspenseComponent …</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">key</span> = key;               <span class="comment">// 列表身份</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">elementType</span> = <span class="literal">null</span>;      <span class="comment">// 原始组件类型的引用</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">type</span> = <span class="literal">null</span>;             <span class="comment">// 解析后的类型（lazy 解析后的组件函数等）</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">stateNode</span> = <span class="literal">null</span>;        <span class="comment">// 对应的真实实例（DOM 节点 / 类组件实例 / FiberRoot）</span></span><br><span class="line"></span><br><span class="line">  <span class="comment">// Fiber：树的结构，用三个指针替代 children 数组</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">return</span> = <span class="literal">null</span>;           <span class="comment">// 父节点</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">child</span> = <span class="literal">null</span>;            <span class="comment">// 第一个子节点</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">sibling</span> = <span class="literal">null</span>;          <span class="comment">// 下一个兄弟节点</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">index</span> = <span class="number">0</span>;               <span class="comment">// 在兄弟中的序号</span></span><br><span class="line"></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">ref</span> = <span class="literal">null</span>;</span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">refCleanup</span> = <span class="literal">null</span>;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 数据：这次渲染的输入与上次渲染的结果</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">pendingProps</span> = pendingProps;   <span class="comment">// 新 props（这次要算的）</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">memoizedProps</span> = <span class="literal">null</span>;          <span class="comment">// 旧 props（上次算完的）</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">updateQueue</span> = <span class="literal">null</span>;            <span class="comment">// 状态更新队列（类组件 / Hooks）</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">memoizedState</span> = <span class="literal">null</span>;          <span class="comment">// 上次渲染的结果（函数组件里就是 Hooks 链表）</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">dependencies</span> = <span class="literal">null</span>;           <span class="comment">// 用到的 context 依赖</span></span><br><span class="line"></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">mode</span> = mode;             <span class="comment">// 运行模式标志位：StrictMode、ConcurrentMode、ProfileMode…</span></span><br><span class="line"></span><br><span class="line">  <span class="comment">// Effects：这次渲染需要做的副作用</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">flags</span> = <span class="title class_">NoFlags</span>;         <span class="comment">// 本节点的副作用位掩码（commit 阶段消费）</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">subtreeFlags</span> = <span class="title class_">NoFlags</span>;  <span class="comment">// 整棵子树的副作用位掩码（用于跳过无副作用子树）</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">deletions</span> = <span class="literal">null</span>;        <span class="comment">// 本次要删除的子节点</span></span><br><span class="line"></span><br><span class="line">  <span class="comment">// 调度：优先级</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">lanes</span> = <span class="title class_">NoLanes</span>;         <span class="comment">// 本节点上的待处理更新</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">childLanes</span> = <span class="title class_">NoLanes</span>;    <span class="comment">// 子树上是否有待处理更新</span></span><br><span class="line"></span><br><span class="line">  <span class="comment">// 双缓冲：指向另一棵树里的「自己」</span></span><br><span class="line">  <span class="variable language_">this</span>.<span class="property">alternate</span> = <span class="literal">null</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这些属性大概让Fiber在reconciler阶段承载了三个责任：</p>
+<ul>
+<li>工作单元：参与调度、可中断、可重放的最小单位。</li>
+<li>双缓冲与副作用载体：<code>current</code> 和 <code>workInProgress</code>、<code>effect</code> 链表、<code>flags</code>。</li>
+<li>状态载体：<code>memoizedState</code>、hooks 链表、<code>stateNode</code>。<br>而空值没有以上的东西需要处理，所以不需要转化成<code>Fiber</code>。</li>
+</ul>
+<p>Fiber树用左孩子右兄弟的口诀去建造，这也是树的孩子指针为什么不是<code>children</code>的原因：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">  App（return: null）</span><br><span class="line">   │ child</span><br><span class="line">   ▼</span><br><span class="line">Header ───sibling──▶ Main ───sibling──▶ Footer</span><br><span class="line">                        │ child</span><br><span class="line">                        ▼</span><br><span class="line">                      List</span><br><span class="line">                        │ child</span><br><span class="line">                        ▼</span><br><span class="line">                      Item1 ───sibling──▶ Item2 ───sibling──▶ Item3</span><br></pre></td></tr></table></figure>
+<h3 id="Lanes——节点调度的优先级"><a href="#Lanes——节点调度的优先级" class="headerlink" title="Lanes——节点调度的优先级"></a>Lanes——节点调度的优先级</h3><p><code>lanes</code>规定的优先级是挂在<code>fiber</code>节点上的，也是这个阶段的工作优先级，这里我们需要学的主要是这个航道模型的设计思想，先看看这个模型：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">TotalLanes</span> = <span class="number">31</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">NoLanes</span> = <span class="number">0b0000000000000000000000000000000</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">NoLane</span>  = <span class="number">0b0000000000000000000000000000000</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">SyncHydrationLane</span>          = <span class="number">0b0000000000000000000000000000001</span>; <span class="comment">// bit 0</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">SyncLane</span>                   = <span class="number">0b0000000000000000000000000000010</span>; <span class="comment">// bit 1</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">InputContinuousHydrationLane</span> = <span class="number">0b0000000000000000000000000000100</span>; <span class="comment">// bit 2</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">InputContinuousLane</span>        = <span class="number">0b0000000000000000000000000001000</span>; <span class="comment">// bit 3</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">DefaultHydrationLane</span>       = <span class="number">0b0000000000000000000000000010000</span>; <span class="comment">// bit 4</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">DefaultLane</span>                = <span class="number">0b0000000000000000000000000100000</span>; <span class="comment">// bit 5</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">GestureLane</span>                = <span class="number">0b0000000000000000000000001000000</span>; <span class="comment">// bit 6</span></span><br><span class="line"><span class="keyword">const</span> <span class="title class_">TransitionHydrationLane</span>           = <span class="number">0b0000000000000000000000010000000</span>; <span class="comment">// bit 7</span></span><br><span class="line"><span class="keyword">const</span> <span class="title class_">TransitionLane1</span>                   = <span class="number">0b0000000000000000000000100000000</span>; <span class="comment">// bit 8</span></span><br><span class="line"><span class="comment">// … TransitionLane2 ~ TransitionLane10（bit 9 ~ 17）</span></span><br><span class="line"><span class="keyword">const</span> <span class="title class_">TransitionLane11</span>                  = <span class="number">0b0000000000001000000000000000000</span>; <span class="comment">// bit 18</span></span><br><span class="line"><span class="comment">// … TransitionLane12 ~ TransitionLane14（bit 19 ~ 21）</span></span><br><span class="line"><span class="keyword">const</span> <span class="title class_">RetryLane1</span>                        = <span class="number">0b0000000010000000000000000000000</span>; <span class="comment">// bit 22</span></span><br><span class="line"><span class="comment">// … RetryLane2 ~ RetryLane4（bit 23 ~ 25）</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">SelectiveHydrationLane</span>     = <span class="number">0b0000100000000000000000000000000</span>; <span class="comment">// bit 26</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">IdleHydrationLane</span>          = <span class="number">0b0001000000000000000000000000000</span>; <span class="comment">// bit 27</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">IdleLane</span>                   = <span class="number">0b0010000000000000000000000000000</span>; <span class="comment">// bit 28</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">OffscreenLane</span>              = <span class="number">0b0100000000000000000000000000000</span>; <span class="comment">// bit 29</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">DeferredLane</span>               = <span class="number">0b1000000000000000000000000000000</span>; <span class="comment">// bit 30</span></span><br></pre></td></tr></table></figure>
+
+<p>31位航道布局，bit 位越低优先级越高，为什么不用number呢，这里React主要是利用了位运算的技巧，我们以几个常见的场景来讲：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 合并两组优先级：一个 | 搞定</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">mergeLanes</span>(<span class="params">a, b</span>) &#123; <span class="keyword">return</span> a | b; &#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 判断某组里是否包含另一个（子集关系）</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">includesSomeLane</span>(<span class="params">a, b</span>) &#123; <span class="keyword">return</span> (a &amp; b) !== <span class="title class_">NoLanes</span>; &#125;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">isSubsetOfLanes</span>(<span class="params">set, subset</span>) &#123; <span class="keyword">return</span> (set &amp; subset) === subset; &#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 取最高优先级 lane：最低位的 1（常见实现是 lanes &amp; -lanes）</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">getHighestPriorityLane</span>(<span class="params">lanes</span>) &#123;</span><br><span class="line">  <span class="keyword">return</span> lanes &amp; -lanes;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>可以看到这几个操作很简单，如果我们用number，合并优先级只能转化为一个数组，包含和取最低则是需要遍历，性能肯定是不如航道模型的。</p>
+<blockquote>
+<p>tips：这里取最高优先级lane用到的是位运算lowbit技巧，感兴趣的可以去了解一下。</p>
+</blockquote>
+<p>这里需要单独说一下<code>NoLane</code>和<code>NoLanes</code>的区别：两者值都是 <code>0</code>，但语义不同，<code>NoLane</code> 是单条 lane 的空值（表示没有分配到某条 lane），<code>NoLanes</code> 是 lanes 集合的空集。</p>
+<p>再附两张表：</p>
+<p>1、各段含义</p>
+<table>
+<thead>
+<tr>
+<th>位区间</th>
+<th>常量</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td><code>SyncHydrationLane</code></td>
+<td>同步水合</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>SyncLane</code></td>
+<td>离散事件更新（点击、输入）</td>
+</tr>
+<tr>
+<td>2 &#x2F; 3</td>
+<td><code>InputContinuousHydrationLane</code> &#x2F; <code>InputContinuousLane</code></td>
+<td>连续交互（拖拽、滚轮）+ 其水合</td>
+</tr>
+<tr>
+<td>4 &#x2F; 5</td>
+<td><code>DefaultHydrationLane</code> &#x2F; <code>DefaultLane</code></td>
+<td>默认优先级（异步回调、网络）+ 其水合</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>GestureLane</code></td>
+<td>手势 transition（实验）</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>TransitionHydrationLane</code></td>
+<td>过渡水合</td>
+</tr>
+<tr>
+<td>8–17</td>
+<td><code>TransitionLane1..10</code></td>
+<td>普通 transition，10 条</td>
+</tr>
+<tr>
+<td>18–21</td>
+<td><code>TransitionLane11..14</code></td>
+<td>可延迟 transition（<code>TransitionDeferredLanes</code>）</td>
+</tr>
+<tr>
+<td>22–25</td>
+<td><code>RetryLane1..4</code></td>
+<td>Suspense 重试</td>
+</tr>
+<tr>
+<td>26</td>
+<td><code>SelectiveHydrationLane</code></td>
+<td>选择性水合</td>
+</tr>
+<tr>
+<td>27 &#x2F; 28</td>
+<td><code>IdleHydrationLane</code> &#x2F; <code>IdleLane</code></td>
+<td>空闲 + 空闲水合</td>
+</tr>
+<tr>
+<td>29</td>
+<td><code>OffscreenLane</code></td>
+<td>离屏渲染（预渲染&#x2F;隐藏）</td>
+</tr>
+<tr>
+<td>30</td>
+<td><code>DeferredLane</code></td>
+<td>延迟工作（通常与其他 lane 纠缠）</td>
+</tr>
+<tr>
+<td>2、 位运算表</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>语义</td>
+<td>代码</td>
+<td>复杂度</td>
+</tr>
+<tr>
+<td>并集（加入待办）</td>
+<td><code>a | b</code>（<code>mergeLanes</code>）</td>
+<td>O(1)，一条机器指令</td>
+</tr>
+<tr>
+<td>差集（移除）</td>
+<td><code>a &amp; ~b</code>（<code>removeLanes</code>）</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>交集（判断某 lane 是否在其中）</td>
+<td><code>(a &amp; b) !== NoLanes</code>（<code>includesSomeLane</code>）</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>子集判断</td>
+<td><code>(set &amp; subset) === subset</code>（<code>isSubsetOfLanes</code>）</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>取最高优先级 lane（最低 set bit）</td>
+<td><code>lanes &amp; -lanes</code>（<code>getHighestPriorityLane</code>，<code>:755</code>）</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>取最低优先级 set bit 的下标</td>
+<td><code>31 - clz32(lanes)</code>（<code>pickArbitraryLaneIndex</code>，<code>:775</code>）</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>遍历所有 set bit</td>
+<td>while (lanes &gt; 0) { const lane &#x3D; 1 &lt;&lt; pickArbitraryLaneIndex(lanes); …; lanes &amp;&#x3D; ~lane; }</td>
+<td>O(k)，k 为置位数（≤31）</td>
+</tr>
+<tr>
+<td>判断一组 lane 里有没有非 idle 工作</td>
+<td><code>(lanes &amp; NonIdleLanes) !== NoLanes</code></td>
+<td>O(1)</td>
+</tr>
+</tbody></table>
+<h3 id="WIP——双缓冲"><a href="#WIP——双缓冲" class="headerlink" title="WIP——双缓冲"></a>WIP——双缓冲</h3><p>双缓冲机制大家应该有所了解了，其实浏览器渲染流程也用到了双缓冲，这算是一种典型的设计思想吧，<strong>防止正在构建的状态破坏好的状态，而且因为意外中断了还修复不了</strong>。render阶段其实也只会改WIP，也是防止破坏current。创建函数如下：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">createWorkInProgress</span>(<span class="params">current, pendingProps</span>) &#123;</span><br><span class="line">  <span class="keyword">let</span> workInProgress = current.<span class="property">alternate</span>;</span><br><span class="line">  <span class="keyword">if</span> (workInProgress === <span class="literal">null</span>) &#123;</span><br><span class="line">    <span class="comment">// 第一次更新：借用池子里的「另一个」节点（懒创建，避免只为未更新的节点分配对象）</span></span><br><span class="line">    workInProgress = <span class="title function_">createFiber</span>(current.<span class="property">tag</span>, pendingProps, current.<span class="property">key</span>, current.<span class="property">mode</span>);</span><br><span class="line">    workInProgress.<span class="property">elementType</span> = current.<span class="property">elementType</span>;</span><br><span class="line">    workInProgress.<span class="property">type</span> = current.<span class="property">type</span>;</span><br><span class="line">    workInProgress.<span class="property">stateNode</span> = current.<span class="property">stateNode</span>;</span><br><span class="line">    workInProgress.<span class="property">alternate</span> = current;</span><br><span class="line">    current.<span class="property">alternate</span> = workInProgress;</span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    workInProgress.<span class="property">pendingProps</span> = pendingProps;</span><br><span class="line">    workInProgress.<span class="property">flags</span> = <span class="title class_">NoFlags</span>;          <span class="comment">// 副作用标记清零</span></span><br><span class="line">    workInProgress.<span class="property">subtreeFlags</span> = <span class="title class_">NoFlags</span>;</span><br><span class="line">    workInProgress.<span class="property">deletions</span> = <span class="literal">null</span>;</span><br><span class="line">    <span class="comment">// …</span></span><br><span class="line">  &#125;</span><br><span class="line">  workInProgress.<span class="property">flags</span> = current.<span class="property">flags</span> &amp; <span class="title class_">StaticMask</span>; <span class="comment">// 只保留静态副作用（如 Ref 之类的某些长期标记）</span></span><br><span class="line">  workInProgress.<span class="property">childLanes</span> = current.<span class="property">childLanes</span>;</span><br><span class="line">  workInProgress.<span class="property">lanes</span> = current.<span class="property">lanes</span>;</span><br><span class="line">  workInProgress.<span class="property">child</span> = current.<span class="property">child</span>;</span><br><span class="line">  workInProgress.<span class="property">memoizedProps</span> = current.<span class="property">memoizedProps</span>;</span><br><span class="line">  workInProgress.<span class="property">memoizedState</span> = current.<span class="property">memoizedState</span>;</span><br><span class="line">  workInProgress.<span class="property">updateQueue</span> = current.<span class="property">updateQueue</span>;</span><br><span class="line">  <span class="comment">// dependencies 必须浅拷贝：它在 render 期间会被修改，不能污染 current</span></span><br><span class="line">  workInProgress.<span class="property">dependencies</span> = current.<span class="property">dependencies</span> === <span class="literal">null</span> ? <span class="literal">null</span> : &#123; ... &#125;;</span><br><span class="line">  <span class="keyword">return</span> workInProgress;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里要说到<code>alternate</code>这个属性，也是<code>fiber</code>架构双缓冲的关键，如前面fiber定义注释里所说：<code>指向另一棵树里的「自己」</code>，翻译过来就是：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">current.<span class="property">alternate</span> = workInProgress</span><br><span class="line">workInProgress.<span class="property">alternate</span> = current</span><br></pre></td></tr></table></figure>
+
+<p>为什么设置成这种镜像模式？<br>很简单，render是可能会被打断的，因此current可以保存workInProgress的状态，下一次workInProgress可以直接复用旧节点。</p>
+<h2 id="调度器的入口"><a href="#调度器的入口" class="headerlink" title="调度器的入口"></a>调度器的入口</h2><h3 id="Task——调度器的工作单元"><a href="#Task——调度器的工作单元" class="headerlink" title="Task——调度器的工作单元"></a>Task——调度器的工作单元</h3><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> opaque type <span class="title class_">Task</span> = &#123;</span><br><span class="line">  <span class="attr">id</span>: number,                    <span class="comment">// 自增 ID，保证插入顺序</span></span><br><span class="line">  <span class="attr">callback</span>: <span class="title class_">Callback</span> | <span class="literal">null</span>,     <span class="comment">// 任务函数，返回 continuation 可续跑；置 null 表示已取消</span></span><br><span class="line">  <span class="attr">priorityLevel</span>: <span class="title class_">PriorityLevel</span>,  <span class="comment">// Immediate/UserBlocking/Normal/Low/Idle</span></span><br><span class="line">  <span class="attr">startTime</span>: number,             <span class="comment">// 可执行时间（now + delay）</span></span><br><span class="line">  <span class="attr">expirationTime</span>: number,        <span class="comment">// 过期时间 = startTime + 该优先级 timeout</span></span><br><span class="line">  <span class="attr">sortIndex</span>: number,             <span class="comment">// 堆排序键，入队时赋值</span></span><br><span class="line">  isQueued?: boolean,            <span class="comment">// 仅 profiling 用</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>这里优先级分为5个档位：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">NoPriority</span>       = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">ImmediatePriority</span> = <span class="number">1</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">UserBlockingPriority</span> = <span class="number">2</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">NormalPriority</span>   = <span class="number">3</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">LowPriority</span>      = <span class="number">4</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">IdlePriority</span>     = <span class="number">5</span>;</span><br></pre></td></tr></table></figure>
+<h2 id="Render"><a href="#Render" class="headerlink" title="Render"></a>Render</h2><p>在了解到基本数据结构和优先级策略之后，我们再来梳理这个阶段reconciler和scheduler是怎么工作的。</p>
+<p>先看看完整流程：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">setState / dispatchSetState</span><br><span class="line">  └─ scheduleUpdateOnFiber                      </span><br><span class="line">       └─ ensureRootIsScheduled                  </span><br><span class="line">            → 把 root 挂进 firstScheduledRoot 链表，安排一个微任务</span><br><span class="line">       └─ processRootScheduleInMicrotask         (微任务里执行)</span><br><span class="line">            └─ scheduleTaskForRootDuringMicrotask </span><br><span class="line">                 ├─ 选 lane（getNextLanes）、markStarvedLanesAsExpired</span><br><span class="line">                 ├─ 同步 lane：不建 Scheduler task，callbackNode = null</span><br><span class="line">                 └─ 并发 lane：Scheduler_scheduleCallback(优先级,</span><br><span class="line">                              performWorkOnRootViaSchedulerTask.bind(null, root))</span><br><span class="line">                                   └─ unstable_scheduleCallback</span><br><span class="line">                                        → taskQueue / timerQueue + requestHostCallback</span><br><span class="line">   微任务末尾 flushSyncWorkAcrossRoots_impl → performSyncWorkOnRoot    (同步路径)</span><br><span class="line">                                                   │</span><br><span class="line">Scheduler workLoop (Scheduler.js:193) 取出 task 执行回调 ◄──┘</span><br><span class="line">  └─ performWorkOnRootViaSchedulerTask          </span><br><span class="line">       └─ performWorkOnRoot(root, lanes, forceSync)   </span><br><span class="line">            ├─ renderRootSync        → workLoopSync        </span><br><span class="line">            └─ renderRootConcurrent  → workLoopConcurrentByScheduler</span><br><span class="line">                 └─ workLoopConcurrentByScheduler：</span><br><span class="line">                      while (workInProgress !== null &amp;&amp; !shouldYield())</span><br><span class="line">                          performUnitOfWork(workInProgress)   </span><br><span class="line">                               ├─ beginWork    </span><br><span class="line">                               └─ completeUnitOfWork / completeWork </span><br><span class="line">                               </span><br><span class="line">ReactFiberCompleteWork.js:1111</span><br><span class="line">       render 完成后回到 performWorkOnRoot：</span><br><span class="line">            ├─ 外部 store 一致性检查（不一致则重新 renderRootSync）</span><br><span class="line">            └─ completeRoot  → commitRoot :（commit 阶段也在同一 reconciler）</span><br></pre></td></tr></table></figure>
+
+<p>看起来很复杂对不对？但实际上，我们不需要背下什么步骤，只要了解其中的算法设计思想，就自然而然懂了。大致分为三层算法：</p>
+<ul>
+<li>以<code>Task</code>为单位，由scheduler调度的单线程协作式时间切片算法，核心是两个小顶堆+时间切片。</li>
+<li>以<code>Fiber</code>为单位，由reconciler调度的以lanes优先级为核心的调度算法。</li>
+<li>以<code>Fiber</code>为单位，由reconciler调度的Fiber diff算法，核心是双缓冲+DFS。</li>
+</ul>
+<p>下面详细解析这三部分：</p>
+<h3 id="Scheduler——以Task为核心的协作式时间片"><a href="#Scheduler——以Task为核心的协作式时间片" class="headerlink" title="Scheduler——以Task为核心的协作式时间片"></a>Scheduler——以Task为核心的协作式时间片</h3><h4 id="调度算法的核心数据结构"><a href="#调度算法的核心数据结构" class="headerlink" title="调度算法的核心数据结构"></a>调度算法的核心数据结构</h4><p>对于<code>Task</code>的数据结构，我们已经了解过了，进一步的，我们首先来了解调度Task的数据结构，两个小顶堆：</p>
+<ul>
+<li><code>taskQueue</code>：可以执行的任务，<code>sortIndex</code>为<code>expirationTime</code>，因此堆顶的的任务最紧急，也是最早过期。</li>
+<li><code>timerQueue</code>：还没到<code>startTime</code>的延迟任务，<code>sortIndex</code>为<code>startTime</code>，因此堆顶的任务意味着最早到。</li>
+</ul>
+<p>二者关系如下：</p>
+<pre class="mermaid">%%{init: {"theme": "base", "themeVariables": {"fontSize": "14px", "lineColor": "#7A869A", "textColor": "#243447", "mainBkg": "#F7FAFF", "primaryColor": "#E8F0FE", "primaryBorderColor": "#4285F4", "primaryTextColor": "#1A3B6E"}}}%%
+flowchart LR
+    A["unstable_scheduleCallback"] -->|"startTime > now"| TQ[("timerQueue<br/>堆键 = startTime")]
+    A -->|"startTime <= now"| KQ[("taskQueue<br/>堆键 = expirationTime")]
+    TQ -->|"advanceTimers：startTime 已到"| KQ
+    TQ -->|"堆顶还没到点"| TO["requestHostTimeout<br/>setTimeout 到 startTime"]
+    KQ -->|"workLoop 取堆顶"| RUN["执行 callback"]
+    RUN -->|"返回续体函数"| KEEP["Task 原地保留<br/>换 callback，下次时间片继续"]
+    RUN -->|"正常完成"| POP["pop 出堆"]
+    RUN -->|"被取消：callback = null"| LAZY["留在堆里<br/>到堆顶才被丢弃"]
+
+    classDef entry fill:#E8F0FE,stroke:#4285F4,color:#1A3B6E,stroke-width:1.5px;
+    classDef queue fill:#F3E8FD,stroke:#9B59B6,color:#4A235A,stroke-width:1.5px;
+    classDef action fill:#E6F6EC,stroke:#2E9E5B,color:#1B5E38,stroke-width:1.5px;
+    classDef yield fill:#E4F5F6,stroke:#17A2B8,color:#0E5560,stroke-width:1.5px;
+    classDef cancel fill:#FDECEC,stroke:#D9534F,color:#7B1E1B,stroke-width:1.5px;
+
+    class A entry;
+    class TQ,KQ queue;
+    class RUN,POP action;
+    class TO,KEEP yield;
+    class LAZY cancel;</pre>
+<p>注意一个 Task 同一时刻只在一个堆里，所以从 <code>timerQueue</code> 搬到 <code>taskQueue</code> 时会把 <code>sortIndex</code> 改写为 <code>expirationTime</code>。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// Scheduler.js:103-126（节选）</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">advanceTimers</span>(<span class="params">currentTime</span>) &#123;</span><br><span class="line">  <span class="keyword">let</span> timer = <span class="title function_">peek</span>(timerQueue);</span><br><span class="line">  <span class="keyword">while</span> (timer !== <span class="literal">null</span>) &#123;</span><br><span class="line">    <span class="keyword">if</span> (timer.<span class="property">callback</span> === <span class="literal">null</span>) &#123;</span><br><span class="line">      <span class="title function_">pop</span>(timerQueue);                       <span class="comment">// 取消的延迟任务，到顶即丢</span></span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (timer.<span class="property">startTime</span> &lt;= currentTime) &#123;</span><br><span class="line">      <span class="title function_">pop</span>(timerQueue);</span><br><span class="line">      timer.<span class="property">sortIndex</span> = timer.<span class="property">expirationTime</span>; <span class="comment">// 换排序键</span></span><br><span class="line">      <span class="title function_">push</span>(taskQueue, timer);                 <span class="comment">// 进就绪堆</span></span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      <span class="keyword">return</span>;                                 <span class="comment">// 堆顶没到点，其余更晚</span></span><br><span class="line">    &#125;</span><br><span class="line">    timer = <span class="title function_">peek</span>(timerQueue);</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>关于堆本身的知识，可以去算法修炼手册去了解，这里就不赘述了。我们只提react这里用到的一个技巧，懒删除。<br>我们知道，最小堆取堆顶<code>peek()</code>是<code>O(1)</code>的，但删除堆中任意第<code>i</code>个节点要下沉调整，是<code>O(log n)</code>的，react这里用墓碑法懒删除把「取消任务」的代价降到了<code>O(1)</code>，关键在于</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (timer.<span class="property">callback</span> === <span class="literal">null</span>) &#123;</span><br><span class="line">  <span class="title function_">pop</span>(timerQueue);                       <span class="comment">// 取消的延迟任务，到顶即丢</span></span><br><span class="line">&#125; </span><br></pre></td></tr></table></figure>
+<p>这个分支，callback为null的timer会直接被弹出，那我们只需要在取消第i个数据的时候设置其callback为null，其实就相当于删除了这个task，只不过它真正从堆里消失要等到冒泡至堆顶被<code>pop()</code>弹出那一刻，<code>O(log n)</code>的移除成本被推迟了，就相当于提前立了个碑，这也是墓碑法命名的由来。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// Scheduler.js:429-440</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">unstable_cancelCallback</span>(<span class="params">task</span>) &#123;</span><br><span class="line">  task.<span class="property">callback</span> = <span class="literal">null</span>;  <span class="comment">// 只标记，不删</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h4 id="时间片调度"><a href="#时间片调度" class="headerlink" title="时间片调度"></a>时间片调度</h4><p>前面我们只是知道了task调度时的操作，什么时候调度，为什么这么调度我们都不知道，想要知道这层，我们下一步得知道时间片的调度。</p>
+<p>首先我们得知道时间片是如何在浏览器主线程进行调度的，一片是多长时间。</p>
+<p>这里我们需要先思考为什么react要用到时间片，我们知道，浏览器主线程除了进行JS任务之外，还需要进行浏览器渲染周期，而浏览器渲染流程除了对齐vsync之外，还需要确定当前浏览器主线程是否空闲，也就是等JS任务。但我们知道浏览器渲染周期才是页面更新的关键，所以我们在设置长JS任务的时候，就会去进行分片处理，把主线程让渡给浏览器渲染流程（详细见浏览器圣经），这里react采用的也是这个思想，因此设置了<code>5ms的分片</code>（<code>frameYieldMs</code>，可通过 <code>forceFrameRate</code> 调整），至于为什么默认取 5ms，应该是react测试出来的一个比较合适的值。</p>
+<p>至于用什么API让渡的呢，可以看下面浏览器现成API对照</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>方案</td>
+<td>触发时机</td>
+<td>问题</td>
+<td>结论</td>
+</tr>
+<tr>
+<td>同步递归 &#x2F; 循环</td>
+<td>调用栈内</td>
+<td>无法让出；任务数一多就长时间占住主线程</td>
+<td>只能用在一个时间片内部</td>
+</tr>
+<tr>
+<td><code>setTimeout(fn, 0)</code></td>
+<td>宏任务</td>
+<td>嵌套 5 层后强制 4ms 延迟；精度差；定时器需要额外管理</td>
+<td>只做「延迟任务」与兜底</td>
+</tr>
+<tr>
+<td><code>requestAnimationFrame</code></td>
+<td>下一帧渲染前</td>
+<td>必须等下一帧；标签页隐藏时暂停；与「任务优先级」不对应</td>
+<td>只适合动画，Scheduler 明确不用</td>
+</tr>
+<tr>
+<td><code>requestIdleCallback</code></td>
+<td>浏览器空闲</td>
+<td>触发时机由浏览器空闲状态决定、不可控，高优任务可能一直等不到，浏览器兼容性也不完整</td>
+<td>不用</td>
+</tr>
+<tr>
+<td><strong><code>MessageChannel</code></strong></td>
+<td>当前宏任务结束后、下个事件循环</td>
+<td>每个消息是一个独立宏任务，浏览器在宏任务之间可以做样式、布局、绘制、派发输入</td>
+<td><strong>采用</strong>（<code>Scheduler.js:546-553</code>）</td>
+</tr>
+<tr>
+<td>react采用的是MessagChannel，至于为什么不是微任务，因为一个事件循环的结尾是需要清空微任务的，我们需要的是执行完这部分之后就回到事件循环。</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>那么如何计时呢？看下面这段代码，注意这是一个MessageChannel消息处理器：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> <span class="title function_">performWorkUntilDeadline</span> = (<span class="params"></span>) =&gt; &#123;</span><br><span class="line">  needsPaint = <span class="literal">false</span>;</span><br><span class="line">  <span class="keyword">if</span> (isMessageLoopRunning) &#123;</span><br><span class="line">    <span class="keyword">const</span> currentTime = <span class="title function_">getCurrentTime</span>();</span><br><span class="line">    startTime = currentTime;            <span class="comment">// 本次时间片起点</span></span><br><span class="line">    <span class="keyword">let</span> hasMoreWork = <span class="literal">true</span>;</span><br><span class="line">    <span class="keyword">try</span> &#123;</span><br><span class="line">      hasMoreWork = <span class="title function_">flushWork</span>(currentTime);   <span class="comment">// → workLoop</span></span><br><span class="line">    &#125; <span class="keyword">finally</span> &#123;</span><br><span class="line">      <span class="keyword">if</span> (hasMoreWork) &#123;</span><br><span class="line">        <span class="title function_">schedulePerformWorkUntilDeadline</span>();   <span class="comment">// 还有工作：再发一个消息，不是递归调用</span></span><br><span class="line">      &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        isMessageLoopRunning = <span class="literal">false</span>;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>所以是每个宏任务开始的时候重置计时，续排也不递归，由<code>port.postMessage</code>推到下一个宏任务。</p>
+<p>而这里的每个宏任务指的是连续执行的一堆Task，核心loop如下：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// Scheduler.js:193 ~ 262</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">workLoop</span>(<span class="params">initialTime</span>) &#123;</span><br><span class="line">  <span class="keyword">let</span> currentTime = initialTime;</span><br><span class="line">  <span class="title function_">advanceTimers</span>(currentTime);</span><br><span class="line">  currentTask = <span class="title function_">peek</span>(taskQueue);</span><br><span class="line">  <span class="keyword">while</span> (currentTask !== <span class="literal">null</span>) &#123;</span><br><span class="line">    <span class="comment">// 条件 1：任务没过期，且时间片用完（或浏览器需要绘制）→ 让出</span></span><br><span class="line">    <span class="keyword">if</span> (!enableAlwaysYieldScheduler) &#123;</span><br><span class="line">      <span class="keyword">if</span> (currentTask.<span class="property">expirationTime</span> &gt; currentTime &amp;&amp; <span class="title function_">shouldYieldToHost</span>()) &#123;</span><br><span class="line">        <span class="keyword">break</span>;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">const</span> callback = currentTask.<span class="property">callback</span>;</span><br><span class="line">    <span class="keyword">if</span> (<span class="keyword">typeof</span> callback === <span class="string">&#x27;function&#x27;</span>) &#123;</span><br><span class="line">      currentTask.<span class="property">callback</span> = <span class="literal">null</span>;             <span class="comment">// 防止重入：回调里再调度同一任务不会重复执行</span></span><br><span class="line">      currentPriorityLevel = currentTask.<span class="property">priorityLevel</span>;</span><br><span class="line">      <span class="keyword">const</span> didUserCallbackTimeout = currentTask.<span class="property">expirationTime</span> &lt;= currentTime;</span><br><span class="line">      <span class="keyword">const</span> continuationCallback = <span class="title function_">callback</span>(didUserCallbackTimeout);</span><br><span class="line">      currentTime = <span class="title function_">getCurrentTime</span>();</span><br><span class="line"></span><br><span class="line">      <span class="keyword">if</span> (<span class="keyword">typeof</span> continuationCallback === <span class="string">&#x27;function&#x27;</span>) &#123;</span><br><span class="line">        <span class="comment">// 条件 2：返回了续体 → 立刻让出，不管时间片还剩多少</span></span><br><span class="line">        currentTask.<span class="property">callback</span> = continuationCallback;</span><br><span class="line">        <span class="title function_">advanceTimers</span>(currentTime);</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">      &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        <span class="keyword">if</span> (currentTask === <span class="title function_">peek</span>(taskQueue)) &#123;</span><br><span class="line">          <span class="title function_">pop</span>(taskQueue);                       <span class="comment">// 正常完成</span></span><br><span class="line">        &#125;</span><br><span class="line">        <span class="title function_">advanceTimers</span>(currentTime);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      <span class="title function_">pop</span>(taskQueue);                           <span class="comment">// 墓碑任务</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    currentTask = <span class="title function_">peek</span>(taskQueue);</span><br><span class="line">    <span class="keyword">if</span> (enableAlwaysYieldScheduler) &#123; <span class="comment">/* 实验分支，每次让出 */</span> &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span> (currentTask !== <span class="literal">null</span>) &#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    <span class="keyword">const</span> firstTimer = <span class="title function_">peek</span>(timerQueue);</span><br><span class="line">    <span class="keyword">if</span> (firstTimer !== <span class="literal">null</span>) &#123;</span><br><span class="line">      <span class="title function_">requestHostTimeout</span>(handleTimeout, firstTimer.<span class="property">startTime</span> - currentTime);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Scheduler.js:459-471</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">shouldYieldToHost</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">if</span> (!enableAlwaysYieldScheduler &amp;&amp; enableRequestPaint &amp;&amp; needsPaint) &#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">const</span> timeElapsed = <span class="title function_">getCurrentTime</span>() - startTime;</span><br><span class="line">  <span class="keyword">return</span> timeElapsed &gt;= frameInterval;   <span class="comment">// frameInterval 默认 5，可由 forceFrameRate 修改</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>现在看这个函数不会一头雾水了吧，看不懂的应该只有续体部分，我们单独讲一下，首先我们回到Task的数据结构中<code>callback</code>这个属性上，在Scheduler中，这个callback的类型是一个特殊签名：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">type <span class="title class_">Callback</span> = <span class="function">(<span class="params">didTimeout: boolean</span>) =&gt;</span> <span class="title class_">Callback</span> | <span class="literal">null</span> | <span class="keyword">void</span>;</span><br></pre></td></tr></table></figure>
+<p>这是一个返回函数的函数，代表的含义如下：</p>
+<ul>
+<li>返回函数表示：我还没做完，这是剩下的工作，并且在loop里看得出来，其在下次宏任务开始的时候还是在堆顶的；</li>
+<li>返回 <code>null</code>&#x2F;<code>undefined</code> 表示完成。<br>不过为什么要这么做呢，而不是新起一个任务？可以对比一下差距：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>返回续体</th>
+<th>重新 scheduleCallback</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>堆操作</td>
+<td>无（Task 仍在堆顶，<code>callback</code> 换掉）</td>
+<td>重新 push O(log n)，旧任务 pop</td>
+</tr>
+<tr>
+<td>任务身份</td>
+<td><code>id</code>、<code>expirationTime</code>、<code>priorityLevel</code> 全保留</td>
+<td>新 <code>id</code>、新 <code>expirationTime</code>，可能排到同优先级其他任务后面</td>
+</tr>
+<tr>
+<td>React 侧引用</td>
+<td><code>root.callbackNode</code> 仍指向同一 Task，能判断「任务是否被换掉」</td>
+<td><code>callbackNode</code> 被 cancel + 新值，判定失效</td>
+</tr>
+<tr>
+<td>饥饿保障</td>
+<td>原截止时间继续生效</td>
+<td>截止时间被推迟，可能永远等不到</td>
+</tr>
+<tr>
+<td>react 在 <code>performWorkOnRootViaSchedulerTask</code> 的结尾也正是利用这个续体协议：渲染没有完成 → 调 <code>scheduleTaskForRootDuringMicrotask(root)</code> → 如果 <code>root.callbackNode</code> 还是原来那个 Task → 返回 <code>performWorkOnRootViaSchedulerTask.bind(null, root)</code> 作为续体。Scheduler 把续体写回 <code>currentTask.callback</code> 并立刻让出，下一时间片从同一位置继续。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<pre class="mermaid">%%{init: {"theme": "base", "themeVariables": {"fontSize": "14px", "actorBkg": "#E8F0FE", "actorBorder": "#4285F4", "actorTextColor": "#1A3B6E", "actorLineColor": "#B8C7E0", "signalColor": "#5A6B85", "signalTextColor": "#243447", "labelBoxBkgColor": "#E6F6EC", "labelBoxBorderColor": "#2E9E5B", "labelTextColor": "#1B5E38", "loopTextColor": "#1B5E38", "noteBkgColor": "#E4F5F6", "noteBorderColor": "#17A2B8", "noteTextColor": "#0E5560"}}}%%
+sequenceDiagram
+    participant B as 浏览器事件循环
+    participant M as MessageChannel
+    participant S as Scheduler.workLoop
+    participant R as performWorkOnRootViaSchedulerTask
+    participant W as workLoopConcurrentByScheduler
+
+    B->>M: 宏任务：port.onmessage
+    M->>S: performWorkUntilDeadline（startTime = now）
+    S->>S: advanceTimers；currentTask = peek(taskQueue)
+    S->>R: 调 callback(didTimeout=false)
+    R->>R: performWorkOnRoot → renderRootConcurrent
+    loop 每 1 个 Fiber 检查一次 shouldYield() 或时间片到 5ms
+        R->>W: performUnitOfWork（beginWork / completeWork）
+    end
+    W-->>R: 让出：workInProgress 仍未完成
+    R->>R: scheduleTaskForRootDuringMicrotask
+    R-->>S: 返回续体函数
+    S->>S: currentTask.callback = 续体；advanceTimers；return true
+    S-->>M: flushWork 返回 hasMoreWork = true
+    M->>B: postMessage：排下一个宏任务
+    B->>B: 绘制、派发输入事件（主线程空出来了）
+    Note over B,W: 下一个宏任务：同一 Task 的续体接着跑</pre>
+<h4 id="优先级、超时与任务生命周期"><a href="#优先级、超时与任务生命周期" class="headerlink" title="优先级、超时与任务生命周期"></a>优先级、超时与任务生命周期</h4><p>这阶段最后一块拼图，就是<code>Task.priorityLevel</code>怎么映射到<code>Task.expirationTime</code>了：<br>主要由<code>unstable_scheduleCallback</code> 用优先级算 <code>expirationTime</code>，先计算timeout：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">switch</span> (priorityLevel) &#123;</span><br><span class="line">  <span class="keyword">case</span> <span class="title class_">ImmediatePriority</span>:</span><br><span class="line">    timeout = -<span class="number">1</span>; <span class="keyword">break</span>;              <span class="comment">// 立刻过期：同步执行</span></span><br><span class="line">  <span class="keyword">case</span> <span class="title class_">UserBlockingPriority</span>:</span><br><span class="line">    timeout = userBlockingPriorityTimeout; <span class="keyword">break</span>; <span class="comment">// 250ms</span></span><br><span class="line">  <span class="keyword">case</span> <span class="title class_">NormalPriority</span>:</span><br><span class="line">    timeout = normalPriorityTimeout; <span class="keyword">break</span>;       <span class="comment">// 5000ms</span></span><br><span class="line">  <span class="keyword">case</span> <span class="title class_">LowPriority</span>:</span><br><span class="line">    timeout = lowPriorityTimeout; <span class="keyword">break</span>;</span><br><span class="line">  <span class="keyword">case</span> <span class="title class_">IdlePriority</span>:</span><br><span class="line">    timeout = maxSigned31BitInt; <span class="keyword">break</span>;           <span class="comment">// 永不过期</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>对应timeout如下表：</p>
+<table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>常量</th>
+<th>timeout</th>
+<th>典型来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Immediate</td>
+<td>1</td>
+<td><code>-1</code></td>
+<td>立即过期：永远不切片，一口气跑完（React 现在基本不用，同步更新走微任务）</td>
+</tr>
+<tr>
+<td>UserBlocking</td>
+<td>2</td>
+<td><code>250ms</code></td>
+<td>离散&#x2F;连续用户输入（点击、拖拽）</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>3</td>
+<td><code>5000ms</code></td>
+<td>默认优先级（默认事件、普通更新、过渡）</td>
+</tr>
+<tr>
+<td>Low</td>
+<td>4</td>
+<td><code>10000ms</code></td>
+<td>可以晚一点的后台工作</td>
+</tr>
+<tr>
+<td>Idle</td>
+<td>5</td>
+<td><code>maxSigned31BitInt</code>（约 12.4 天）</td>
+<td>永不过期：只能捡真正空闲的时间片</td>
+</tr>
+</tbody></table>
+<p>然后计算<code>expirationTime = startTime + timeout</code>。注意<code>Immediate</code> 的 <code>expirationTime</code> 在入队时就小于 <code>now</code>，所以<code>workLoop</code>里让出任务的<code>currentTask.expirationTime &gt; currentTime</code>这个条件是永远不会执行的，会一直执行完不切片。</p>
+<p>到此，一个task的完整生命周期也可以绘制出来了：</p>
+<pre class="mermaid">%%{init: {"theme": "base", "themeVariables": {"fontSize": "14px", "lineColor": "#7A869A", "textColor": "#243447", "mainBkg": "#F7FAFF", "primaryColor": "#E8F0FE", "primaryBorderColor": "#4285F4", "primaryTextColor": "#1A3B6E"}}}%%
+flowchart TD
+    A["scheduleCallback：new Task"] --> B{"startTime > now?"}
+    B -->|是| C["timerQueue（sortIndex = startTime）"]
+    B -->|否| D["taskQueue（sortIndex = expirationTime）"]
+    C -->|"advanceTimers 到点"| D
+    C -->|"用户 cancelCallback"| X1["timerQueue 内 callback = null<br/>到堆顶时被 advanceTimers 丢弃"]
+    D --> E{"轮到它（堆顶）"}
+    E --> F["执行 callback<br/>执行前 callback 置 null 防重入"]
+    F --> G{"返回值"}
+    G -->|函数| H["写回 callback 作为续体<br/>立即 return true 让出"]
+    H --> E
+    G -->|"null / undefined"| I["pop(taskQueue)：完成"]
+    F -.->|"期间被 cancelCallback"| X2["callback 已是 null<br/>当前 Task 留在堆里，到堆顶时被 workLoop 丢弃"]
+
+    classDef entry fill:#E8F0FE,stroke:#4285F4,color:#1A3B6E,stroke-width:1.5px;
+    classDef queue fill:#F3E8FD,stroke:#9B59B6,color:#4A235A,stroke-width:1.5px;
+    classDef decision fill:#FEF3E0,stroke:#E8871E,color:#7A4A00,stroke-width:1.5px;
+    classDef action fill:#E6F6EC,stroke:#2E9E5B,color:#1B5E38,stroke-width:1.5px;
+    classDef yield fill:#E4F5F6,stroke:#17A2B8,color:#0E5560,stroke-width:1.5px;
+    classDef cancel fill:#FDECEC,stroke:#D9534F,color:#7B1E1B,stroke-width:1.5px;
+
+    class A entry;
+    class C,D queue;
+    class B,E,G decision;
+    class F,I action;
+    class H yield;
+    class X1,X2 cancel;</pre>
+
+<h3 id="Reconciler——以-Fiber-为单位、Lane-为优先级的调度"><a href="#Reconciler——以-Fiber-为单位、Lane-为优先级的调度" class="headerlink" title="Reconciler——以 Fiber 为单位、Lane 为优先级的调度"></a>Reconciler——以 Fiber 为单位、Lane 为优先级的调度</h3><p>在了解完Scheduler之后我们会发现一个问题：Scheduler只关注Task，但Task显然并不是最小处理单元，其怎么来的，优先级怎么确定的，Scheduler都不知道，这部分就需要lanes优先级模型来处理了</p>
+<p>这部分相比scheduler来说更复杂，我们得先知道大概流程是怎样的，不然会很懵：</p>
+<pre class="mermaid">%%{init: {"theme": "base", "themeVariables": {"fontSize": "14px", "lineColor": "#7A869A", "textColor": "#243447", "mainBkg": "#F7FAFF", "primaryColor": "#E8F0FE", "primaryBorderColor": "#4285F4", "primaryTextColor": "#1A3B6E"}}}%%
+flowchart TD
+    A["入口：setState / dispatch<br/>dispatchSetState → requestUpdateLane ①<br/>→ enqueueConcurrentHookUpdate ②<br/>→ scheduleUpdateOnFiber：markRootUpdated ③ + ensureRootIsScheduled ④"] --> B["微任务：processRootScheduleInMicrotask<br/>遍历 root 链表，对每个 root 调<br/>scheduleTaskForRootDuringMicrotask（⑤）"]
+    B --> C{"scheduleTaskForRootDuringMicrotask<br/>返回什么？（出口 1）"}
+    C -->|"NoLane"| X["没活 / 等数据 / 有未完成 commit<br/>取消 callbackNode，root 移出链表<br/>这次更新不渲染"]
+    C -->|"SyncLane"| D["同步分支：不建 Scheduler 任务<br/>微任务末尾 flushSyncWorkAcrossRoots_impl<br/>→ performSyncWorkOnRoot(root, lanes)"]
+    C -->|"newCallbackPriority"| E["并发分支：scheduleCallback(优先级, 回调)<br/>回调 = performWorkOnRootViaSchedulerTask.bind(null, root)<br/>写 root.callbackPriority / callbackNode"]
+    D -->|"forceSync = true"| F["performWorkOnRoot(root, lanes, forceSync) ⑥<br/>shouldTimeSlice ? renderRootConcurrent : renderRootSync"]
+    E -->|"Scheduler 调用；forceSync = didTimeout"| F
+    F --> G{"结局（出口 2）"}
+    G -->|"RootCompleted"| H["commitRoot：mutation → 切 root.current → layout<br/>屏幕更新"]
+    G -->|"RootInProgress"| I["让出：草稿留在 workInProgress<br/>不提交"]
+    G -->|"RootSuspended* / RootErrored*"| J["挂起等 ping，或同步重试 / 提交错误边界"]
+    H --> K["末尾 ensureRootIsScheduled(root)<br/>还有剩余 lane → 再排微任务"]
+    I --> K
+    J --> K
+    K -.->|"回到 ④，等下一轮"| B
+
+    classDef entry fill:#E8F0FE,stroke:#4285F4,color:#1A3B6E,stroke-width:1.5px;
+    classDef queue fill:#F3E8FD,stroke:#9B59B6,color:#4A235A,stroke-width:1.5px;
+    classDef decision fill:#FEF3E0,stroke:#E8871E,color:#7A4A00,stroke-width:1.5px;
+    classDef action fill:#E6F6EC,stroke:#2E9E5B,color:#1B5E38,stroke-width:1.5px;
+    classDef yield fill:#E4F5F6,stroke:#17A2B8,color:#0E5560,stroke-width:1.5px;
+    classDef cancel fill:#FDECEC,stroke:#D9534F,color:#7B1E1B,stroke-width:1.5px;
+
+    class A,B entry;
+    class E queue;
+    class C,G decision;
+    class D,F,H action;
+    class X,I,K yield;
+    class J cancel;</pre>
+
+<p>emmm，看起来是比较复杂，但这里看两个出口就行：</p>
+<ul>
+<li>第一个出口主要是在取lane，合成一个lanes集合之后决定是同步还是并发渲染，同步渲染不走Scheduler。</li>
+<li>第二个出口是这一轮结束之后怎么去选，判断的是root的状态，完成就去commit，没完成就继续排。<br>然后我们在讨论细节。</li>
+</ul>
+<h4 id="第一阶段：获取lanes，安排微任务"><a href="#第一阶段：获取lanes，安排微任务" class="headerlink" title="第一阶段：获取lanes，安排微任务"></a>第一阶段：获取lanes，安排微任务</h4><p>按顺序来，我们先看第一个出口，先看入口（编号1～4），其实看函数名大概就能知道，这里就是在获取fiber的lane，大概是这么个流程：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">dispatchSetState(fiber, queue, action)</span><br><span class="line"> ├─ ① requestUpdateLane(fiber)                     → lane（单 bit）</span><br><span class="line"> ├─ dispatchSetStateInternal(fiber, queue, action, lane)</span><br><span class="line"> │   ├─ isRenderPhaseUpdate? → 进 render 内队列（不经过调度）</span><br><span class="line"> │   ├─ 无同 lane pending 且能提前算出相同的 state? → bailout（不经过调度）</span><br><span class="line"> │   ├─ ② enqueueConcurrentHookUpdate(...)         → 写进并发更新队列，返回 root</span><br><span class="line"> │   └─ scheduleUpdateOnFiber(root, fiber, lane)</span><br><span class="line"> │       ├─ ③ markRootUpdated(root, lane)          → root.pendingLanes |= lane</span><br><span class="line"> │       └─ ④ ensureRootIsScheduled(root)          → root 入链表 + 排微任务</span><br></pre></td></tr></table></figure>
+<p><code>setState</code>触发dispatch之后，先用<code>requestUpdateLane(fiber)</code>获取这个fiber的lane优先级，然后内部进行分流：</p>
+<ul>
+<li><code>isRenderPhaseUpdate</code>：render阶段的update，直接进入render不需要调度</li>
+<li><code>无同 lane pending 且能提前算出相同的 state</code>：bailout用一次提前计算换掉整轮渲的乐观优化</li>
+<li><code>enqueueConcurrentHookUpdate</code>：可并发，进并发更新，返回root。<br>最后需要调度的都进入统一入口<code>scheduleUpdateOnFiber(root, fiber, lane)</code>，具体大致实现如下：</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ReactFiberHooks.js:3713-3741、3800-3820（节选，省略 DEV 检查与 eagerState 计算细节）</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">dispatchSetState</span>(<span class="params">fiber, queue, action</span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> lane = <span class="title function_">requestUpdateLane</span>(fiber);              <span class="comment">// ① 领 lane</span></span><br><span class="line">  <span class="title function_">dispatchSetStateInternal</span>(fiber, queue, action, lane);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">dispatchSetStateInternal</span>(<span class="params">fiber, queue, action, lane</span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> update = &#123; lane, action, <span class="attr">hasEagerState</span>: <span class="literal">false</span>, <span class="attr">eagerState</span>: <span class="literal">null</span>, <span class="attr">next</span>: <span class="literal">null</span>, … &#125;;</span><br><span class="line">  <span class="keyword">if</span> (<span class="title function_">isRenderPhaseUpdate</span>(fiber)) &#123;</span><br><span class="line">    <span class="title function_">enqueueRenderPhaseUpdate</span>(queue, update);          <span class="comment">// render 阶段调用：进渲染内的队列，不走调度</span></span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="comment">// 队列里没有同 lane 的 pending 更新时：先按 reducer 算一次 eagerState，</span></span><br><span class="line">  <span class="comment">// 结果与当前 state 相同（Object.is）就 bailout，根本不进调度</span></span><br><span class="line">  …</span><br><span class="line">  <span class="keyword">const</span> root = <span class="title function_">enqueueConcurrentHookUpdate</span>(fiber, queue, update, lane);   <span class="comment">// ② 入队</span></span><br><span class="line">  <span class="keyword">if</span> (root !== <span class="literal">null</span>) &#123;</span><br><span class="line">    <span class="title function_">scheduleUpdateOnFiber</span>(root, fiber, lane);         <span class="comment">// ③ 记账 + ④ 预约</span></span><br><span class="line">    <span class="title function_">entangleTransitionUpdate</span>(root, queue, lane);</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>scheduleUpdateOnFIber</code>内部主要干两件事：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"> <span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">scheduleUpdateOnFiber</span>(<span class="params">root, fiber, lane</span>) &#123;</span><br><span class="line">  <span class="title function_">markRootUpdated</span>(root, lane);      <span class="comment">// ③ root.pendingLanes |= lane；清 suspended/pinged/warm</span></span><br><span class="line">  <span class="title function_">ensureRootIsScheduled</span>(root);      <span class="comment">// ④ root 挂进调度链表，排一个微任务</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>markRootUpdated(root, lane)</code>：加入新获取的Lane，清理suspended&#x2F;pinged&#x2F;warm的lanes</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">markRootUpdated</span>(<span class="params">root: FiberRoot, updateLane: Lane</span>) &#123;</span><br><span class="line">  <span class="title function_">holdRootLanes</span>(root, updateLane);</span><br><span class="line">  root.<span class="property">pendingLanes</span> |= updateLane;          <span class="comment">// 加入待办</span></span><br><span class="line">  <span class="keyword">if</span> (enableDefaultTransitionIndicator) &#123;</span><br><span class="line">    root.<span class="property">indicatorLanes</span> |= updateLane &amp; <span class="title class_">TransitionLanes</span>;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="comment">// 清理</span></span><br><span class="line">  <span class="keyword">if</span> (updateLane !== <span class="title class_">IdleLane</span>) &#123;</span><br><span class="line">    root.<span class="property">suspendedLanes</span> = <span class="title class_">NoLanes</span>;</span><br><span class="line">    root.<span class="property">pingedLanes</span> = <span class="title class_">NoLanes</span>;</span><br><span class="line">    root.<span class="property">warmLanes</span> = <span class="title class_">NoLanes</span>;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>ensureRootIsScheduled(root)</code>：将更新的root挂进<strong>调度链表</strong>，并确定安排一个微任务等待调度（位于 <code>packages/react-reconciler/src/ReactFiberRootScheduler.js</code>，下文的 <code>processRootScheduleInMicrotask</code>、<code>scheduleTaskForRootDuringMicrotask</code>、<code>markStarvedLanesAsExpired</code> 也在该文件）</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">ensureRootIsScheduled</span>(<span class="params">root</span>) &#123;</span><br><span class="line">  <span class="comment">// ① 把 root 挂进调度链表（firstScheduledRoot → next → … → lastScheduledRoot）</span></span><br><span class="line">  <span class="keyword">if</span> (root === lastScheduledRoot || root.<span class="property">next</span> !== <span class="literal">null</span>) &#123;</span><br><span class="line">    <span class="comment">// 已经在链表里：快速路径</span></span><br><span class="line">  &#125; <span class="keyword">else</span> <span class="keyword">if</span> (lastScheduledRoot === <span class="literal">null</span>) &#123;</span><br><span class="line">    firstScheduledRoot = lastScheduledRoot = root;</span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    lastScheduledRoot.<span class="property">next</span> = root;</span><br><span class="line">    lastScheduledRoot = root;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// ② 标记可能有同步工作，并确保已安排一个微任务</span></span><br><span class="line">  mightHavePendingSyncWork = <span class="literal">true</span>;</span><br><span class="line">  <span class="title function_">ensureScheduleIsScheduled</span>();   <span class="comment">//下一步的调用起点</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>注意这里的调度链表<code>（firstScheduledRoot → next → … → lastScheduledRoot）</code>是一个节点为FiberRoot的链表，FiberRoot的结构长这样：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> type <span class="title class_">FiberRoot</span> = &#123;</span><br><span class="line">  ...<span class="title class_">BaseFiberRootProperties</span>,                    <span class="comment">// :211  必有</span></span><br><span class="line">  ...<span class="title class_">SuspenseCallbackOnlyFiberRootProperties</span>,    <span class="comment">// :318  enableSuspenseCallback</span></span><br><span class="line">  ...<span class="title class_">UpdaterTrackingOnlyFiberRootProperties</span>,     <span class="comment">// :304  DEV/enableUpdaterTracking</span></span><br><span class="line">  ...<span class="title class_">TransitionTracingOnlyFiberRootProperties</span>,   <span class="comment">// :370  Profile 构建</span></span><br><span class="line">  ...<span class="title class_">ProfilerCommitHooksOnlyFiberRootProperties</span>, <span class="comment">// :382  enableProfilerTimer</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>虽然定义为FiberRoot，但其并不是Fiber树的根节点，Fiber树的根节点是 <code>HostRoot</code> fiber（其 <code>stateNode</code> 反指这个 FiberRoot），这里的FiberRoot的定位其实是<strong>一个渲染根的控制对象&#x2F;上下文</strong>，承载了三重身份：</p>
+<ul>
+<li>调度层：lane 掩码 + LaneMap + <code>callbackNode/callbackPriority</code> + 链表 <code>next</code> </li>
+<li>锚点层：<code>current</code> 指向哪棵树、被树上的 fiber 用 <code>stateNode</code> 反向引用，是跨越双缓冲的稳定支点。</li>
+<li>宿主层：容器、错误回调、feature 配置，主要声明这个 root 跑在什么环境、出错怎么办。</li>
+</ul>
+<p><code>callbackNode/callbackPriority</code>马上就会用到，这两是成对更新的，是构成”这个 root 下一次要干什么”的快照语义，这个<code>callbackNode</code>的语义就是<strong>Schedule阶段的Task对象</strong>：</p>
+<ul>
+<li><code>callbackNode = null</code> + <code>callbackPriority = NoLane</code> → 没排任何任务</li>
+<li><code>callbackNode = null</code> + <code>callbackPriority = SyncLane</code> → 不排任务，就在本轮微任务末尾同步跑</li>
+<li><code>callbackNode = 任务对象</code> → 交给 Scheduler 时间切片</li>
+</ul>
+<h4 id="第二阶段：决策lanes，排任务"><a href="#第二阶段：决策lanes，排任务" class="headerlink" title="第二阶段：决策lanes，排任务"></a>第二阶段：决策lanes，排任务</h4><p>接着上文<code>ensureScheduleIsScheduled()</code>中会调用<code>scheduleImmediateRootScheduleTask()</code>，而这个函数就会调用流程图中的<code>processRootScheduleInMicrotask()</code>，在其中会遍历<code>root</code>链表，调用<code>scheduleTaskForRootDuringMicrotask</code>获取<code>nextLanes</code>，再根据<code>nextLanes</code>实现流程图的分流。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> next = root.<span class="property">next</span>; </span><br><span class="line"><span class="keyword">const</span> nextLanes = <span class="title function_">scheduleTaskForRootDuringMicrotask</span>(root, currentTime);</span><br></pre></td></tr></table></figure>
+
+<p>我们先看<code>scheduleTaskForRootDuringMicrotask</code>的实现，了解<code>nextLanes</code>的计算规则，也是这阶段的决策核心：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">scheduleTaskForRootDuringMicrotask</span>(<span class="params">root, currentTime</span>) &#123;</span><br><span class="line">  <span class="comment">// ① 先把可能饿死的 lane 标记过期</span></span><br><span class="line">  <span class="title function_">markStarvedLanesAsExpired</span>(root, currentTime);</span><br><span class="line"></span><br><span class="line">  <span class="comment">// ② 选这一轮要处理的 lane 组</span></span><br><span class="line">  <span class="keyword">const</span> nextLanes = <span class="title function_">getNextLanes</span>(</span><br><span class="line">    root,</span><br><span class="line">    root === workInProgressRoot ? workInProgressRootRenderLanes : <span class="title class_">NoLanes</span>,</span><br><span class="line">    rootHasPendingCommit,</span><br><span class="line">  );</span><br><span class="line">  <span class="comment">// 这里root和workInProgressRoot都是FiberRoot，后者表示的render阶段唯一一个处于渲染阶段的root</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">const</span> existingCallbackNode = root.<span class="property">callbackNode</span>;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// ③ 没工作 / 挂起等数据 / 有待完成 commit：取消任务，root 退出链表</span></span><br><span class="line">  <span class="keyword">if</span> (</span><br><span class="line">    nextLanes === <span class="title class_">NoLanes</span> ||</span><br><span class="line">    root.<span class="property">cancelPendingCommit</span> !== <span class="literal">null</span> ||</span><br><span class="line">    (root === workInProgressRoot &amp;&amp; <span class="title function_">isWorkLoopSuspendedOnData</span>())</span><br><span class="line">  ) &#123;</span><br><span class="line">    <span class="keyword">if</span> (existingCallbackNode !== <span class="literal">null</span>) <span class="title function_">cancelCallback</span>(existingCallbackNode);</span><br><span class="line">    root.<span class="property">callbackNode</span> = <span class="literal">null</span>;</span><br><span class="line">    root.<span class="property">callbackPriority</span> = <span class="title class_">NoLane</span>;</span><br><span class="line">    <span class="keyword">return</span> <span class="title class_">NoLane</span>;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// ④ 同步 lane：不建 Scheduler 任务，等微任务末尾统一 flush</span></span><br><span class="line">  <span class="keyword">if</span> (<span class="title function_">includesSyncLane</span>(nextLanes) &amp;&amp; !<span class="title function_">checkIfRootIsPrerendering</span>(root, nextLanes)) &#123;</span><br><span class="line">    <span class="keyword">if</span> (existingCallbackNode !== <span class="literal">null</span>) <span class="title function_">cancelCallback</span>(existingCallbackNode);</span><br><span class="line">    root.<span class="property">callbackPriority</span> = <span class="title class_">SyncLane</span>;</span><br><span class="line">    root.<span class="property">callbackNode</span> = <span class="literal">null</span>;</span><br><span class="line">    <span class="keyword">return</span> <span class="title class_">SyncLane</span>;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// ⑤ 并发 lane：映射到 Scheduler 优先级；同优先级复用旧 Task</span></span><br><span class="line">  <span class="keyword">const</span> existingCallbackPriority = root.<span class="property">callbackPriority</span>;</span><br><span class="line">  <span class="keyword">const</span> newCallbackPriority = <span class="title function_">getHighestPriorityLane</span>(nextLanes);</span><br><span class="line">  <span class="keyword">if</span> (</span><br><span class="line">    newCallbackPriority === existingCallbackPriority &amp;&amp;</span><br><span class="line">    <span class="comment">// act 环境下已有任务不是 act 假节点时，改走下面的重排分支</span></span><br><span class="line">    !(__DEV__ &amp;&amp; <span class="title class_">ReactSharedInternals</span>.<span class="property">actQueue</span> !== <span class="literal">null</span> &amp;&amp;</span><br><span class="line">      existingCallbackNode !== fakeActCallbackNode)</span><br><span class="line">  ) &#123;</span><br><span class="line">    <span class="keyword">return</span> newCallbackPriority;        <span class="comment">// 不重排、不取消，沿用已有 Task</span></span><br><span class="line">  &#125;</span><br><span class="line">  <span class="title function_">cancelCallback</span>(existingCallbackNode);</span><br><span class="line"></span><br><span class="line">  <span class="keyword">let</span> schedulerPriorityLevel;</span><br><span class="line">  <span class="keyword">switch</span> (<span class="title function_">lanesToEventPriority</span>(nextLanes)) &#123;</span><br><span class="line">    <span class="keyword">case</span> <span class="title class_">DiscreteEventPriority</span>:</span><br><span class="line">    <span class="keyword">case</span> <span class="title class_">ContinuousEventPriority</span>: schedulerPriorityLevel = <span class="title class_">UserBlockingSchedulerPriority</span>; <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="title class_">DefaultEventPriority</span>:    schedulerPriorityLevel = <span class="title class_">NormalSchedulerPriority</span>; <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="title class_">IdleEventPriority</span>:       schedulerPriorityLevel = <span class="title class_">IdleSchedulerPriority</span>; <span class="keyword">break</span>;</span><br><span class="line">    <span class="attr">default</span>:                      schedulerPriorityLevel = <span class="title class_">NormalSchedulerPriority</span>;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">const</span> newCallbackNode = <span class="title function_">scheduleCallback</span>(</span><br><span class="line">    schedulerPriorityLevel,</span><br><span class="line">    performWorkOnRootViaSchedulerTask.<span class="title function_">bind</span>(<span class="literal">null</span>, root),</span><br><span class="line">  );</span><br><span class="line">  root.<span class="property">callbackPriority</span> = newCallbackPriority;</span><br><span class="line">  root.<span class="property">callbackNode</span> = newCallbackNode;</span><br><span class="line">  <span class="keyword">return</span> newCallbackPriority;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>重点在于<code>getNextLanes</code>:<br><img src="/images/React%E8%A7%A3%E6%9E%90%E7%AC%AC%E4%B8%80%E7%AB%A0%E2%80%94%E2%80%94%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5%E5%92%8C%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B/getNextLanes-%E6%B5%81%E7%A8%8B%E5%9B%BE.svg" alt="700"><br>其实主要分为三个阶段，第四个阶段并不是这里的重点：</p>
+<ul>
+<li>第一阶段，判断lane是是否为空，空表示没有待办，直接退出。</li>
+<li>第二阶段，通过位运算进行lanes计算，主要是求交集，最先找没有被挂起的lanes，为空集则找被ping起来的，再为空就找没有被预热的，都没有就退出。</li>
+<li>第三阶段，主要是抢占算法，通过对比workInProgress的lanes优先级来判断是否需要抢占当前的渲染任务。</li>
+</ul>
+<h4 id="第三阶段：执行任务"><a href="#第三阶段：执行任务" class="headerlink" title="第三阶段：执行任务"></a>第三阶段：执行任务</h4><p>去掉<code>NoLanes</code>分支，同步和并发的最终都落到<code>performWorkOnRoot</code>这个函数，入口应该在这两个函数：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">performSyncWorkOnRoot</span>(root, lanes)  <span class="comment">//同步路径</span></span><br><span class="line"><span class="title function_">performWorkOnRootViaSchedulerTask</span>(root, didTimeout) <span class="comment">//并发路径</span></span><br></pre></td></tr></table></figure>
+
+<p>两者落入<code>performWorkOnRoot</code>之后，第一步就是判断是同步还是并发：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> shouldTimeSlice =</span><br><span class="line">  (!forceSync &amp;&amp;</span><br><span class="line">    !<span class="title function_">includesBlockingLane</span>(lanes) &amp;&amp;</span><br><span class="line">    !<span class="title function_">includesExpiredLane</span>(root, lanes)) ||</span><br><span class="line">  <span class="title function_">checkIfRootIsPrerendering</span>(root, lanes);</span><br><span class="line"></span><br><span class="line"><span class="keyword">let</span> exitStatus = shouldTimeSlice</span><br><span class="line">  ? <span class="title function_">renderRootConcurrent</span>(root, lanes)</span><br><span class="line">  : <span class="title function_">renderRootSync</span>(root, lanes, <span class="literal">true</span>);</span><br></pre></td></tr></table></figure>
+
+<p>其中<code>exitStatus</code>就是这一次的决策分流点，也就是流程图中的出口2</p>
+<table>
+<thead>
+<tr>
+<th>分流</th>
+<th><code>exitStatus</code></th>
+<th><code>performWorkOnRoot</code> 里做什么</th>
+<th>渲染结果去向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提交</td>
+<td><code>RootCompleted</code></td>
+<td>一致性检查通过后 <code>finishConcurrentRender(...)</code> → <code>completeRoot</code> → <code>commitRoot</code>：mutation → 切 <code>root.current</code> → layout</td>
+<td>DOM 更新，<code>root.current</code> 换成新树</td>
+</tr>
+<tr>
+<td>挂起等数据</td>
+<td><code>RootSuspended</code>、<code>RootSuspendedWithDelay</code>、<code>RootSuspendedAtTheShell</code></td>
+<td><code>finishConcurrentRender</code> 里 <code>markRootSuspended(...)</code>；到点的回退（仅 retry 的 throttle、非 transition 的 <code>RootSuspendedWithDelay</code> 占位符）照常提交</td>
+<td>不提交，等 ping &#x2F; timeout；lane 留在 <code>pendingLanes</code>，之后可被 ping 唤醒</td>
+</tr>
+<tr>
+<td>出错</td>
+<td><code>RootErrored</code>、<code>RootFatalErrored</code></td>
+<td><code>RootErrored</code> 先 <code>recoverFromConcurrentError</code> 同步重试一次，仍错则按错误边界提交；<code>RootFatalErrored</code> 走 <code>prepareFreshStack(NoLanes)</code> + <code>markRootSuspended</code> 直接退出</td>
+<td>可恢复的有提交结果；致命错误不提交</td>
+</tr>
+<tr>
+<td>让出（没跑完）</td>
+<td><code>RootInProgress</code></td>
+<td>直接 <code>break</code>，不提交</td>
+<td>草稿留在 <code>workInProgress</code>，下一片从这里继续</td>
+</tr>
+<tr>
+<td>其中 <code>RootCompleted</code> 之前，若本轮是并发渲染，还要做 <strong>外部 store 一致性检查</strong>：</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> finishedWork = root.<span class="property">current</span>.<span class="property">alternate</span>;</span><br><span class="line"><span class="keyword">if</span> (renderWasConcurrent &amp;&amp; !<span class="title function_">isRenderConsistentWithExternalStores</span>(finishedWork)) &#123;</span><br><span class="line">  <span class="comment">// 渲染期间被并发的全局事件改了外部 store（useSyncExternalStore 的快照过期）</span></span><br><span class="line">  <span class="comment">// 同步重渲染一遍，阻塞后续变更，防止撕裂（tearing）</span></span><br><span class="line">  exitStatus = <span class="title function_">renderRootSync</span>(root, lanes, <span class="literal">false</span>);</span><br><span class="line">  renderWasConcurrent = <span class="literal">false</span>;</span><br><span class="line">  <span class="keyword">continue</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>最后，这四个分流之后都汇到函数最后一行 <code>ensureRootIsScheduled(root)</code>，也就是流程图的循环，再次调度root，安排任务，附上关键逻辑的<code>performWorkOnRoot</code>：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">performWorkOnRoot</span>(<span class="params">root, lanes, forceSync</span>): <span class="keyword">void</span> &#123;   <span class="comment">// :1139</span></span><br><span class="line">  <span class="comment">// ① 重入守卫</span></span><br><span class="line">  <span class="keyword">if</span> ((executionContext &amp; (<span class="title class_">RenderContext</span> | <span class="title class_">CommitContext</span>)) !== <span class="title class_">NoContext</span>) &#123;</span><br><span class="line">    <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">Error</span>(<span class="string">&#x27;Should not already be working.&#x27;</span>);               <span class="comment">// :1144-1146</span></span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// ② 决定切片还是同步</span></span><br><span class="line">  <span class="keyword">const</span> shouldTimeSlice =</span><br><span class="line">    (!forceSync &amp;&amp;</span><br><span class="line">      !<span class="title function_">includesBlockingLane</span>(lanes) &amp;&amp;</span><br><span class="line">      !<span class="title function_">includesExpiredLane</span>(root, lanes))</span><br><span class="line"></span><br><span class="line">    || <span class="title function_">checkIfRootIsPrerendering</span>(root, lanes);                       <span class="comment">// :1170-1179</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">let</span> exitStatus = shouldTimeSlice</span><br><span class="line">    ? <span class="title function_">renderRootConcurrent</span>(root, lanes)</span><br><span class="line">    : <span class="title function_">renderRootSync</span>(root, lanes, <span class="literal">true</span>);                             <span class="comment">// :1181-1183</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">let</span> renderWasConcurrent = shouldTimeSlice;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">do</span> &#123;</span><br><span class="line">    <span class="comment">// ③ 没渲完 → 让出</span></span><br><span class="line">    <span class="keyword">if</span> (exitStatus === <span class="title class_">RootInProgress</span>) &#123;</span><br><span class="line">      <span class="keyword">if</span> (workInProgressRootIsPrerendering &amp;&amp; !shouldTimeSlice) &#123;</span><br><span class="line">        <span class="title function_">markRootSuspended</span>(root, lanes, <span class="title class_">NoLane</span>, <span class="comment">/*didAttemptEntireTree*/</span> <span class="literal">false</span>);  <span class="comment">// :1202</span></span><br><span class="line">      &#125;</span><br><span class="line">      <span class="keyword">break</span>;                                                         <span class="comment">// :1210</span></span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      <span class="keyword">const</span> finishedWork = root.<span class="property">current</span>.<span class="property">alternate</span>;                   <span class="comment">// :1224</span></span><br><span class="line"></span><br><span class="line">      <span class="comment">// ④ 外部 store 被并发改过 → 同步重染一次</span></span><br><span class="line">      <span class="keyword">if</span> (renderWasConcurrent &amp;&amp; !<span class="title function_">isRenderConsistentWithExternalStores</span>(finishedWork)) &#123;</span><br><span class="line">        exitStatus = <span class="title function_">renderRootSync</span>(root, lanes, <span class="literal">false</span>);             <span class="comment">// :1240</span></span><br><span class="line">        renderWasConcurrent = <span class="literal">false</span>;</span><br><span class="line">        <span class="keyword">continue</span>;                                                    <span class="comment">// :1245</span></span><br><span class="line">      &#125;</span><br><span class="line"></span><br><span class="line">      <span class="comment">// ⑤ 渲染报错 → 降级同步重试一次</span></span><br><span class="line">      <span class="keyword">if</span> (exitStatus === <span class="title class_">RootErrored</span>) &#123;</span><br><span class="line">        <span class="keyword">const</span> lanesThatJustErrored = lanes;</span><br><span class="line">        <span class="keyword">const</span> errorRetryLanes = <span class="title function_">getLanesToRetrySynchronouslyOnError</span>(root, lanesThatJustErrored);</span><br><span class="line">        <span class="keyword">if</span> (errorRetryLanes !== <span class="title class_">NoLanes</span>) &#123;</span><br><span class="line">          lanes = errorRetryLanes;                                   <span class="comment">// :1267</span></span><br><span class="line">          exitStatus = <span class="title function_">recoverFromConcurrentError</span>(root, lanesThatJustErrored, errorRetryLanes);</span><br><span class="line">          renderWasConcurrent = <span class="literal">false</span>;</span><br><span class="line">          <span class="keyword">if</span> (exitStatus !== <span class="title class_">RootErrored</span>) <span class="keyword">continue</span>;                  <span class="comment">// :1282 这次没报错，重判</span></span><br><span class="line">          <span class="comment">// 又错了 → 不再重试，落到 ⑥ 提交错误边界</span></span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line"></span><br><span class="line">      <span class="comment">// ⑥ 致命错误 → 清栈、标挂起、退出</span></span><br><span class="line">      <span class="keyword">if</span> (exitStatus === <span class="title class_">RootFatalErrored</span>) &#123;</span><br><span class="line">        <span class="title function_">prepareFreshStack</span>(root, <span class="title class_">NoLanes</span>);                            <span class="comment">// :1302</span></span><br><span class="line">        <span class="title function_">markRootSuspended</span>(root, lanes, <span class="title class_">NoLane</span>, <span class="comment">/*didAttemptEntireTree*/</span> <span class="literal">true</span>);   <span class="comment">// :1306</span></span><br><span class="line">        <span class="keyword">break</span>;                                                       <span class="comment">// :1307</span></span><br><span class="line">      &#125;</span><br><span class="line"></span><br><span class="line">      <span class="comment">// ⑦ 有了一致树 → 提交或延迟提交</span></span><br><span class="line">      <span class="title function_">finishConcurrentRender</span>(root, exitStatus, finishedWork, lanes, renderEndTime);  <span class="comment">// :1312</span></span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">break</span>;                                                           <span class="comment">// :1320</span></span><br><span class="line">  &#125; <span class="keyword">while</span> (<span class="literal">true</span>);</span><br><span class="line"></span><br><span class="line">  <span class="title function_">ensureRootIsScheduled</span>(root);                                       <span class="comment">// :1323</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里执行的loop在分流处其实有点容易被忽略</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">performWorkOnRoot                                   :1139</span><br><span class="line">  └ ② shouldTimeSlice 分流                          :1170-1179</span><br><span class="line">     ├ false → renderRootSync(root, lanes, true)    :1183</span><br><span class="line">     │           └ prepareFreshStack → 置游标        :2728</span><br><span class="line">     │           └ outer do &#123; try &#123;                  :2737-2738</span><br><span class="line">     │                 workLoopSync()  ←────────────  :2800</span><br><span class="line">     │                 exitStatus = workInProgressRootExitStatus; break;  :2801-2802</span><br><span class="line">     │               &#125; catch (thrownValue) &#123; handleThrow(...) &#125; &#125;        :2803-2806</span><br><span class="line">     │</span><br><span class="line">     └ true  → renderRootConcurrent(root, lanes)    :1182</span><br><span class="line">                 └ prepareFreshStack → 置游标        :2882</span><br><span class="line">                 └ outer do &#123; try &#123;                  :2895-2896</span><br><span class="line">                       if (__DEV__ &amp;&amp; actQueue) workLoopSync()                  :3088</span><br><span class="line">                       else if (enableThrottledScheduling) workLoopConcurrent(...) :3090</span><br><span class="line">                       else workLoopConcurrentByScheduler()  ←────────────────  :3092</span><br><span class="line">                     &#125; catch (thrownValue) &#123; handleThrow(...) &#125; &#125;               :3095-3097</span><br></pre></td></tr></table></figure>
+
+<p>分别是两个loop函数，但循环只差在循环条件：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">workLoopSync</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">while</span> (workInProgress !== <span class="literal">null</span>) &#123;</span><br><span class="line">    <span class="title function_">performUnitOfWork</span>(workInProgress);</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">workLoopConcurrentByScheduler</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="comment">// Perform work until Scheduler asks us to yield</span></span><br><span class="line">  <span class="keyword">while</span> (workInProgress !== <span class="literal">null</span> &amp;&amp; !<span class="title function_">shouldYield</span>()) &#123;</span><br><span class="line">    <span class="title function_">performUnitOfWork</span>(workInProgress);</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里的workInProgress才是fiber树，可以看到循环的切点单元是fiber节点，因为fiber节点是这个流程的工作单元，<code>performUnitOfWork</code>这个命名也能体现。</p>
+<p>至于这个函数中的工作，就是下一节的内容了。</p>
+<h3 id="Fiber-Diff——双缓冲、迭代-DFS"><a href="#Fiber-Diff——双缓冲、迭代-DFS" class="headerlink" title="Fiber Diff——双缓冲、迭代 DFS"></a>Fiber Diff——双缓冲、迭代 DFS</h3><h4 id="迭代DFS"><a href="#迭代DFS" class="headerlink" title="迭代DFS"></a>迭代DFS</h4><p>关于fiber节点和双缓冲这两个关键的结构我们已经说过了，下面我们详细介绍diff算法迭代DFS的流程，也就是<code>performUnitOfWork</code>和<code>completeUnitOfWork</code>两个函数：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ReactFiberWorkLoop.js:3156-3195</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">performUnitOfWork</span>(<span class="params">unitOfWork</span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> current = unitOfWork.<span class="property">alternate</span>;</span><br><span class="line">  <span class="keyword">const</span> next = <span class="title function_">beginWork</span>(current, unitOfWork, entangledRenderLanes); <span class="comment">// 下钻/计算</span></span><br><span class="line">  unitOfWork.<span class="property">memoizedProps</span> = unitOfWork.<span class="property">pendingProps</span>;</span><br><span class="line">  <span class="keyword">if</span> (next === <span class="literal">null</span>) &#123;</span><br><span class="line">    <span class="title function_">completeUnitOfWork</span>(unitOfWork);       <span class="comment">// 没孩子：开始回溯</span></span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    workInProgress = next;                <span class="comment">// 有孩子：继续下沉</span></span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// ReactFiberWorkLoop.js:3447-3505</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">completeUnitOfWork</span>(<span class="params">unitOfWork</span>) &#123;</span><br><span class="line">  <span class="keyword">let</span> completedWork = unitOfWork;</span><br><span class="line">  <span class="keyword">do</span> &#123;</span><br><span class="line">    <span class="keyword">if</span> ((completedWork.<span class="property">flags</span> &amp; <span class="title class_">Incomplete</span>) !== <span class="title class_">NoFlags</span>) &#123;</span><br><span class="line">      <span class="title function_">unwindUnitOfWork</span>(completedWork, skipSiblings);   <span class="comment">// 出错/挂起：走 unwind</span></span><br><span class="line">      <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">const</span> current = completedWork.<span class="property">alternate</span>;</span><br><span class="line">    <span class="keyword">const</span> returnFiber = completedWork.<span class="property">return</span>;</span><br><span class="line">    <span class="keyword">const</span> next = <span class="title function_">completeWork</span>(current, completedWork, entangledRenderLanes);</span><br><span class="line">    <span class="keyword">if</span> (next !== <span class="literal">null</span>) &#123;                 <span class="comment">// completeWork 又甩出了新工作</span></span><br><span class="line">      workInProgress = next;</span><br><span class="line">      <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">const</span> siblingFiber = completedWork.<span class="property">sibling</span>;</span><br><span class="line">    <span class="keyword">if</span> (siblingFiber !== <span class="literal">null</span>) &#123;         <span class="comment">// 有兄弟：下一单元做兄弟</span></span><br><span class="line">      workInProgress = siblingFiber;</span><br><span class="line">      <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    completedWork = returnFiber;         <span class="comment">// 没兄弟：回到父亲，继续完成父亲</span></span><br><span class="line">    workInProgress = completedWork;</span><br><span class="line">  &#125; <span class="keyword">while</span> (completedWork !== <span class="literal">null</span>);      <span class="comment">// 一直到根</span></span><br><span class="line">  workInProgressRootExitStatus = <span class="title class_">RootCompleted</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>在上一节我们知道这里传入的<code>unitOfWork</code>是<code>workInProgress fiber</code>树的指针，那么<strong>current就是WIP树的alternate</strong>，也就是当前渲染在页面上的旧树，然后调用<code>beginWork</code>计算<code>current和wip的关系</code>，然后判断DFS的递归判断：</p>
+<ul>
+<li>递：<code>next!==null</code>，指针向孩子移动。</li>
+<li>归：<code>next === null</code>，调用<code>compeletUnitOfWork</code>进行回溯。<br>而对于<code>completeUnitOfWork</code>，先是调用<code>completeWork</code>完成收尾工作，如果又产生了新任务，继续；否则，处理兄弟节点，如果没有兄弟节点，就回到父亲节点继续收尾。</li>
+</ul>
+<p>要注意这里外部一直是一个while循环哦，虽说是DFS递归，但实际上我们理一下：</p>
+<ul>
+<li><code>performUnitOfWork</code>和<code>completeUnitOfWork</code>本身没有执行递归调用，只是在内部处理之后更改了workInProgress指针指向的fiber树节点。</li>
+<li>每一次节点改变之后都会回到外部<code>while</code>循环，进行迭代，其中：<ul>
+<li>在同步调用模式中，<code>workInProgress</code>指针的改变方向是，先父-&gt;直接子节点，知道null回溯，回溯时再处理兄弟，兄弟又会执行这个模式，直到回到根节点结束，符合DFS深度优先的规则。</li>
+<li>在并发模式中，上述DFS流程会因为调度器中断，而<code>workInProgress</code>会保留当前的遍历状态。<br>所以这里本质上是一个迭代过程，但逻辑上是DFS递归，就是用fiber代替了原来的递归栈，这里常问的一个问题就是为什么采用fiber，现在明白了吧，再附一张对比表：</li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>递归</th>
+<th>React 的迭代方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>状态保存</td>
+<td>调用栈隐含保存「递归到哪、下一个兄弟是谁」</td>
+<td>显式 <code>return</code> &#x2F; <code>child</code> &#x2F; <code>sibling</code> 存在 Fiber 节点上</td>
+</tr>
+<tr>
+<td>中途暂停</td>
+<td>调用栈没法停在半路让出——让出等于函数返回，栈就没了</td>
+<td>全局 <code>workInProgress</code> 指针停在哪个节点就是哪；下一次从该节点继续</td>
+</tr>
+<tr>
+<td>深度风险</td>
+<td>嵌套极深时可能爆栈</td>
+<td>循环 + 指针，无调用栈增长</td>
+</tr>
+</tbody></table>
+<h4 id="diff计算"><a href="#diff计算" class="headerlink" title="diff计算"></a>diff计算</h4><p>真的计算在上面两个函数里的<code>beginWork</code>和<code>completeWork</code>中，下面我们讨论这个两个函数</p>
+<ul>
+<li><code>beginWork</code>关键部分：</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 源码骨架部分</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">beginWork</span>(<span class="params">current, workInProgress, renderLanes</span>) &#123;</span><br><span class="line">  <span class="keyword">if</span> (__DEV__) &#123; <span class="comment">/* 热更新时 _debugNeedsRemount 走 remountFiber，生产环境没有 */</span> &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span> (current !== <span class="literal">null</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> oldProps = current.<span class="property">memoizedProps</span>;</span><br><span class="line">    <span class="keyword">const</span> newProps = workInProgress.<span class="property">pendingProps</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (oldProps !== newProps || <span class="title function_">hasLegacyContextChanged</span>() || (__DEV__ ? workInProgress.<span class="property">type</span> !== current.<span class="property">type</span> : <span class="literal">false</span>)) &#123;</span><br><span class="line">      didReceiveUpdate = <span class="literal">true</span>;</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      <span class="keyword">const</span> hasScheduledUpdateOrContext = <span class="title function_">checkScheduledUpdateOrContext</span>(current, renderLanes);</span><br><span class="line">      <span class="keyword">if</span> (!hasScheduledUpdateOrContext &amp;&amp; (workInProgress.<span class="property">flags</span> &amp; <span class="title class_">DidCapture</span>) === <span class="title class_">NoFlags</span>) &#123;</span><br><span class="line">        didReceiveUpdate = <span class="literal">false</span>;</span><br><span class="line">        <span class="keyword">return</span> <span class="title function_">attemptEarlyBailoutIfNoScheduledUpdate</span>(current, workInProgress, renderLanes);</span><br><span class="line">      &#125;</span><br><span class="line">      <span class="keyword">if</span> ((current.<span class="property">flags</span> &amp; <span class="title class_">ForceUpdateForLegacySuspense</span>) !== <span class="title class_">NoFlags</span>) &#123;</span><br><span class="line">        didReceiveUpdate = <span class="literal">true</span>;</span><br><span class="line">      &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        didReceiveUpdate = <span class="literal">false</span>;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    didReceiveUpdate = <span class="literal">false</span>;</span><br><span class="line">    <span class="comment">// hydration 的分叉树 id 推栈，跳过</span></span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  workInProgress.<span class="property">lanes</span> = <span class="title class_">NoLanes</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">switch</span> (workInProgress.<span class="property">tag</span>) &#123;</span><br><span class="line">    <span class="comment">// …… </span></span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">Error</span>(<span class="string">`Unknown unit of work tag (<span class="subst">$&#123;workInProgress.tag&#125;</span>). ...`</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>大致流程：<code>判断要不要渲染（剪枝）-&gt;清理lanes-&gt;按tag分发-&gt;返回子fiber或null</code><br>剪枝分为三级：</p>
+<ul>
+<li><p>props 引用相等，且 <code>current.lanes</code> 没有命中 <code>renderLanes</code>，且 legacy context 未变：进入 bailout。</p>
+</li>
+<li><p>该子树 <code>childLanes</code> 也没有命中 <code>renderLanes</code>：直接 <code>return null</code>。</p>
+</li>
+<li><p>子树有工作（<code>childLanes</code> 命中）：<code>cloneChildFibers</code> 克隆直接孩子这一层，返回第一个克隆的子节点，继续递归。</p>
+</li>
+<li><p><code>completeWork</code>关键部分</p>
+</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 源码骨架部分</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">completeWork</span>(<span class="params">current, workInProgress, renderLanes</span>): <span class="title class_">Fiber</span> | <span class="literal">null</span> &#123;</span><br><span class="line">  <span class="keyword">switch</span> (workInProgress.<span class="property">tag</span>) &#123;</span><br><span class="line">    <span class="keyword">case</span> <span class="title class_">FunctionComponent</span>: <span class="keyword">case</span> <span class="title class_">MemoComponent</span>: <span class="keyword">case</span> <span class="title class_">Fragment</span>: <span class="comment">/* 共 9 个 */</span></span><br><span class="line">      <span class="title function_">bubbleProperties</span>(workInProgress);                 <span class="comment">// :1132 组件啥也不做，只冒泡</span></span><br><span class="line">      <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">case</span> <span class="title class_">HostRoot</span>:</span><br><span class="line">      <span class="keyword">const</span> fiberRoot = workInProgress.<span class="property">stateNode</span>;       <span class="comment">// :1143 fiber 反查 root</span></span><br><span class="line">      <span class="keyword">if</span> (fiberRoot.<span class="property">pendingContext</span>) &#123; fiberRoot.<span class="property">context</span> = fiberRoot.<span class="property">pendingContext</span>; fiberRoot.<span class="property">pendingContext</span> = <span class="literal">null</span>; &#125;  <span class="comment">// :1162</span></span><br><span class="line">      <span class="title function_">bubbleProperties</span>(workInProgress); <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">case</span> <span class="title class_">HostComponent</span>:</span><br><span class="line">      <span class="keyword">if</span> (current !== <span class="literal">null</span> &amp;&amp; workInProgress.<span class="property">stateNode</span> != <span class="literal">null</span>) &#123;</span><br><span class="line">        <span class="title function_">updateHostComponent</span>(...);                       <span class="comment">// :1386 更新：只比 props 打 flag</span></span><br><span class="line">      &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        <span class="keyword">const</span> instance = <span class="title function_">createInstance</span>(type, newProps, ...);          <span class="comment">// :1434 DOM 在此创建</span></span><br><span class="line">        <span class="title function_">appendAllChildren</span>(instance, workInProgress, <span class="literal">false</span>, <span class="literal">false</span>);     <span class="comment">// :1444 子实例拼进来</span></span><br><span class="line">        workInProgress.<span class="property">stateNode</span> = instance;                            <span class="comment">// :1445</span></span><br><span class="line">        <span class="keyword">if</span> (<span class="title function_">finalizeInitialChildren</span>(instance, ...)) <span class="title function_">markUpdate</span>(workInProgress);  <span class="comment">// :1458</span></span><br><span class="line">      &#125;</span><br><span class="line">      <span class="title function_">bubbleProperties</span>(workInProgress); <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>也是根据tag分发，主要处理冒泡，在Host类需要创建实例&#x2F;挂子节点（离屏节点组装，commit阶段真正插入）。</p>
+<p><code>bubbleProperties</code>是这部分的一部分性能关键，这里会把子节点的 <code>flags</code> &#x2F; <code>subtreeFlags</code> &#x2F; <code>lanes</code> 向上冒泡聚合（｜运算求并集）到父节点，之后commit 阶段就能靠 <code>subtreeFlags</code> 判断这棵子树没有任何副作用，直接整片跳过。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">bubbleProperties</span>(<span class="params">completedWork: Fiber</span>) &#123;</span><br><span class="line">  <span class="comment">// 判定这个节点是不是「被剪枝后原样传上来」的：</span></span><br><span class="line">  <span class="comment">// 它没有重新对比过 children，child 指针还等于 current.child</span></span><br><span class="line">  <span class="keyword">const</span> didBailout =</span><br><span class="line">    completedWork.<span class="property">alternate</span> !== <span class="literal">null</span> &amp;&amp;</span><br><span class="line">    completedWork.<span class="property">alternate</span>.<span class="property">child</span> === completedWork.<span class="property">child</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">let</span> <span class="attr">newChildLanes</span>: <span class="title class_">Lanes</span> = <span class="title class_">NoLanes</span>;</span><br><span class="line">  <span class="keyword">let</span> <span class="attr">subtreeFlags</span>: <span class="title class_">Flags</span> = <span class="title class_">NoFlags</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span> (!didBailout) &#123;</span><br><span class="line">    <span class="comment">// 正常路径：把每个子节点的 lanes / flags 全部汇总上来</span></span><br><span class="line">    <span class="keyword">let</span> child = completedWork.<span class="property">child</span>;</span><br><span class="line">    <span class="keyword">while</span> (child !== <span class="literal">null</span>) &#123;</span><br><span class="line">      newChildLanes = <span class="title function_">mergeLanes</span>(</span><br><span class="line">        newChildLanes,</span><br><span class="line">        <span class="title function_">mergeLanes</span>(child.<span class="property">lanes</span>, child.<span class="property">childLanes</span>),</span><br><span class="line">      );</span><br><span class="line">      subtreeFlags |= child.<span class="property">subtreeFlags</span>;</span><br><span class="line">      subtreeFlags |= child.<span class="property">flags</span>;</span><br><span class="line">      child.<span class="property">return</span> = completedWork;       <span class="comment">// 顺手修正 return 指针</span></span><br><span class="line">      child = child.<span class="property">sibling</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    completedWork.<span class="property">subtreeFlags</span> |= subtreeFlags;</span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    <span class="comment">// 剪枝路径：子节点是上次渲染留下的 current fiber，</span></span><br><span class="line">    <span class="comment">// 它们的动态 flags 属于上一趟，不能冒泡到这一趟，只滚静态位</span></span><br><span class="line">    <span class="keyword">let</span> child = completedWork.<span class="property">child</span>;</span><br><span class="line">    <span class="keyword">while</span> (child !== <span class="literal">null</span>) &#123;</span><br><span class="line">      newChildLanes = <span class="title function_">mergeLanes</span>(</span><br><span class="line">        newChildLanes,</span><br><span class="line">        <span class="title function_">mergeLanes</span>(child.<span class="property">lanes</span>, child.<span class="property">childLanes</span>),</span><br><span class="line">      );</span><br><span class="line">      subtreeFlags |= child.<span class="property">subtreeFlags</span> &amp; <span class="title class_">StaticMask</span>;</span><br><span class="line">      subtreeFlags |= child.<span class="property">flags</span> &amp; <span class="title class_">StaticMask</span>;</span><br><span class="line">      child.<span class="property">return</span> = completedWork;</span><br><span class="line">      child = child.<span class="property">sibling</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    completedWork.<span class="property">subtreeFlags</span> |= subtreeFlags;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  completedWork.<span class="property">childLanes</span> = newChildLanes;</span><br><span class="line">  <span class="keyword">return</span> didBailout;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里进一步深讲有亿点复杂，需要单独开一篇，我们先把后面的讲了再说。</p>
+<h1 id="三、副作用与Commit"><a href="#三、副作用与Commit" class="headerlink" title="三、副作用与Commit"></a>三、副作用与Commit</h1><h2 id="Flag副作用"><a href="#Flag副作用" class="headerlink" title="Flag副作用"></a>Flag副作用</h2><p>上面的diff计算里出现了fiber flag的概念，其实就是我们常说的副作用，其跟lanes相似，也是二进制编码的，每个副作用占一个bit，所以我们在代码里看到它也是进行位运算的：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> type <span class="title class_">Flags</span> = number;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">NoFlags</span>   = <span class="number">0b0000000000000000000000000000000</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">Placement</span> = <span class="number">0b0000000000000000000000000000010</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> <span class="title class_">Update</span>    = <span class="number">0b0000000000000000000000000000100</span>;</span><br><span class="line">...</span><br></pre></td></tr></table></figure>
+<p>副作用flag是commit阶段的关键，常见的副作用如下表：</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>含义</th>
+<th>在哪个阶段被消费</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Placement</code></td>
+<td>新节点插入或旧节点移动</td>
+<td>mutation</td>
+</tr>
+<tr>
+<td><code>Update</code></td>
+<td>宿主节点属性&#x2F;文本变化</td>
+<td>mutation &#x2F; layout</td>
+</tr>
+<tr>
+<td><code>ChildDeletion</code></td>
+<td>有子节点要卸载</td>
+<td>mutation</td>
+</tr>
+<tr>
+<td><code>ContentReset</code></td>
+<td><code>textContent</code> 被清空（<code>dangerouslySetInnerHTML</code> 之类）</td>
+<td>mutation</td>
+</tr>
+<tr>
+<td><code>Ref</code></td>
+<td>需要绑定或解绑 ref</td>
+<td>mutation（解绑）&#x2F; layout（绑定）</td>
+</tr>
+<tr>
+<td><code>Snapshot</code></td>
+<td>需要 <code>getSnapshotBeforeUpdate</code></td>
+<td>before mutation</td>
+</tr>
+<tr>
+<td><code>Callback</code></td>
+<td>类组件的 <code>setState</code> 回调</td>
+<td>layout</td>
+</tr>
+<tr>
+<td><code>Passive</code></td>
+<td>有 <code>useEffect</code> 要跑</td>
+<td>passive（异步）</td>
+</tr>
+<tr>
+<td><code>Visibility</code></td>
+<td>隐藏&#x2F;显示（Offscreen&#x2F;Activity）</td>
+<td>多个阶段</td>
+</tr>
+<tr>
+<td><code>Incomplete</code></td>
+<td>子树渲染未完成（被打断&#x2F;挂起）</td>
+<td>unwind，而不是 commit</td>
+</tr>
+</tbody></table>
+<h2 id="Commit"><a href="#Commit" class="headerlink" title="Commit"></a>Commit</h2><p>通过flag表我们其实就能知道，commit是分为不同阶段的，具体的呢，其分为三个同步阶段和一个异步阶段<br><img src="/images/React%E8%A7%A3%E6%9E%90%E7%AC%AC%E4%B8%80%E7%AB%A0%E2%80%94%E2%80%94%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5%E5%92%8C%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B/Pasted-image-20261225133438.png"><br>三个同步阶段为：<code>before mutation -&gt; mutation -&gt; layout</code><br>异步阶段为：<code>passive</code><br>三个同步阶段为什么这么排呢？原因如下：</p>
+<ul>
+<li>before mutation 读旧状态：<code>getSnapshotBeforeUpdate(prevProps, prevState)</code> 要做DOM 变了之前的滚动位置这类测量，必须在任何 mutation 之前，这是因为mutation会修改DOM，这时候不获取后面就获取不到了。</li>
+<li>mutation 期间 <code>root.current</code> 仍是旧树，这时候做插入&#x2F;移动&#x2F;删除节点、更新属性文本、解绑旧 ref、清空内容，也就是修改DOM。</li>
+<li>layout 期间 <code>root.current</code> 已是新树：<code>componentDidMount</code>、<code>useLayoutEffect</code> 里的 setup 都在 DOM 已更新后同步执行——它们可以<strong>同步测量布局，并在浏览器绘制前</strong>再触发一次同步更新，避免闪烁。<br>这样就形成了一个<code>记录旧树-&gt;修改DOM-&gt;记录新布局</code>的一个阶段性自洽的逻辑</li>
+</ul>
+<p>为什么又要设置一个异步阶段？</p>
+<ul>
+<li>这个很好想，我们一般在useEffect里定义的都是一些异步操作，异步操作的特点就是不阻塞主线程，那么这些操作肯定就不应该在同步阶段去做了，而是在完成之后异步去执行。</li>
+</ul>
+<p>这里也可以去区分我们常说的<code>useLayoutEffct</code>和<code>useEffect</code>的区别：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>useLayoutEffect</code></th>
+<th><code>useEffect</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>执行时机</td>
+<td>commit 的 layout 阶段，DOM 已改、浏览器尚未绘制</td>
+<td>passive 阶段，浏览器绘制之后（会被调度到后续任务）</td>
+</tr>
+<tr>
+<td>会不会阻塞绘制</td>
+<td>会（所以在里面做重活 &#x3D; 卡帧）</td>
+<td>不会</td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>测量布局、同步滚动位置、避免「先显示错位再跳到正确位置」</td>
+<td>订阅、请求、日志——所有不需要用户立刻看到结果的事</td>
+</tr>
+<tr>
+<td>SSR</td>
+<td>服务端会警告（服务端没有 layout）</td>
+<td>服务端不执行，客户端 hydration 后执行</td>
+</tr>
+<tr>
+<td>源码标记</td>
+<td>用 <code>HookLayout</code>（<code>Layout</code> 位），并给 <code>fiber.flags</code> 打上 Update 位</td>
+<td>用 <code>HookPassive</code>（<code>Passive</code> 位），并给 <code>fiber.flags</code> 打上 Passive 位</td>
+</tr>
+</tbody></table>
+
+    </div>
+    <footer class="article-footer">
+      
+        <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/React/" rel="tag" title="React">React</a></li><li class="article-tag-list-item" data-aos="zoom-in"><a class="article-tag-list-link" href="/tags/%E5%89%8D%E7%AB%AF/" rel="tag" title="前端">前端</a></li></ul>
+
+    </footer>
+  </div>
+    <nav id="article-nav" aria-label="Article navigation" data-aos="fade-up">
+    <div class="article-nav-link-wrap right">
+        <img data-src="/images/covers/browser-bible-v2.webp" data-sizes="auto" alt="浏览器圣经" class="lazyload">
+      <a href="/2026/12/08/%E6%B5%8F%E8%A7%88%E5%99%A8%E5%9C%A3%E7%BB%8F/" aria-label="Next: 浏览器圣经"  title="Next: 浏览器圣经"></a>
+      <div class="article-nav-caption">Next</div>
+      <h3 class="article-nav-title">
+          浏览器圣经
+      </h3>
+    </div>
+  </nav>
+
+</article>
+
+
+</section>
+        </div>
+        <footer id="footer" aria-label="Site footer">
+  <div style="width: 100%; overflow: hidden">
+    <div class="footer-line"></div>
+  </div>
+  <div id="footer-info">
+    <div>
+      <span class="icon-copyright"></span>
+        2020-2026
+        <span class="footer-info-sep rotate"></span>
+      Tu Yuheng
+    </div>
+      <div>
+        Powered by&nbsp;<a href="https://hexo.io/" rel="noopener nofollow noreferrer" target="_blank">Hexo</a>&nbsp;
+        Theme.<a href="https://github.com/D-Sketon/hexo-theme-reimu" rel="noopener nofollow noreferrer" target="_blank">Reimu</a>
+      </div>
+      <div>
+        <span class="icon-brush"></span>
+        132.4k
+        &nbsp;|&nbsp;
+        <span class="icon-coffee"></span>
+        09:49
+      </div>
+      <div>
+        <span class="icon-eye"></span>
+        <span id="busuanzi_container_site_pv">Number of visits&nbsp;<span id="busuanzi_value_site_pv"></span></span>
+        &nbsp;|&nbsp;
+        <span class="icon-user"></span>
+        <span id="busuanzi_container_site_uv">Number of visitors&nbsp;<span id="busuanzi_value_site_uv"></span></span>
+      </div>
+  </div>
+</footer>
+
+          <div class="sidebar-top">
+            <div class="sidebar-top-taichi rotate"></div>
+            <div class="arrow-up"></div>
+          </div>
+        <div id="mask" class="hide"></div>
+      </div>
+      <nav id="mobile-nav" aria-label="Mobile navigation">
+  <div class="sidebar-wrap">
+        <div class="sidebar-toc-sidebar"><h3 class="toc-title">Contents</h3>
+<div class="sidebar-toc-wrapper toc-div-class" >
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80%E3%80%81React%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5"><span class="toc-number">1.</span> <span class="toc-text">一、React设计理念</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A3%B0%E6%98%8E%E5%BC%8F%E7%BC%96%E7%A8%8B"><span class="toc-number">1.1.</span> <span class="toc-text">声明式编程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#React%E7%9A%84%E5%85%A5%E5%8F%A3"><span class="toc-number">1.2.</span> <span class="toc-text">React的入口</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C%E3%80%81React%E7%9A%84%E6%9B%B4%E6%96%B0%E8%B0%83%E5%BA%A6%E7%AD%96%E7%95%A5"><span class="toc-number">2.</span> <span class="toc-text">二、React的更新调度策略</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%8F%E8%B0%83%E5%99%A8%E7%9A%84%E5%85%A5%E5%8F%A3"><span class="toc-number">2.1.</span> <span class="toc-text">协调器的入口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Fiber%E2%80%94%E2%80%94%E5%8D%8F%E8%B0%83%E5%99%A8%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8D%95%E5%85%83"><span class="toc-number">2.1.1.</span> <span class="toc-text">Fiber——协调器的工作单元</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Lanes%E2%80%94%E2%80%94%E8%8A%82%E7%82%B9%E8%B0%83%E5%BA%A6%E7%9A%84%E4%BC%98%E5%85%88%E7%BA%A7"><span class="toc-number">2.1.2.</span> <span class="toc-text">Lanes——节点调度的优先级</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#WIP%E2%80%94%E2%80%94%E5%8F%8C%E7%BC%93%E5%86%B2"><span class="toc-number">2.1.3.</span> <span class="toc-text">WIP——双缓冲</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E5%BA%A6%E5%99%A8%E7%9A%84%E5%85%A5%E5%8F%A3"><span class="toc-number">2.2.</span> <span class="toc-text">调度器的入口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Task%E2%80%94%E2%80%94%E8%B0%83%E5%BA%A6%E5%99%A8%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8D%95%E5%85%83"><span class="toc-number">2.2.1.</span> <span class="toc-text">Task——调度器的工作单元</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Render"><span class="toc-number">2.3.</span> <span class="toc-text">Render</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Scheduler%E2%80%94%E2%80%94%E4%BB%A5Task%E4%B8%BA%E6%A0%B8%E5%BF%83%E7%9A%84%E5%8D%8F%E4%BD%9C%E5%BC%8F%E6%97%B6%E9%97%B4%E7%89%87"><span class="toc-number">2.3.1.</span> <span class="toc-text">Scheduler——以Task为核心的协作式时间片</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%B0%83%E5%BA%A6%E7%AE%97%E6%B3%95%E7%9A%84%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-number">2.3.1.1.</span> <span class="toc-text">调度算法的核心数据结构</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%97%B6%E9%97%B4%E7%89%87%E8%B0%83%E5%BA%A6"><span class="toc-number">2.3.1.2.</span> <span class="toc-text">时间片调度</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BC%98%E5%85%88%E7%BA%A7%E3%80%81%E8%B6%85%E6%97%B6%E4%B8%8E%E4%BB%BB%E5%8A%A1%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-number">2.3.1.3.</span> <span class="toc-text">优先级、超时与任务生命周期</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Reconciler%E2%80%94%E2%80%94%E4%BB%A5-Fiber-%E4%B8%BA%E5%8D%95%E4%BD%8D%E3%80%81Lane-%E4%B8%BA%E4%BC%98%E5%85%88%E7%BA%A7%E7%9A%84%E8%B0%83%E5%BA%A6"><span class="toc-number">2.3.2.</span> <span class="toc-text">Reconciler——以 Fiber 为单位、Lane 为优先级的调度</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E9%98%B6%E6%AE%B5%EF%BC%9A%E8%8E%B7%E5%8F%96lanes%EF%BC%8C%E5%AE%89%E6%8E%92%E5%BE%AE%E4%BB%BB%E5%8A%A1"><span class="toc-number">2.3.2.1.</span> <span class="toc-text">第一阶段：获取lanes，安排微任务</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%EF%BC%9A%E5%86%B3%E7%AD%96lanes%EF%BC%8C%E6%8E%92%E4%BB%BB%E5%8A%A1"><span class="toc-number">2.3.2.2.</span> <span class="toc-text">第二阶段：决策lanes，排任务</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E9%98%B6%E6%AE%B5%EF%BC%9A%E6%89%A7%E8%A1%8C%E4%BB%BB%E5%8A%A1"><span class="toc-number">2.3.2.3.</span> <span class="toc-text">第三阶段：执行任务</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Fiber-Diff%E2%80%94%E2%80%94%E5%8F%8C%E7%BC%93%E5%86%B2%E3%80%81%E8%BF%AD%E4%BB%A3-DFS"><span class="toc-number">2.3.3.</span> <span class="toc-text">Fiber Diff——双缓冲、迭代 DFS</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%AD%E4%BB%A3DFS"><span class="toc-number">2.3.3.1.</span> <span class="toc-text">迭代DFS</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#diff%E8%AE%A1%E7%AE%97"><span class="toc-number">2.3.3.2.</span> <span class="toc-text">diff计算</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%89%AF%E4%BD%9C%E7%94%A8%E4%B8%8ECommit"><span class="toc-number">3.</span> <span class="toc-text">三、副作用与Commit</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Flag%E5%89%AF%E4%BD%9C%E7%94%A8"><span class="toc-number">3.1.</span> <span class="toc-text">Flag副作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Commit"><span class="toc-number">3.2.</span> <span class="toc-text">Commit</span></a></li></ol></li></ol>
+</div>
+</div>
+        <div class="sidebar-common-sidebar hidden"><div class="sidebar-author">
+  <img data-src="/avatar/avatar.webp" data-sizes="auto" alt="Tu Yuheng" class="lazyload">
+  <div class="sidebar-author-name">Tu Yuheng</div>
+  <div class="sidebar-description"></div>
+</div>
+<div class="sidebar-state">
+  <div class="sidebar-state-article">
+    <div>Post</div>
+    <div class="sidebar-state-number">28</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>Category</div>
+    <div class="sidebar-state-number">0</div>
+  </div>
+  <div class="sidebar-state-tag">
+    <div>Tag</div>
+    <div class="sidebar-state-number">38</div>
+  </div>
+</div>
+<div class="sidebar-social" >
+</div>
+<div class="sidebar-menu">
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/" aria-label="Home"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Home</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/archives" aria-label="Archives"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Archives</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/about" aria-label="About"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">About</div>
+      </div>
+      <div class="sidebar-menu-link-wrap">
+        <a class="sidebar-menu-link-dummy" href="/friend" aria-label="Friend"></a>
+          <div class="sidebar-menu-icon icon rotate">
+              &#xe62b;
+          </div>
+        <div class="sidebar-menu-link">Friend</div>
+      </div>
+</div>
+</div>
+  </div>
+      <div class="sidebar-btn-wrapper">
+        <div class="sidebar-toc-btn current"></div>
+        <div class="sidebar-common-btn"></div>
+      </div>
+</nav>
+
+    </div>
+    
+<script src="https://npm.webcache.cn/lazysizes@5.3.2/lazysizes.min.js" integrity="sha384-3gT&#x2F;vsepWkfz&#x2F;ff7PpWNUeMzeWoH3cDhm&#x2F;A8jM7ouoAK0&#x2F;fP&#x2F;9bcHHR5kHq2nf+e" crossorigin="anonymous"></script>
+
+
+<script src="https://npm.webcache.cn/clipboard@2.0.11/dist/clipboard.min.js" integrity="sha384-J08i8An&#x2F;QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q" crossorigin="anonymous"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+  
+<script src="/js/aos.js"></script>
+
+  <script>
+    var aosInit = () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', aosInit);
+    } else {
+      aosInit();
+    }
+  </script>
+
+
+<script src="/js/pjax_script.js" data-pjax></script>
+
+
+
+
+  <script>
+    var setupFirework = () => {
+      if (!false || !window.matchMedia('(max-width: 768px)').matches) {
+        window.firework && window.firework(JSON.parse('{"excludeElements":["a","button"],"particles":[{"shape":"circle","move":["emit"],"easing":"easeOutExpo","colors":["var(--red-1)","var(--red-2)","var(--red-3)","var(--red-4)"],"number":20,"duration":[1200,1800],"shapeOptions":{"radius":[16,32],"alpha":[0.3,0.5]}},{"shape":"circle","move":["diffuse"],"easing":"easeOutExpo","colors":["var(--red-0)"],"number":1,"duration":[1200,1800],"shapeOptions":{"radius":20,"alpha":[0.2,0.5],"lineWidth":6}}]}'));
+      }
+    }
+  </script>
+  
+<script src="https://npm.webcache.cn/mouse-firework@0.2.0/dist/index.umd.js" integrity="sha384-qi9WggRt19tv8Vc7pCHW3ulMNLwrn515zaLEWZjl1px07vz8+pUoWX8n1rgq282T" crossorigin="anonymous" onload="setupFirework()" defer></script>
+
+
+
+
+
+
+<div id="lazy-script">
+  <div>
+      
+      
+      <script data-pjax>
+        window.REIMU_POST = {
+          author: "Tu Yuheng",
+          title: "React解析第一章——设计理念和核心流程",
+          url: "https://fupingyezi.github.io/2026/12/23/React%E8%A7%A3%E6%9E%90%E7%AC%AC%E4%B8%80%E7%AB%A0%E2%80%94%E2%80%94%E8%AE%BE%E8%AE%A1%E7%90%86%E5%BF%B5%E5%92%8C%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B/",
+          excerpt: "",
+          description: "",
+          stripContent: " 前言：说实话，React的源码解读其实有很多很多，但基本上都是上来就甩几个流程图、几个概念，告诉你React实现了什么，然后大家知道了，哦，这个流程是这样实现的，就没后文了。或许有几个面经会让你背为什么要用fiber替换栈，但也是浅尝辄止，当自己去读源码的时候，依旧一头雾水，找不到重 点，不知道怎么读。但我的朋友，纠结单行代码的时代已经过去了，我们读代码，可能已经不再是去纠结这行代码该怎么写，而是理解为什么这里为什么写这样的代码，我们需要知其然，但更需要知其所以然。  一、React设计理念声",
+          date: "Wed Dec 23 2026 00:00:00 GMT+0800",
+          updated: "Fri Dec 25 2026 14:54:07 GMT+0800",
+          cover: "/images/covers/react-chapter1.webp",
+        };
+      </script>
+      
+<script src="https://npm.webcache.cn/mermaid@11.16.0/dist/mermaid.min.js" integrity="sha384-T&#x2F;0lMUdJpd2S1ZHtRiofG3htU3xPCrFVeAQ1UUE2TJwlEJSV5NUwn30kP28n238E" crossorigin="anonymous" data-pjax></script>
+
+      
+<script src="https://npm.webcache.cn/dompurify@3.2.6/dist/purify.min.js" integrity="sha384-JEyTNhjM6R1ElGoJns4U2Ln4ofPcqzSsynQkmEc&#x2F;KGy6336qAZl70tDLufbkla+3" crossorigin="anonymous"></script>
+
+      <script data-pjax>
+        if (window.mermaid) {
+          // https://github.com/mermaid-js/mermaid/issues/1945
+          const elementCode = '.mermaid'
+          const processElements = (callback) => {
+            const els = _$$(elementCode);
+            if (!els.length) return Promise.resolve();
+            
+            return new Promise((resolve, reject) => {
+              try {
+                els.forEach(callback);
+                resolve();
+              } catch (error) {
+                reject(error);
+              }
+            });
+          };
+          const saveOriginalData = () => processElements(el => {
+            if (!el.getAttribute('data-original-code')) {
+              el.setAttribute('data-original-code', el.innerHTML);
+            }
+          });
+
+          const resetProcessed = () => processElements(el => {
+            const originalCode = el.getAttribute('data-original-code');
+            if (originalCode) {
+              el.removeAttribute('data-processed');
+              el.innerHTML = DOMPurify.sanitize(originalCode);
+            }
+          });
+          const loadMermaid = async (theme) => {
+            window.mermaid.initialize({theme, startOnLoad: false})
+            await window.mermaid.run({querySelector: elementCode, suppressErrors: true})
+            if (window.svgPanZoom) {
+              window.__panZoomList?.forEach(panZoom => {try {panZoom.destroy()} catch {}});
+              window.__panZoomList = [];
+              _$$('.mermaid > svg').forEach(el => {
+                const bbox = el.getBBox();
+                el.setAttribute('height', Math.max(bbox.height, 80));
+                window.__panZoomList.push(window.svgPanZoom(el, {
+                  zoomEnabled: true,
+                  controlIconsEnabled: true,
+                  fit: true,
+                  center: true
+                }));
+              });
+              if (window.__resizeMermaidSvg) {
+                window.removeEventListener('resize', window.__resizeMermaidSvg);
+              }
+              window.__resizeMermaidSvg = () => {
+                try {
+                  window.__panZoomList.forEach(panZoom => {
+                    panZoom.resize();
+                    panZoom.fit();
+                    panZoom.center();
+                  });
+                } catch {
+                  window.removeEventListener('resize', window.__resizeMermaidSvg);
+                  window.__panZoomList = [];
+                }
+              }
+              window.addEventListener('resize', window.__resizeMermaidSvg);
+            }
+          }
+          const initMermaid = async (theme) => {
+            try {
+              await saveOriginalData();
+              await resetProcessed();
+              await loadMermaid(theme);
+            } catch (error) {
+              console.error(error);
+            }
+          };
+          
+          document.body.addEventListener('reimu:theme-set', (e) => {
+            const isDark = e.detail.isDark;
+            initMermaid(isDark ? 'dark' : 'default');
+          });
+
+          const mode = localStorage.getItem('dark_mode');
+          if (mode === 'auto') {
+            const osMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            initMermaid(osMode ? 'dark' : 'default');
+          } else {
+            initMermaid(mode === 'true' ? 'dark' : 'default');
+          }
+        }
+      </script>
+        
+<script src="/js/insert_highlight.js" data-pjax></script>
+
+      
+<script src="/js/tabs.js" data-pjax defer></script>
+
+      <script type="module" data-pjax>
+        (async () => {
+          const PhotoSwipeLightbox = (await safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js", "sha384-DiL6M/gG+wmTxmCRZyD1zee6lIhawn5TGvED0FOh7fXcN9B0aZ9dexSF/N6lrZi/")).default;
+          const initPswp = (gallery, children) => {
+            if (_$$(`${gallery} ${children}`).length > 0) {
+              new PhotoSwipeLightbox({
+                gallery,
+                children,
+                pswpModule: () => safeImport("https://npm.webcache.cn/photoswipe@5.4.4/dist/photoswipe.esm.min.js", "sha384-WkkO3GCmgkC3VQWpaV8DqhKJqpzpF9JoByxDmnV8+oTJ7m3DfYEWX1fu1scuS4+s")
+              }).init();
+            }
+          }
+          const pswp = () => {
+            initPswp('.article-entry', 'a.article-gallery-item');
+            initPswp('.article-gallery', 'a.article-gallery-item');
+          }
+          pswp();
+        })();
+      </script>
+        
+
+
+  </div>
+</div>
+
+
+  <script>
+    console.log(String.raw`%c 
+ ______     ______     __     __    __     __  __    
+/\  == \   /\  ___\   /\ \   /\ "-./  \   /\ \/\ \   
+\ \  __<   \ \  __\   \ \ \  \ \ \-./\ \  \ \ \_\ \  
+ \ \_\ \_\  \ \_____\  \ \_\  \ \_\ \ \_\  \ \_____\ 
+  \/_/ /_/   \/_____/   \/_/   \/_/  \/_/   \/_____/ 
+                                                  
+`,'color: #ff5252;')
+    console.log('%c Theme.Reimu v' + '1.12.6' + ' %c https://github.com/D-Sketon/hexo-theme-reimu ', 'color: white; background: #ff5252; padding:5px 0;', 'padding:4px;border:1px solid #ff5252;')
+  </script>
+  
+
+
+  
+<script src="https://npm.webcache.cn/busuanzi@2.3.0/bsz.pure.mini.js" integrity="sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S" crossorigin="anonymous" async></script>
+
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((registrations) => {
+      for (let registration of registrations) {
+        registration.unregister();
+      }
+    });
+  }
+</script>
+
+
+
+
+  </body>
+  </html>
